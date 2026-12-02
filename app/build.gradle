@@ -10,7 +10,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode 19
-        versionName "2.10.03"
+        versionName "2.10.04"
         applicationId "swisseph.cli"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -47,8 +47,8 @@ dependencies {
     implementation 'androidx.activity:activity:1.13.0'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'org.apache.commons:commons-lang3:3.21.0'
-    implementation 'org.holidates:holidates-suppart:6.SHUKRA'
-    implementation 'org.holidates:holidates-support:6.shukra'
+    implementation 'org.holidates:holidates-suppart:7.KETU'
+    implementation 'org.holidates:holidates-support:7.KETU'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.11.0'
