@@ -1,7 +1,7 @@
 LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 
-LOCAL_MODULE := swe-2.10.03
+LOCAL_MODULE := swe-2.10.04
 
 LOCAL_LDFLAGS   += -Wl,-z,max-page-size=16384,--gc-sections
 # -O2: armeabi-v7a (thumb) otherwise gets the NDK preset -Oz; the other ABIs already have -O2

@@ -2,10 +2,10 @@ package swisseph;
 
 /**
  * @author Yura Krymlov
- * @version 2.10.03
+ * @version 2.10.04
  */
 public final class SwissephTest {
-    private static final String SWISSEPH_LIBRARY_NAME = "swe-2.10.03";
+    private static final String SWISSEPH_LIBRARY_NAME = "swe-2.10.04";
     private static final SwissephTest swissephTest = new SwissephTest();
 
     private SwissephTest() {

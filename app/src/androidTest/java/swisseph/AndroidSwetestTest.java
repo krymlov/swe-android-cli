@@ -80,7 +80,7 @@ public class AndroidSwetestTest {
         File epheFolder = appConfig.appEpheFolder();
         appConfig.extractAssets(AppConfig.EPHE_PATH, epheFolder);
         ephe = "-edir" + epheFolder.getAbsolutePath();
-        System.loadLibrary("swe-2.10.03");
+        System.loadLibrary("swe-2.10.04");
     }
 
     private static String run(String args) {

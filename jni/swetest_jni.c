@@ -1,7 +1,7 @@
 /*
  * Author    Yura Krymlov
  * Created   2024-02
- * Version   2.10.03
+ * Version   2.10.04
  */
  
 #include "swephexp.h"

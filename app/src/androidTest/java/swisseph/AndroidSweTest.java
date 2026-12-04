@@ -23,7 +23,7 @@ public class AndroidSweTest {
         AppConfig appConfig = new AppConfig(getInstrumentation().getTargetContext());
         System.out.println("setUp()... EPHE files to: " + appConfig.appEpheFolder());
         appConfig.extractAssets(AppConfig.EPHE_PATH, appConfig.appEpheFolder());
-        System.loadLibrary("swe-2.10.03");
+        System.loadLibrary("swe-2.10.04");
     }
 
     @Test
