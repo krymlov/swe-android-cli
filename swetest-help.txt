@@ -6,8 +6,9 @@
   With the proper options, swetest can be used to output a printed
   ephemeris and transfer the data into other programs like spreadsheets
   for graphical display.
-  Version: 2.10.03
+  Version: 2.10.04
   Command line options:
+  Note: spaces have to be observed carefully, as given
      help commands:
         -?, -h  display whole info
         -hcmd   display commands
@@ -17,7 +18,7 @@
         -hexamp  display examples
         -glp  report file location of library
      input time formats:
-        -bDATE  begin date; e.g. -b1.1.1992 if
+        -bDATE  begin date; e.g. -b31.1.1992 for 31 January 1991
                 Note: the date format is day month year (European style).
         -bj...  begin date as an absolute Julian day number; e.g. -bj2415020.5
         -j...   same as -bj
@@ -211,11 +212,18 @@
                           and nutation 1980 (s. swephlib.h)
         -testaa95
         -testaa97
+
+     special purpose options:
         -roundsec         round to seconds
         -roundmin         round to minutes
 	-ep		  use extra precision in output for some data
 	-dms              use dms instead of fractions, at some places
 	-lim		  print ephemeris file range
+	-astposDDD	  list named asteroids within orb of 0.5° of position DDD
+	-astposDDD,orb	  list named asteroids within orb of position DDD
+			  DDD is must be decimal between 0.00° and 359.99999°
+			  orb must be deciaml between 0.01° and 1.0°
+			  
      observer position:
         -hel    compute heliocentric positions
         -bary   compute barycentric positions (bar. earth instead of node) 
@@ -554,7 +562,6 @@
 	tabular ephemeris (all planets Sun - Pluto, Chiron, mean node, true node)
 	in one horizontal row, tab-separated, for 366 days. For each planet
 	list longitude, latitude and geocentric distance.
-
 
 	DE #    Start Year  End Year  Kernel Size Record Size File Size
 	102    -1400.040    3002.950    1546        6184        148M

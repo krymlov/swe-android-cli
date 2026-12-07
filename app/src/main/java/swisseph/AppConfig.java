@@ -33,11 +33,20 @@ public final class AppConfig {
     public static final String EPHE_PATH = "ephe";
 
     final Activity activity;
+    final Context context;
 
     public AppConfig(Activity activity) {
         this.activity = activity;
+        this.context = activity;
     }
 
+    /** the folders and the assets need only a context: the instrumented tests have no activity */
+    public AppConfig(Context context) {
+        this.activity = context instanceof Activity ? (Activity) context : null;
+        this.context = context;
+    }
+
+    /** @return the activity, or null when made from a plain context */
     public Activity getActivity() {
         return activity;
     }
@@ -73,7 +82,7 @@ public final class AppConfig {
     }
 
     private File appExternalFilesDir(String type, String folderName) {
-        File filesDir = activity.getExternalFilesDir(type);
+        File filesDir = context.getExternalFilesDir(type);
         if (null == filesDir) filesDir = appHomeSubFolder(type, false);
         if (!isBlank(folderName)) filesDir = new File(filesDir, folderName);
         if (!filesDir.exists()) filesDir.mkdirs();
@@ -84,7 +93,7 @@ public final class AppConfig {
         if (null == assetsDest || assetsDir == null) return;
 
         try {
-            final AssetManager assetManager = activity.getAssets();
+            final AssetManager assetManager = context.getAssets();
             for (String assetFile : assetManager.list(assetsDir)) {
                 File assetFileDest = new File(assetsDest, getName(assetFile));
                 String assetFilePath = concat(assetsDir, assetFile);

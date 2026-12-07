@@ -38,6 +38,8 @@ import java.util.Map;
  * swetest64.exe -b4.4.2000 -ut12:20:40 -eswe -true -sid27 -fPl -p0123456789mt \
  *               -house81.133333,16.166667,P -edir&lt;ephe&gt;
  * </pre>
+ * swetest 2.10.04 with the 2.10.04 set, recaptured on 2026-12-07 by
+ * swisseph-2026/tools/android/ref_cli_2104.py.
  * assets/ephe carries sepl_18/semo_18, which cover 1800..2399 - hence the year 2000.
  *
  * @author Yura Krymlov
@@ -59,19 +61,19 @@ public class AndroidSwetestTest {
     static final Map<String, Double> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("Sun", 351.1984226);
-        EXPECTED.put("Moon", 348.0661286);
-        EXPECTED.put("Mercury", 324.3720069);
-        EXPECTED.put("Venus", 333.3794791);
+        EXPECTED.put("Sun", 351.1984224);
+        EXPECTED.put("Moon", 348.0661289);
+        EXPECTED.put("Mercury", 324.3720067);
+        EXPECTED.put("Venus", 333.3794788);
         EXPECTED.put("Mars", 15.2649731);
-        EXPECTED.put("Jupiter", 16.1384917);
-        EXPECTED.put("Saturn", 22.0727328);
-        EXPECTED.put("Uranus", 295.9623746);
-        EXPECTED.put("Neptune", 282.4218973);
-        EXPECTED.put("Pluto", 228.9485161);
+        EXPECTED.put("Jupiter", 16.1384911);
+        EXPECTED.put("Saturn", 22.0727329);
+        EXPECTED.put("Uranus", 295.9623757);
+        EXPECTED.put("Neptune", 282.4218988);
+        EXPECTED.put("Pluto", 228.9485183);
         EXPECTED.put("mean Node", 96.2211495);
-        EXPECTED.put("true Node", 96.8851660);
-        EXPECTED.put("Ascendant", 165.2732618);
+        EXPECTED.put("true Node", 96.8851661);
+        EXPECTED.put("Ascendant", 165.2732615);
     }
 
     @BeforeClass
@@ -148,9 +150,9 @@ public class AndroidSwetestTest {
         Map<String, Double> actual = parse(run(chartCommand()));
 
         // Placidus cusps for the same chart, from the desktop run
-        double[] cusps = {165.2732618, 195.1065439, 225.0725281, 254.8159428,
-                284.9599758, 315.5737607, 345.2732618, 15.1065439, 45.0725281,
-                74.8159428, 104.9599758, 135.5737607};
+        double[] cusps = {165.2732615, 195.1065435, 225.0725277, 254.8159425,
+                284.9599755, 315.5737604, 345.2732615, 15.1065435, 45.0725277,
+                74.8159425, 104.9599755, 135.5737604};
 
         for (int h = 1; h <= 12; h++) {
             Double got = actual.get("house " + (h < 10 ? " " : "") + h);
