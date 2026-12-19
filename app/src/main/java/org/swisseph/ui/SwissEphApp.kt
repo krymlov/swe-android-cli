@@ -30,6 +30,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +101,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
         if (isTv) runCatching { firstFocus.requestFocus() }
     }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    CompositionLocalProvider(LocalRemote provides isTv) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(if (isTv) Modifier.padding(horizontal = 48.dp, vertical = 27.dp) else Modifier) {
             val rail = !isTv && maxWidth >= MEDIUM_WIDTH
             val twoPane = maxWidth >= EXPANDED_WIDTH
@@ -139,7 +140,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -180,9 +181,14 @@ private fun Sections(
     // stage 7: from 840 dp only the builder and the output stand side by side (ARCHITECTURE, 7); the tiles and the
     // history keep the whole width, so that a TV has its six columns of tiles and a tablet its four
     val paired = twoPane && (section == Section.Builder || section == Section.Output)
+    // a run that switches to the output takes the remote's focus there: the pressed tile is gone with its page
+    var outputFocus by remember { mutableStateOf(false) }
     val run: (String) -> Unit = { line ->
         vm.run(line)
-        if (!(twoPane && section == Section.Builder)) onSection(Section.Output)
+        if (!(twoPane && section == Section.Builder) && section != Section.Output) {
+            outputFocus = true
+            onSection(Section.Output)
+        }
     }
     val edit: (String) -> Unit = { line ->
         vm.edit(line)
@@ -192,7 +198,7 @@ private fun Sections(
         when (it) {
             Section.Presets -> PresetsPage(vm, isTv, firstFocus, run, edit)
             Section.Builder -> BuilderPage(vm, isTv, run)
-            Section.Output -> OutputPage(vm, isTv, run, edit)
+            Section.Output -> OutputPage(vm, isTv, run, edit, outputFocus) { outputFocus = false }
             Section.History -> HistoryPage(vm, run, edit) { onSection(Section.Builder) }
         }
     }

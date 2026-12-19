@@ -29,6 +29,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
@@ -630,12 +633,21 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
             }
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (p == null) OutlinedButton(onClick = { set { it } }) { Text(stringResource(R.string.place_set)) }
-        if (!isTv) OutlinedButton(onClick = ::gps) { Text(stringResource(R.string.place_gps)) }
-        if (Geocoder.isPresent()) OutlinedButton(onClick = { dialog = "search" }) { Text(stringResource(R.string.place_search)) }
+    // "Choose the place" and "Without a place" go away when pressed: the remote's focus goes to the row's first button
+    val rowFocus = remember { FocusRequester() }
+    var refocus by remember { mutableStateOf(false) }
+    LaunchedEffect(p == null) { if (refocus) { refocus = false; runCatching { rowFocus.requestFocus() } } }
+    val buttons = buildList<Pair<Int, () -> Unit>> {
+        if (p == null) add(R.string.place_set to { refocus = true; set { it } })
+        if (!isTv) add(R.string.place_gps to ::gps)
+        if (Geocoder.isPresent()) add(R.string.place_search to { dialog = "search" })
         if (p != null && s.observer != Observer.Topocentric) {
-            OutlinedButton(onClick = { vm.change { it.copy(place = null) } }) { Text(stringResource(R.string.place_clear)) }
+            add(R.string.place_clear to { refocus = true; vm.change { it.copy(place = null) } })
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        buttons.forEachIndexed { i, (text, click) ->
+            OutlinedButton(onClick = click, if (i == 0) Modifier.focusRequester(rowFocus) else Modifier) { Text(stringResource(text)) }
         }
     }
     status?.let { Hint(it) }

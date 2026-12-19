@@ -32,16 +32,29 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +71,52 @@ import swisseph.R
 /** the remarks of the rules: yellow for "runs, but", red for "does not run" */
 val WARNING_LIGHT = Color(0xFF8A5A00)
 val WARNING_DARK = Color(0xFFFFC94D)
+
+/** true on a TV: there the remote reaches a field long before anyone means to type in it */
+val LocalRemote = staticCompositionLocalOf { false }
+
+/**
+ * On a TV a field is read-only until OK: the D-pad passes through it on its way down the page, and a writable field
+ * would bring a keyboard over half the screen (`showKeyboardOnFocus = false` does not stop the TextFieldValue field).
+ * OK makes it writable and brings the keyboard; leaving the field makes it read-only again.
+ */
+@Stable
+class RemoteEdit(private val remote: Boolean) {
+    var editing by mutableStateOf(!remote)
+        private set
+    val readOnly get() = !editing
+
+    fun modifier(keyboard: SoftwareKeyboardController?, focus: FocusManager, singleLine: Boolean): Modifier =
+        if (!remote) Modifier else Modifier
+            .onFocusChanged { if (!it.isFocused) editing = false }
+            .onPreviewKeyEvent {
+                when {
+                    // a one-line field keeps Up and Down for its cursor: the remote could never reach the dialog's buttons
+                    singleLine && (it.key == Key.DirectionDown || it.key == Key.DirectionUp) -> {
+                        if (it.type == KeyEventType.KeyDown) {
+                            focus.moveFocus(if (it.key == Key.DirectionDown) FocusDirection.Down else FocusDirection.Up)
+                        }
+                        true
+                    }
+                    editing || it.key != Key.DirectionCenter -> false
+                    else -> {
+                        if (it.type == KeyEventType.KeyUp) { editing = true; keyboard?.show() }
+                        true
+                    }
+                }
+            }
+}
+
+@Composable
+fun rememberRemoteEdit(): RemoteEdit {
+    val remote = LocalRemote.current
+    return remember(remote) { RemoteEdit(remote) }
+}
+
+/** the field's modifier for [edit] */
+@Composable
+fun Modifier.remoteEdit(edit: RemoteEdit, singleLine: Boolean = false): Modifier =
+    this.then(edit.modifier(LocalSoftwareKeyboardController.current, LocalFocusManager.current, singleLine))
 
 @Composable
 fun warningColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) WARNING_DARK else WARNING_LIGHT
@@ -202,6 +261,7 @@ fun <T> ValueDialog(
     var text by rememberSaveable { mutableStateOf(initial) }
     var bad by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
+    val edit = rememberRemoteEdit()
     val done = {
         val value = read(text)
         if (value == null) bad = true else onDone(value)
@@ -213,7 +273,7 @@ fun <T> ValueDialog(
             OutlinedTextField(
                 text,
                 { text = it; bad = false },
-                Modifier.fillMaxWidth().focusRequester(focus).testTag("value"),
+                Modifier.fillMaxWidth().focusRequester(focus).remoteEdit(edit, singleLine = true).testTag("value"),
                 singleLine = true,
                 isError = bad,
                 supportingText = { Text(if (bad) stringResource(R.string.dialog_bad) else hint.orEmpty()) },
@@ -223,6 +283,7 @@ fun <T> ValueDialog(
                     imeAction = ImeAction.Done,
                 ),
                 keyboardActions = KeyboardActions(onDone = { done() }),
+                readOnly = edit.readOnly,
             )
         },
         confirmButton = { TextButton(onClick = done) { Text(stringResource(R.string.dialog_ok)) } },
@@ -242,6 +303,7 @@ fun <T> ListDialog(
     extra: Pair<String, () -> Unit>? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val edit = rememberRemoteEdit()
     val shown = remember(query, items) { items.filter { query.isBlank() || label(it).contains(query.trim(), ignoreCase = true) } }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -251,10 +313,11 @@ fun <T> ListDialog(
                 OutlinedTextField(
                     query,
                     { query = it },
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().remoteEdit(edit, singleLine = true),
                     singleLine = true,
                     label = { Text(stringResource(R.string.dialog_search)) },
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                    readOnly = edit.readOnly,
                 )
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     if (extra != null) {

@@ -45,7 +45,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -53,6 +56,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -73,10 +77,30 @@ import kotlinx.coroutines.withContext
 import swisseph.R
 
 @Composable
-fun OutputPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+fun OutputPage(
+    vm: CliViewModel,
+    isTv: Boolean,
+    onRun: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    takeFocus: Boolean = false,
+    onFocusTaken: () -> Unit = {},
+) {
     val state by vm.output.collectAsStateWithLifecycle()
     val done = state.finished
     var size by rememberSaveable { mutableIntStateOf(12) }
+    // [takeFocus]: a run brought the page; once the result is in, a remote lands on its text
+    val linesFocus = remember { FocusRequester() }
+    val repeatFocus = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
+    val idle = state.running.isEmpty()
+    LaunchedEffect(takeFocus, done, idle) {
+        if (takeFocus && idle && done != null) {
+            if (inputMode.inputMode == InputMode.Keyboard) {
+                runCatching { (if (done.output != null) linesFocus else repeatFocus).requestFocus() }
+            }
+            onFocusTaken()
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         if (state.running.isNotEmpty()) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -107,12 +131,13 @@ fun OutputPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit, onEdit:
             Summary(done)
             Actions(
                 done,
+                repeatFocus,
                 onRepeat = { onRun(done.line) },
                 onEdit = { onEdit(done.line) },
                 onSize = { size = (size + it).coerceIn(6, 28) },
             )
             // a new result starts at its beginning
-            if (done.output != null) key(done) { Lines(done.output, isTv, size) }
+            if (done.output != null) key(done) { Lines(done.output, isTv, size, linesFocus) }
         }
     }
 }
@@ -140,7 +165,7 @@ private fun Summary(done: Finished) {
 }
 
 @Composable
-private fun Actions(done: Finished, onRepeat: () -> Unit, onEdit: () -> Unit, onSize: (Int) -> Unit) {
+private fun Actions(done: Finished, first: FocusRequester, onRepeat: () -> Unit, onEdit: () -> Unit, onSize: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val text = done.output?.text.orEmpty()
@@ -148,7 +173,7 @@ private fun Actions(done: Finished, onRepeat: () -> Unit, onEdit: () -> Unit, on
         if (uri != null) scope.launch { save(context, uri, text) }
     }
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onRepeat) { Icon(painterResource(R.drawable.ic_repeat), stringResource(R.string.action_repeat)) }
+        IconButton(onClick = onRepeat, Modifier.focusRequester(first)) { Icon(painterResource(R.drawable.ic_repeat), stringResource(R.string.action_repeat)) }
         IconButton(onClick = onEdit) { Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit)) }
         IconButton(onClick = { copy(context, text) }, enabled = text.isNotEmpty()) {
             Icon(painterResource(R.drawable.ic_copy), stringResource(R.string.action_copy))
@@ -172,7 +197,7 @@ private fun Actions(done: Finished, onRepeat: () -> Unit, onEdit: () -> Unit, on
 
 /** Up to 1 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen. */
 @Composable
-fun Lines(output: OutputText, isTv: Boolean, fontSize: Int) {
+fun Lines(output: OutputText, isTv: Boolean, fontSize: Int, focus: FocusRequester? = null) {
     val style = TextStyle(
         fontFamily = FontFamily.Monospace,
         fontSize = fontSize.sp,
@@ -217,6 +242,7 @@ fun Lines(output: OutputText, isTv: Boolean, fontSize: Int) {
                 }
                 can
             }
+            .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .focusable(interactionSource = interaction)
             .padding(horizontal = 12.dp),
     ) {

@@ -1,5 +1,8 @@
 package org.swisseph.ui
 
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -74,6 +77,7 @@ private const val HIGHLIGHT_MILLIS = 1_500L
  * Stage 4: the cards of the builder over the line (ARCHITECTURE.md, 4-6). The line stays the truth: a card reads
  * it, changes the state and writes it again; the panel below shows what will run and opens the card of an option.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
     val engine by vm.engine.collectAsStateWithLifecycle()
@@ -137,8 +141,11 @@ fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
                 }
             }
         }
-        HorizontalDivider()
-        CommandPanel(vm, checked, remarks, engine, isTv, show, runNow)
+        // a TV keyboard takes half the screen: the panel would leave the field being typed no room at all
+        if (!(isTv && WindowInsets.isImeVisible)) {
+            HorizontalDivider()
+            CommandPanel(vm, checked, remarks, engine, isTv, show, runNow)
+        }
     }
 }
 
@@ -238,6 +245,7 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
     // the line may also come from a card, a preset or the history
     val field = if (typed.text == vm.draft) typed else TextFieldValue(vm.draft, TextRange(vm.draft.length))
     val ready = CommandLine.parse(vm.draft).isNotEmpty()
+    val edit = rememberRemoteEdit()
 
     OutlinedTextField(
         value = field,
@@ -248,6 +256,7 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
         modifier = Modifier
             .fillMaxWidth()
             .testTag("command")
+            .remoteEdit(edit)
             // the cursor takes all arrows; without this a remote could never leave the field
             .onPreviewKeyEvent {
                 when {
@@ -269,6 +278,7 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
             imeAction = ImeAction.Go,
         ),
         keyboardActions = KeyboardActions(onGo = { if (ready) onRun(vm.draft) }),
+        readOnly = edit.readOnly,
     )
 
     if (s.task == Task.Raw) {
