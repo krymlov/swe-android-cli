@@ -5,7 +5,10 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -57,12 +60,28 @@ class CliUiTest {
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
     }
 
-    private fun effectiveShows(text: String) = rule.waitUntil(5_000) {
-        rule.onAllNodes(hasTestTag("effective") and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun effectiveShows(text: String) = try {
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(hasTestTag("effective") and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+    } catch (e: Throwable) {
+        val shown = rule.onAllNodesWithTag("effective").fetchSemanticsNodes()
+            .map { it.config.getOrNull(SemanticsProperties.Text)?.joinToString() }
+        throw AssertionError("the line does not show \"$text\": $shown", e)
     }
 
+    /**
+     * Clicks the header until the card says it is open: the files load beside the test and may move the cards
+     * between the scroll and the click, so one click can land on the gap or on another card.
+     */
     private fun openCard(title: Int) {
-        rule.onNodeWithText(text(title)).performScrollTo().performClick()
+        val header = hasText(text(title)) and hasClickAction()
+        repeat(3) {
+            if (rule.onAllNodes(header and hasStateDescription("open")).fetchSemanticsNodes().isNotEmpty()) return
+            rule.onNode(header).performScrollTo().performClick()
+            rule.waitForIdle()
+        }
+        rule.onNode(header and hasStateDescription("open")).assertExists()
     }
 
     @Test
@@ -100,13 +119,30 @@ class CliUiTest {
         rule.onNodeWithTag("status").assertTextContains(text(R.string.panel_ready), substring = true)
     }
 
+    /** stage 5: another task keeps the date; its options are chips; "Back" returns the line before */
+    @Test
+    fun theTaskCardSwitchesAndGoesBack() {
+        type("-b1.1.2027 -p0 -n7 -geopos30.52,50.45,180")
+        openCard(R.string.card_task)
+        rule.onNodeWithTag("task_rise").performScrollTo().performClick()
+        effectiveShows("-b1.1.2027 -rise -p0 -n7 -geopos30.52,50.45,180")
+        openCard(R.string.card_event)
+        rule.onNodeWithText(text(R.string.rise_hindu)).performScrollTo().performClick()
+        effectiveShows("-rise -p0 -hindu")
+        openCard(R.string.card_task)
+        rule.onNodeWithTag("task_solecl").performScrollTo().performClick()
+        effectiveShows("-b1.1.2027 -solecl -n7")
+        rule.onNodeWithText(text(R.string.task_back)).performScrollTo().performClick()
+        effectiveShows("-rise -p0 -hindu -n7 -geopos30.52,50.45,180")
+    }
+
     /** an error does not run: Run opens the card that can settle it */
     @Test
     fun runOnAnErrorOpensItsCard() {
         type("-b1.1.2000 -p")
         rule.onNodeWithTag("status").assertTextContains(text(R.string.note_NoBodies), substring = true)
         run()
-        rule.onNodeWithText(text(R.string.set_d)).assertExists()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(text(R.string.set_d))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** the main thread keeps answering while swetest works for seconds */

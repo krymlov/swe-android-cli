@@ -121,14 +121,68 @@ class EditingTest {
     fun everyWrittenOptionHasItsCard() {
         val line = "-b1.1.2000 -utc12 -p0sf -D1 -n3 -s2mo -topo30,50,100 -fPL -sid1 -true -xs433 -xfSirius -eswe -g, -head -hor -roundsec -short"
         assertEquals(
-            "Moment Moment Bodies Bodies Steps Steps Place Columns Text Text Bodies Bodies Ephemeris Layout Layout Layout Layout Layout".split(" "),
+            "Moment Moment Bodies Bodies Steps Steps Place Columns Zodiac Precision Bodies Bodies Ephemeris Layout Layout Layout Layout Layout".split(" "),
             org.swisseph.runner.CommandLine.parse(line).map { Cards.of(it).name },
         )
-        for (a in listOf("-j2000", "-true", "-testaa95", "-tidacc1", "-speed", "-solecl", "-partial", "-pc4", "-hel", "-nonut", "-sidsp1", "-bary", "-bwd", "-noaberr", "-dms1")) {
-            assertEquals(a, Card.Text, Cards.of(a))
+        val cards = mapOf(
+            "-j2000" to Card.Precision, "-true" to Card.Precision, "-speed" to Card.Precision, "-nonut" to Card.Precision,
+            "-noaberr" to Card.Precision, "-testaa95" to Card.Event, "-solecl" to Card.Event, "-partial" to Card.Event,
+            "-bwd" to Card.Event, "-ay1" to Card.Event, "-hev1AV" to Card.Event, "-local" to Card.Event, "-hplan" to Card.Event,
+            "-pc4" to Card.Observer, "-hel" to Card.Observer, "-bary" to Card.Observer, "-sidsp1" to Card.Zodiac,
+            "-house12,49,K" to Card.Houses, "-hsyW" to Card.Houses, "-orbel" to Card.Task, "-at1000,10,50,0" to Card.Atmosphere,
+            "-obs36,1" to Card.Eye, "-tidacc1" to Card.Text, "-dms1" to Card.Text, "-lat" to Card.Moment, "-lim" to Card.Layout,
+        )
+        cards.forEach { (a, c) -> assertEquals(a, c, Cards.of(a)) }
+        assertEquals(Card.Event, Cards.of("-p2", Task.RiseSet()))
+        assertEquals(Card.Event, Cards.of("-xs433", Task.RiseSet('s')))
+        assertEquals(Card.Bodies, Cards.of("-p2", Task.Positions()))
+        // every option the builder writes for any task has a card of its own
+        for (line in listOf(
+            "-b1.1.2000 -solecl -total -central -local -bwd -n3 -geopos10,50,0",
+            "-b1.1.2000 -lunecl -penumbral -how -geopos10,50,0",
+            "-b1.1.2000 -occult -p4 -partial -local -geopos10,50,0",
+            "-b1.1.2000 -rise -p0 -hindu -discbottom -geopos10,50,0 -at1000,10,40,0",
+            "-b1.1.2000 -rise -p1 -disccenter -norefrac -geopos10,50,0",
+            "-b1.1.2000 -metr -p2 -geopos10,50,0",
+            "-b1.1.2000 -hev1AV -p3 -geopos10,50,0 -obs36,1",
+            "-b1.1.2000 -ay1", "-b1.1.2000 -astpos30,1", "-b1.1.2000 -p0 -orbel -hel",
+            "-b1.1.2000 -p0 -house10,50,P -hsyK3 -sid27 -bary -true -nospeed -cob",
+        )) {
+            val st = state(line)
+            Writer.write(st).forEach { assertTrue("$it in $line", Cards.of(it, st.task) in Cards.of(st.task) - Card.Text) }
         }
         for (d in listOf("-dms", "-ep")) assertEquals(Card.Layout, Cards.of(d))
         Note.Code.entries.forEach(Cards::of)
+    }
+
+    /** stage 5: what a new task has in common with the old one stays in the line */
+    @Test
+    fun anotherTaskKeepsWhatItShares() {
+        fun switch(line: String, task: Task) = Writer.write(Rules.check(state(line).copy(task = task)).state).joinToString(" ")
+        assertEquals("-b1.1.2027 -rise -p0 -n7 -geopos30.52,50.45,180", switch("-b1.1.2027 -p0 -n7 -geopos30.52,50.45,180", Task.RiseSet()))
+        assertEquals("-b1.1.2027 -solecl -n7", switch("-b1.1.2027 -rise -p0 -hindu -n7 -geopos30.52,50.45,180", Task.SolarEclipse()))
+    }
+
+    /** stage 5: a preset for each task, read into the cards and ready to run */
+    @Test
+    fun everyTaskHasARunnablePreset() {
+        val presets = mapOf(
+            "-b1.1.2027 -solecl -local -n2 -geopos30.52,50.45,180" to Task.SolarEclipse::class,
+            "-b1.1.2027 -lunecl -n3" to Task.LunarEclipse::class,
+            "-b1.1.2027 -occult -p3 -n2" to Task.Occultation::class,
+            "-b1.1.2027 -rise -p0 -hindu -n7 -geopos77.21,28.61,216" to Task.RiseSet::class,
+            "-b1.1.2027 -metr -p0 -n3 -geopos30.52,50.45,180" to Task.MeridianTransit::class,
+            "-b1.1.2027 -hev1 -p3 -geopos30.52,50.45,180" to Task.Heliacal::class,
+            "-b1.1.2027 -p23456789 -orbel" to Task.OrbitalElements::class,
+            "-b1.1.2027 -n12 -s1mo -ay1" to Task.Ayanamsa::class,
+            "-b1.1.2027 -ut12 -p -house30.52,50.45,W" to Task.Positions::class,
+        )
+        presets.forEach { (line, kind) ->
+            val checked = Rules.check(state(line))
+            assertEquals(line, kind, checked.state.task::class)
+            assertTrue("$line: ${checked.notes}", checked.runnable)
+            assertEquals(line, line.split(" "), Writer.write(checked.state))
+        }
     }
 
     @Test

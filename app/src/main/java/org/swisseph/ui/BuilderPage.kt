@@ -86,10 +86,13 @@ fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf<Card?>(null) }
     // the line has its own switch: it stays open beside a card
     var textOpen by rememberSaveable { mutableStateOf(true) }
-    val show: (Card) -> Unit = { if (it == Card.Text) textOpen = true else open = it }
-
-    val remarks = remarks(checked, parsed.issues)
     val cards = Cards.of(state.task)
+    // a card the task does not show sends to the line
+    val show: (Card) -> Unit = { if (it == Card.Text || it !in cards) textOpen = true else open = it }
+
+    val remarks = remarks(checked, parsed.issues).entries
+        .groupBy({ if (it.key in cards) it.key else Card.Text }, { it.value })
+        .mapValues { it.value.flatten() }
 
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -138,70 +141,77 @@ private fun OneCard(
 ) {
     val title = stringResource(
         when (card) {
+            Card.Task -> R.string.card_task
+            Card.Event -> R.string.card_event
             Card.Moment -> R.string.card_moment
             Card.Steps -> R.string.card_steps
             Card.Bodies -> R.string.card_bodies
+            Card.Houses -> R.string.card_houses
             Card.Place -> R.string.card_place
+            Card.Observer -> R.string.card_observer
+            Card.Zodiac -> R.string.card_zodiac
             Card.Columns -> R.string.card_columns
             Card.Layout -> R.string.card_layout
+            Card.Precision -> R.string.card_precision
+            Card.Atmosphere -> R.string.card_atmosphere
+            Card.Eye -> R.string.card_eye
             Card.Ephemeris -> R.string.card_ephemeris
             Card.Text -> R.string.card_text
         },
     )
     val summary = when (card) {
+        Card.Task -> taskSummary(s.task)
+        Card.Event -> eventSummary(s)
         Card.Moment -> momentSummary(s, vm.zone)
         Card.Steps -> stepsSummary(s)
         Card.Bodies -> bodiesSummary(s)
+        Card.Houses -> housesSummary(s)
         Card.Place -> placeSummary(s)
+        Card.Observer -> observerSummary(s)
+        Card.Zodiac -> zodiacSummary(s)
         Card.Columns -> columnsSummary(s)
         Card.Layout -> layoutSummary(s)
+        Card.Precision -> precisionSummary(s)
+        Card.Atmosphere -> atmosphereSummary(s)
+        Card.Eye -> eyeSummary(s)
         Card.Ephemeris -> stringResource(used(s, engine).label())
-        Card.Text -> taskSummary(s.task)
+        Card.Text -> if (s.task == Task.Raw) stringResource(R.string.task_raw) else taskSummary(s.task)
     }
+    val default = CommandState()
     val reset: (() -> Unit)? = when (card) {
-        Card.Moment -> null
-        Card.Steps -> ({ vm.change { it.copy(steps = CommandState().steps) } })
-        Card.Bodies -> ({ vm.change { it.copy(task = it.task.withBodies(org.swisseph.builder.Catalog.MAIN_SET), objects = CommandState().objects) } })
+        Card.Moment, Card.Task, Card.Event, Card.Ephemeris, Card.Text -> null
+        Card.Steps -> ({ vm.change { it.copy(steps = default.steps) } })
+        Card.Bodies -> ({ vm.change { it.copy(task = it.task.withBodies(org.swisseph.builder.Catalog.MAIN_SET), objects = default.objects) } })
+        Card.Houses -> ({ vm.change { st -> st.copy(task = (st.task as? Task.Positions)?.copy(houses = null) ?: st.task) } })
         Card.Place -> ({ vm.change { it.copy(place = null, observer = if (it.observer == org.swisseph.builder.Observer.Topocentric) org.swisseph.builder.Observer.Geocentric else it.observer) } })
+        Card.Observer -> ({ vm.change { it.copy(observer = default.observer) } })
+        Card.Zodiac -> ({ vm.change { it.copy(zodiac = default.zodiac) } })
         Card.Columns -> ({ vm.change { it.copy(output = it.output.copy(columns = org.swisseph.builder.Catalog.DEFAULT_COLUMNS)) } })
-        Card.Layout -> ({ vm.change { it.copy(output = CommandState().output.copy(columns = it.output.columns)) } })
-        Card.Ephemeris, Card.Text -> null
+        Card.Layout -> ({ vm.change { it.copy(output = default.output.copy(columns = it.output.columns)) } })
+        Card.Precision -> ({ vm.change { it.copy(corrections = default.corrections, speed = default.speed) } })
+        Card.Atmosphere -> ({ vm.change { it.copy(atmosphere = null) } })
+        Card.Eye -> ({ vm.change { it.copy(eye = null) } })
     }
     BuilderCard("card_${card.name}", title, summary, open, toggle, remarks, reset) {
         when (card) {
+            Card.Task -> TaskCard(s, vm)
+            Card.Event -> EventCard(s, vm)
             Card.Moment -> MomentCard(s, vm)
             Card.Steps -> StepsCard(s, vm)
             Card.Bodies -> BodiesCard(s, vm)
+            Card.Houses -> HousesCard(s, vm)
             Card.Place -> PlaceCard(s, vm, isTv)
+            Card.Observer -> ObserverCard(s, vm)
+            Card.Zodiac -> ZodiacCard(s, vm)
             Card.Columns -> ColumnsCard(s, vm)
             Card.Layout -> LayoutCard(s, vm)
+            Card.Precision -> PrecisionCard(s, vm)
+            Card.Atmosphere -> AtmosphereCard(s, vm)
+            Card.Eye -> EyeCard(s, vm)
             Card.Ephemeris -> EphemerisCard(s, vm, engine)
             Card.Text -> TextCard(s, vm, issues, onRun)
         }
     }
-}
-
-@Composable
-private fun taskSummary(task: Task): String = when (task) {
-    is Task.Positions -> stringResource(R.string.b_task_positions)
-    Task.Raw -> stringResource(R.string.b_task_raw, "")
-    else -> stringResource(taskName(task))
-}
-
-private fun taskName(task: Task): Int = when (task) {
-    is Task.Positions -> R.string.b_task_positions
-    is Task.OrbitalElements -> R.string.task_orbel
-    is Task.Ayanamsa -> R.string.task_ayanamsa
-    is Task.SolarEclipse -> R.string.task_solecl
-    is Task.LunarEclipse -> R.string.task_lunecl
-    is Task.Occultation -> R.string.task_occult
-    is Task.RiseSet -> R.string.task_rise
-    is Task.MeridianTransit -> R.string.task_metr
-    is Task.Heliacal -> R.string.task_hev
-    is Task.AsteroidsNear -> R.string.task_astpos
-    is Task.AaTest -> R.string.task_testaa
-    is Task.Help -> R.string.task_help
-    Task.Raw -> R.string.b_task_raw
 }
 
 /** the line itself: what has no card is edited here */
@@ -245,16 +255,9 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
         keyboardActions = KeyboardActions(onGo = { if (ready) onRun(vm.draft) }),
     )
 
-    when (val task = s.task) {
-        is Task.Positions -> Unit
-        Task.Raw -> {
-            val stop = issues.firstOrNull { it.kind == Issue.Kind.Illegal }?.arg ?: s.extra.firstOrNull().orEmpty()
-            Hint(stringResource(R.string.b_task_raw, stop), MaterialTheme.colorScheme.error)
-        }
-        else -> {
-            Hint(stringResource(R.string.b_task_other, stringResource(taskName(task))))
-            OutlinedButton(onClick = { vm.change { it.copy(task = Task.Positions()) } }) { Text(stringResource(R.string.b_to_positions)) }
-        }
+    if (s.task == Task.Raw) {
+        val stop = issues.firstOrNull { it.kind == Issue.Kind.Illegal }?.arg ?: s.extra.firstOrNull().orEmpty()
+        Hint(stringResource(R.string.b_task_raw, stop), MaterialTheme.colorScheme.error)
     }
     if (s.task != Task.Raw && s.extra.isNotEmpty()) Hint(stringResource(R.string.text_others, s.extra.joinToString(" ")))
     issues.forEach { Hint(issueText(it), warningColor()) }
@@ -277,7 +280,7 @@ private fun remarks(checked: Checked, issues: List<Issue>): Map<Card, List<Remar
     val out = mutableMapOf<Card, MutableList<Remark>>()
     checked.notes.filter { it.level != Note.Level.Auto }.forEach { n ->
         val text = noteText(n) ?: return@forEach
-        out.getOrPut(Cards.of(n.code)) { mutableListOf() } += Remark(text, n.level == Note.Level.Error)
+        out.getOrPut(Cards.of(n.code, checked.state.task)) { mutableListOf() } += Remark(text, n.level == Note.Level.Error)
     }
     if (issues.isNotEmpty()) out.getOrPut(Card.Text) { mutableListOf() }
     return out
@@ -359,7 +362,7 @@ private fun CommandPanel(
             val mark = if (typed && a in changed) SpanStyle(background = colors.tertiaryContainer) else null
             val body: () -> Unit = { if (mark != null) withStyle(mark) { append(shown) } else append(shown) }
             if (!isTv && typed) {
-                withLink(LinkAnnotation.Clickable(a, link) { show(Cards.of(a)) }) { body() }
+                withLink(LinkAnnotation.Clickable(a, link) { show(Cards.of(a, checked.state.task)) }) { body() }
             } else {
                 body()
             }
@@ -401,7 +404,7 @@ private fun CommandPanel(
                             onRun(vm.draft)
                         } else {
                             val error = checked.notes.firstOrNull { it.level == Note.Level.Error }
-                            show(error?.let { Cards.of(it.code) } ?: Card.Text)
+                            show(error?.let { Cards.of(it.code, checked.state.task) } ?: Card.Text)
                         }
                     },
                     enabled = ready,

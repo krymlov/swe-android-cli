@@ -493,7 +493,7 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
 }
 
 @Composable
-private fun NumberedDialog(letter: Char, title: String, vm: CliViewModel, onClose: () -> Unit) {
+fun NumberedDialog(letter: Char, title: String, vm: CliViewModel, onClose: () -> Unit) {
     val context = LocalContext.current
     var typed by rememberSaveable { mutableStateOf(false) }
     fun put(value: String) {

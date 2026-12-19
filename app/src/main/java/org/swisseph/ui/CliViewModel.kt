@@ -105,6 +105,29 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         edit(CommandLine.display(Writer.write(next)))
     }
 
+    /** the line before the last change of task, for "Back"; null = nothing to go back to */
+    private var beforeTask by mutableStateOf(saved.get<String>(BEFORE_TASK))
+    private var afterTask: String? = saved.get<String>(AFTER_TASK)
+
+    /** "Back" only while nothing else has changed since */
+    val canGoBack: Boolean get() = beforeTask != null && draft == afterTask
+
+    /** Another task: the cards of the old one may drop parts of the line, so the line before is kept for "Back". */
+    fun switchTask(task: (CommandState) -> CommandState) {
+        val before = draft
+        change(task)
+        beforeTask = before.takeIf { it != draft }
+        afterTask = draft
+        saved[BEFORE_TASK] = beforeTask
+        saved[AFTER_TASK] = afterTask
+    }
+
+    fun backToTask() {
+        beforeTask?.let(::edit)
+        beforeTask = null
+        saved[BEFORE_TASK] = null
+    }
+
     fun choose(engine: Engine) {
         viewModelScope.launch { app.settings.setEngine(engine) }
     }
@@ -219,6 +242,8 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     private companion object {
         const val DRAFT = "draft"
         const val ZONE = "zone"
+        const val BEFORE_TASK = "before_task"
+        const val AFTER_TASK = "after_task"
         const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"
         const val HISTORY_LIMIT = 200
         const val PROGRESS_STEP = 1L shl 20

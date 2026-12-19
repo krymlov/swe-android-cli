@@ -167,3 +167,40 @@ object Degrees {
     fun round(value: Double, digits: Int): Double =
         java.math.BigDecimal(value).setScale(digits, java.math.RoundingMode.HALF_UP).toDouble()
 }
+
+/** `-sidN`: the names of `swe_get_ayanamsa_name()` (jni/sweph.c), proper names, not translated */
+object Ayanamsas {
+    val NAMES = listOf(
+        "Fagan/Bradley", "Lahiri", "De Luce", "Raman", "Usha/Shashi", "Krishnamurti", "Djwhal Khul", "Yukteshwar",
+        "J.N. Bhasin", "Babylonian/Kugler 1", "Babylonian/Kugler 2", "Babylonian/Kugler 3", "Babylonian/Huber",
+        "Babylonian/Eta Piscium", "Babylonian/Aldebaran = 15 Tau", "Hipparchos", "Sassanian", "Galact. Center = 0 Sag",
+        "J2000", "J1900", "B1950", "Suryasiddhanta", "Suryasiddhanta, mean Sun", "Aryabhata", "Aryabhata, mean Sun",
+        "SS Revati", "SS Citra", "True Citra", "True Revati", "True Pushya (PVRN Rao)", "Galactic Center (Gil Brand)",
+        "Galactic Equator (IAU1958)", "Galactic Equator", "Galactic Equator mid-Mula", "Skydram (Mardyks)",
+        "True Mula (Chandra Hari)", "Dhruva/Gal.Center/Mula (Wilhelm)", "Aryabhata 522", "Babylonian/Britton",
+        "\"Vedic\"/Sheoran", "Cochrane (Gal.Center = 0 Cap)", "Galactic Equator (Fiorenza)", "Vettius Valens",
+        "Lahiri 1940", "Lahiri VP285", "Krishnamurti-Senthilathiban", "Lahiri ICRC",
+    )
+
+    /** shown as chips; the rest is in the list */
+    val FREQUENT = listOf(1, 0, 27, 5, 3, 7)
+
+    fun name(mode: Int): String = NAMES.getOrNull(mode) ?: mode.toString()
+}
+
+/** `-house…,X`: the names of `swe_house_name()` (jni/swehouse.c), not translated */
+object HouseSystems {
+    val NAMES = linkedMapOf(
+        'P' to "Placidus", 'K' to "Koch", 'W' to "equal/ whole sign", 'E' to "equal", 'O' to "Porphyry",
+        'R' to "Regiomontanus", 'C' to "Campanus", 'A' to "equal", 'B' to "Alcabitius", 'D' to "equal (MC)",
+        'F' to "Carter poli-equ.", 'G' to "Gauquelin sectors", 'H' to "horizon/azimut", 'I' to "Sunshine",
+        'i' to "Sunshine/alt.", 'L' to "Pullen SD", 'M' to "Morinus", 'N' to "equal/1=Aries", 'Q' to "Pullen SR",
+        'S' to "Sripati", 'T' to "Polich/Page", 'U' to "Krusinski-Pisa-Goelzer", 'V' to "equal/Vehlow",
+        'X' to "axial rotation system/Meridian houses", 'Y' to "APC houses",
+    )
+
+    /** shown as chips (ARCHITECTURE.md, 6.2) */
+    const val FREQUENT = "PKWEOR"
+
+    fun name(system: Char): String = NAMES[system] ?: system.toString()
+}
