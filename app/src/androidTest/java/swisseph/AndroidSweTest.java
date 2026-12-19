@@ -1,6 +1,5 @@
 package swisseph;
 
-import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -20,16 +19,13 @@ public class AndroidSweTest {
 
     @BeforeClass
     public static void setUp() {
-        AppConfig appConfig = new AppConfig(getInstrumentation().getTargetContext());
-        System.out.println("setUp()... EPHE files to: " + appConfig.appEpheFolder());
-        appConfig.extractAssets(AppConfig.EPHE_PATH, appConfig.appEpheFolder());
+        System.out.println("setUp()... EPHE files in: " + TestEphe.folder());
         System.loadLibrary("swe-2.10.04");
     }
 
     @Test
     public void swe_test_main() {
-        File epheFolder = new AppConfig(getInstrumentation()
-                .getTargetContext()).appEpheFolder();
+        File epheFolder = TestEphe.folder();
 
         StringBuilder sout = new StringBuilder();
         SwissephTest.swe_test_main("TEST -testaa97 -edir"

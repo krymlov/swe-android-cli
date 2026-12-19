@@ -1,14 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SwissEph CLI</string>
-    <string name="nav_header">SWISSEPH.CLI</string>
-    <string name="menu_about">About</string>
-
-    <string name="menu_cli">CLI</string>
-    <string name="cli_label">SE Command line interface</string>
-
-    <string name="menu_help">Help</string>
-    <string name="help_label">Help (swetest -h)</string>
-
-    <string name="list_ephemeris_files">list ephemeris files</string>
-    <string name="title_action_import">Import ephemeris file</string>
+    <string name="app_name" translatable="false">SwissEph CLI</string>
+    <string name="section_presets">Presets</string>
+    <string name="section_builder">Builder</string>
+    <string name="section_output">Output</string>
+    <string name="section_history">History</string>
+    <string name="screen_files">Ephemeris files</string>
+    <string name="screen_help">Help (swetest -h)</string>
+    <string name="screen_about">About</string>
+    <string name="action_back">Back</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_run">Run</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_edit_named">Edit: %1$s</string>
+    <string name="action_repeat">Run again</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_save">Save to a file</string>
+    <string name="action_smaller">Smaller text</string>
+    <string name="action_larger">Larger text</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_import">Import files</string>
+    <string name="command_label">swetest command</string>
+    <string name="command_hint">The word swetest may be omitted. An option with a blank goes in quotes: \"-xfGalactic Center\"</string>
+    <string name="command_result">What will run</string>
+    <string name="command_empty">Type at least one option</string>
+    <string name="engine_title">Ephemeris</string>
+    <string name="engine_swiss" translatable="false">Swiss</string>
+    <string name="engine_moshier" translatable="false">Moshier</string>
+    <string name="engine_jpl" translatable="false">JPL</string>
+    <string name="engine_hint">Used when the command has no -eswe, -emos or -ejpl of its own. JPL needs an imported file.</string>
+    <string name="output_empty">The result of a command appears here. Choose a preset or write a command in the builder.</string>
+    <string name="output_running">Running: %1$s</string>
+    <string name="output_queue">Waiting: %1$d</string>
+    <string name="output_summary">%1$d ms · exit code %2$d · lines: %3$d</string>
+    <string name="history_empty">The commands you run appear here until the app is closed.</string>
+    <string name="history_title">%1$s · %2$d ms · code %3$d</string>
+    <string name="copied">Copied</string>
+    <string name="copy_too_large">The output is too large for the clipboard: save it to a file</string>
+    <string name="saved">Saved</string>
+    <string name="save_failed">Could not save</string>
+    <string name="no_app">No app for this action on the device</string>
+    <string name="ephe_preparing">Unpacking the ephemeris files…</string>
+    <string name="ephe_failed">The ephemeris files could not be unpacked: %1$s. Until this is solved swetest uses the less precise Moshier ephemeris.</string>
+    <string name="ephe_moving">Moving your imported file: %1$s</string>
+    <string name="ephe_not_moved">Imported files that could not be moved from the old folder:\n%1$s</string>
+    <string name="files_hint">The built-in files cover the years 1800–2399. Files for other years, asteroids or JPL can be added from the device.</string>
+    <string name="file_bundled">built in</string>
+    <string name="file_imported">imported</string>
+    <string name="import_active" translatable="false">%1$s: %2$s</string>
+    <string name="import_done">Imported: %1$s</string>
+    <string name="import_failed">Not imported: %1$s (%2$s)</string>
+    <string name="preset_needs">needs %1$s</string>
+    <string name="preset_bodies_1900">Planets on 1 January 1900</string>
+    <string name="preset_mercury_15">Mercury, 15 steps of 2 days</string>
+    <string name="preset_mercury_csv">Mercury, comma-separated</string>
+    <string name="preset_aldebaran">Star Aldebaran</string>
+    <string name="preset_moon_sun">Moon minus Sun, 10 days</string>
+    <string name="preset_houses_koch">Planets and Koch houses</string>
+    <string name="preset_saturn_chiron">Midpoints of Saturn and Chiron</string>
+    <string name="preset_table_2016">Table of 2016, every day</string>
+    <string name="preset_sid27">Sidereal chart, True Citra</string>
+    <string name="preset_sid1">Sidereal chart, Lahiri</string>
+    <string name="preset_ayanamsa_nonut">Lahiri ayanamsa, no nutation</string>
+    <string name="preset_ayanamsa">Lahiri ayanamsa</string>
+    <string name="preset_eros">Asteroid 433 Eros</string>
+    <string name="preset_jpl_17000">JPL, year 17000</string>
+    <string name="preset_testaa95">Test AA 1995</string>
+    <string name="preset_testaa96">Test AA 1996</string>
+    <string name="preset_testaa97">Test AA 1997</string>
+    <string name="about_se_title">About the Swiss Ephemeris</string>
+    <string name="about_se_text">Swiss Ephemeris (SE) is a software toolbox for programmers of astrological software (on GitHub).</string>
+    <string name="about_astro_title" translatable="false">www.astro.com</string>
+    <string name="about_astro_text">The SWISS EPHEMERIS is the high precision ephemeris developed by Astrodienst, largely based upon the DExxx ephemerides from NASA\'s JPL. The original release in 1997 was based on the DE405/406 ephemeris. Since release 2.00 in February 2014, it is based on the DE431 ephemeris released by JPL in September 2013.</string>
+    <string name="about_doc_title">Swiss Ephemeris documentation</string>
+    <string name="about_doc_text">The official Swiss Ephemeris documentation</string>
+    <string name="about_mail_title">Please email to swisseph@groups.io</string>
+    <string name="about_mail_text">We welcome any suggestions and comments you may have about the Swiss Ephemeris</string>
+    <string name="about_list_title">Please subscribe to swisseph@groups.io</string>
+    <string name="about_list_text">If you want your feedback distributed to all members of the swisseph mailing list</string>
 </resources>

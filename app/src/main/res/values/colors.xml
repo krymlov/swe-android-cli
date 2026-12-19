@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="Ivory">#FFFFF0</color>
-    <color name="Shani">#004A7F</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="window_background">#F7FAFD</color>
 </resources>

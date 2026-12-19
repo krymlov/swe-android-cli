@@ -1,0 +1,270 @@
+package org.swisseph.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import swisseph.R
+
+@Composable
+fun OutputPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+    val state by vm.output.collectAsStateWithLifecycle()
+    val done = state.finished
+    var size by rememberSaveable { mutableIntStateOf(12) }
+    Column(Modifier.fillMaxSize()) {
+        if (state.running.isNotEmpty()) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(
+                stringResource(R.string.output_running, state.running.first()),
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (state.running.size > 1) {
+                Text(
+                    stringResource(R.string.output_queue, state.running.size - 1),
+                    Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        if (done == null) {
+            if (state.running.isEmpty()) {
+                Text(
+                    stringResource(R.string.output_empty),
+                    Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Summary(done)
+            Actions(
+                done,
+                onRepeat = { onRun(done.line) },
+                onEdit = { onEdit(done.line) },
+                onSize = { size = (size + it).coerceIn(6, 28) },
+            )
+            // a new result starts at its beginning
+            if (done.output != null) key(done) { Lines(done.output, isTv, size) }
+        }
+    }
+}
+
+@Composable
+private fun Summary(done: Finished) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        Text(
+            done.line,
+            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(R.string.output_summary, done.millis, done.exitCode, done.output?.lines?.size ?: 0),
+            Modifier.testTag("summary"),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        (done.output?.warnings.orEmpty() + listOfNotNull(done.error)).forEach {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, maxLines = 3)
+        }
+    }
+}
+
+@Composable
+private fun Actions(done: Finished, onRepeat: () -> Unit, onEdit: () -> Unit, onSize: (Int) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val text = done.output?.text.orEmpty()
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) scope.launch { save(context, uri, text) }
+    }
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onRepeat) { Icon(painterResource(R.drawable.ic_repeat), stringResource(R.string.action_repeat)) }
+        IconButton(onClick = onEdit) { Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit)) }
+        IconButton(onClick = { copy(context, text) }, enabled = text.isNotEmpty()) {
+            Icon(painterResource(R.drawable.ic_copy), stringResource(R.string.action_copy))
+        }
+        IconButton(
+            onClick = {
+                try {
+                    save.launch("swetest.txt")
+                } catch (_: ActivityNotFoundException) {
+                    toast(context, R.string.no_app)
+                }
+            },
+            enabled = text.isNotEmpty(),
+        ) { Icon(painterResource(R.drawable.ic_save), stringResource(R.string.action_save)) }
+        val smaller = stringResource(R.string.action_smaller)
+        val larger = stringResource(R.string.action_larger)
+        TextButton(onClick = { onSize(-1) }, Modifier.semantics { contentDescription = smaller }) { Text("A−") }
+        TextButton(onClick = { onSize(1) }, Modifier.semantics { contentDescription = larger }) { Text("A+") }
+    }
+}
+
+/** Up to 1 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen. */
+@Composable
+fun Lines(output: OutputText, isTv: Boolean, fontSize: Int) {
+    val style = TextStyle(
+        fontFamily = FontFamily.Monospace,
+        fontSize = fontSize.sp,
+        lineHeight = (fontSize * 1.35f).sp,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val column = remember(style, density) { measurer.measure("0".repeat(100), style).size.width / 100f }
+    val list = rememberLazyListState()
+    val across = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .border(3.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .onKeyEvent { event ->
+                val down = when (event.key) {
+                    Key.DirectionDown, Key.PageDown -> 1
+                    Key.DirectionUp, Key.PageUp -> -1
+                    else -> 0
+                }
+                val right = when (event.key) {
+                    Key.DirectionRight -> 1
+                    Key.DirectionLeft -> -1
+                    else -> 0
+                }
+                // at the edge the key is left to the focus search, otherwise nobody could leave
+                val can = when {
+                    down > 0 -> list.canScrollForward
+                    down < 0 -> list.canScrollBackward
+                    right > 0 -> across.canScrollForward
+                    right < 0 -> across.canScrollBackward
+                    else -> false
+                }
+                if (can && event.type == KeyEventType.KeyDown) scope.launch {
+                    if (down != 0) list.animateScrollBy(down * 0.8f * list.layoutInfo.viewportSize.height)
+                    else across.animateScrollBy(right * 0.8f * across.viewportSize)
+                }
+                can
+            }
+            .focusable(interactionSource = interaction)
+            .padding(horizontal = 12.dp),
+    ) {
+        val width = max(maxWidth, with(density) { (column * (output.widest + 2)).toDp() })
+        val lines = @Composable {
+            LazyColumn(Modifier.width(width).testTag("lines"), list) {
+                items(output.lines) { Text(it, style = style, softWrap = false, maxLines = 1) }
+            }
+        }
+        Box(Modifier.fillMaxSize().horizontalScroll(across)) {
+            // selecting needs a finger; for a remote the container would only be one more stop of the focus
+            if (isTv) lines() else SelectionContainer { lines() }
+        }
+    }
+}
+
+@Composable
+fun HelpScreen(vm: CliViewModel, isTv: Boolean) {
+    LaunchedEffect(Unit) { vm.loadHelp() }
+    val help by vm.help.collectAsStateWithLifecycle()
+    val text = help
+    if (text == null) LinearProgressIndicator(Modifier.fillMaxWidth()) else Lines(text, isTv, 12)
+}
+
+/** the clipboard goes through Binder, whose transactions are limited to 1 MB for the whole process */
+private const val CLIPBOARD_LIMIT = 200_000
+
+private fun copy(context: Context, text: String) {
+    if (text.length > CLIPBOARD_LIMIT) {
+        toast(context, R.string.copy_too_large)
+        return
+    }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("swetest", text))
+    // Android 13 and later show the copied text themselves
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(context, R.string.copied)
+}
+
+private suspend fun save(context: Context, uri: Uri, text: String) {
+    val ok = withContext(Dispatchers.IO) {
+        try {
+            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+    toast(context, if (ok) R.string.saved else R.string.save_failed)
+}
+
+internal fun toast(context: Context, text: Int) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()

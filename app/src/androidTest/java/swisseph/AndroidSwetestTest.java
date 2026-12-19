@@ -6,7 +6,6 @@
 
 package swisseph;
 
-import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -79,13 +78,7 @@ public class AndroidSwetestTest {
 
     @BeforeClass
     public static void setUp() {
-        AppConfig appConfig = new AppConfig(getInstrumentation().getTargetContext());
-        File epheFolder = appConfig.appEpheFolder();
-        appConfig.extractAssets(AppConfig.EPHE_PATH, epheFolder);
-        // extractAssets() only logs a failure (EACCES right after the emulator has booted), and
-        // swetest then falls back to Moshier: say so here, not by wrong numbers in the tests
-        assertTrue("ephemeris files were not extracted to " + epheFolder,
-                new File(epheFolder, "sepl_18.se1").length() > 0);
+        File epheFolder = TestEphe.folder();
         ephe = "-edir" + epheFolder.getAbsolutePath();
         System.loadLibrary("swe-2.10.04");
     }
