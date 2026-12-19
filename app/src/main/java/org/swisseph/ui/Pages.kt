@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -160,6 +161,12 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
     var clearing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Any?>(null) }
 
+    // what a remote pointed at goes away with the rows: the focus goes to the chosen filter, not to the first tab
+    val filter = remember { FocusRequester() }
+    var refocus by remember { mutableStateOf(false) }
+    LaunchedEffect(history.size, places.size, moments.size) {
+        if (refocus) { refocus = false; runCatching { filter.requestFocus() } }
+    }
     LazyColumn(
         Modifier.fillMaxSize().testTag("history"),
         contentPadding = PaddingValues(GAP),
@@ -169,7 +176,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Kept.entries.forEach {
-                        FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, Modifier.testTag("kept_${it.name}"))
+                        FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, (if (shown == it) Modifier.focusRequester(filter) else Modifier).testTag("kept_${it.name}"))
                     }
                 }
                 if (history.isNotEmpty() || places.isNotEmpty() || moments.isNotEmpty()) {
@@ -195,7 +202,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
                         onEdit = { onEdit(it.line) },
                         menu = listOf(
                             stringResource(if (it.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(it) },
-                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                            stringResource(R.string.act_delete) to { refocus = true; vm.forget(it) },
                         ),
                     )
                 }
@@ -208,7 +215,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
                         listOf(
                             stringResource(if (it.favorite) R.string.act_unfavorite else R.string.act_favorite) to { vm.favorite(it) },
                             stringResource(R.string.act_rename) to { renaming = it },
-                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                            stringResource(R.string.act_delete) to { refocus = true; vm.forget(it) },
                         ),
                     )
                 }
@@ -221,7 +228,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
                         listOf(
                             stringResource(if (it.favorite) R.string.act_unfavorite else R.string.act_favorite) to { vm.favorite(it) },
                             stringResource(R.string.act_rename) to { renaming = it },
-                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                            stringResource(R.string.act_delete) to { refocus = true; vm.forget(it) },
                         ),
                     )
                 }
@@ -234,7 +241,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
             onDismissRequest = { clearing = false },
             title = { Text(stringResource(R.string.hist_clear)) },
             text = { Text(stringResource(R.string.hist_clear_q)) },
-            confirmButton = { TextButton(onClick = { vm.clearHistory(); clearing = false }) { Text(stringResource(R.string.hist_clear_ok)) } },
+            confirmButton = { TextButton(onClick = { refocus = true; vm.clearHistory(); clearing = false }) { Text(stringResource(R.string.hist_clear_ok)) } },
             dismissButton = { TextButton(onClick = { clearing = false }) { Text(stringResource(R.string.dialog_cancel)) } },
         )
     }
