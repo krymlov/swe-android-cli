@@ -313,5 +313,28 @@ class BuilderTest {
         assertEquals("sepl_24.se1", Julian.fileName("sepl", Julian.day(2400, 1, 1)))
     }
 
+    @Test
+    fun theRestOfTheTrapsOfAnalysis() {
+        // the last event wins
+        assertTrue(state("-b1.1.2000 -solecl -lunecl").task is Task.LunarEclipse)
+        assertTrue(Issue.Kind.Overridden in kinds("-b1.1.2000 -solecl -lunecl"))
+        // cusps in TT
+        assertTrue(Note.Code.HousesInTT in notes("-b1.1.2000 -house30,50,P -head"))
+        assertFalse(Note.Code.HousesInTT in notes("-b1.1.2000 -ut0 -house30,50,P"))
+        // both observers act: kept and said
+        val both = state("-b1.1.2000 -hel -bary -p0")
+        assertEquals(Observer.Barycentric, both.observer)
+        assertEquals(listOf("-hel"), both.extra)
+        assertTrue(Note.Code.ConflictKept in notes("-b1.1.2000 -hel -bary -p0"))
+        // the Earth geocentric
+        assertTrue(Note.Code.SkippedBody in notes("-b1.1.2000 -p0C"))
+        // -bwd only for eclipses and occultations
+        assertTrue(Issue.Kind.NoEffect in kinds("-b1.1.2000 -rise -bwd -geopos30,50"))
+        assertTrue((state("-b1.1.2000 -occult -bwd").task as Task.Occultation).backward)
+        // the line limit
+        assertTrue(Note.Code.LineLimit in notes("-b1.1.2000 -n40000"))
+        assertFalse(Note.Code.LineLimit in notes("-b1.1.2000 -n40000 -rise -geopos30,50"))
+    }
+
     private operator fun Env.plus(file: String) = copy(files = files + file)
 }

@@ -16,7 +16,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
         MissingFile, OutsideMoshier, LineLimit, SkippedBody, LatNotConverted, LmtReadAsUt, LmtWithoutHeader,
-        JulianDayClock, OddClock, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
+        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent,
@@ -178,6 +178,8 @@ object Rules {
         when (task) {
             is Task.Positions -> {
                 task.houses?.let { if (it.system !in Catalog.HOUSE_SYSTEMS) error(Note.Code.BadHouseSystem, it.system.toString()) }
+                // the cusps need UT; without -ut the time is TT and swetest says nothing (with -head not even the header)
+                if (task.houses?.cusps == true && m.scale == TimeScale.TT) warn(Note.Code.HousesInTT)
                 bodies(task.bodies, s, notes)
                 task.relation?.let { if (it.body in Catalog.expand(task.bodies)) warn(Note.Code.RelationInList, it.body.toString()) }
             }
