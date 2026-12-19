@@ -177,9 +177,12 @@ private fun Sections(
     firstFocus: FocusRequester,
     onSection: (Section) -> Unit,
 ) {
+    // stage 7: from 840 dp only the builder and the output stand side by side (ARCHITECTURE, 7); the tiles and the
+    // history keep the whole width, so that a TV has its six columns of tiles and a tablet its four
+    val paired = twoPane && (section == Section.Builder || section == Section.Output)
     val run: (String) -> Unit = { line ->
         vm.run(line)
-        if (!twoPane) onSection(Section.Output)
+        if (!(twoPane && section == Section.Builder)) onSection(Section.Output)
     }
     val edit: (String) -> Unit = { line ->
         vm.edit(line)
@@ -210,6 +213,8 @@ private fun Sections(
         }
     }
 
+    // the open cards and the scroll of each section outlive a switch of sections (stage 7: the pager too)
+    val holder = rememberSaveableStateHolder()
     if (!rail && !isTv) {
         // `section` is the truth; the pager follows it and reports a finished swipe
         val pager = rememberPagerState(section.ordinal) { Section.entries.size }
@@ -219,19 +224,22 @@ private fun Sections(
         LaunchedEffect(pager) {
             snapshotFlow { pager.settledPage }.drop(1).collect { onSection(Section.entries[it]) }
         }
-        HorizontalPager(pager, Modifier.fillMaxSize()) { page(Section.entries[it]) }
+        HorizontalPager(pager, Modifier.fillMaxSize()) {
+            val s = Section.entries[it]
+            holder.SaveableStateProvider(s.name) { page(s) }
+        }
         return
     }
 
-    val holder = rememberSaveableStateHolder()
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            holder.SaveableStateProvider(section.name) { page(section) }
-        }
-        if (twoPane && section != Section.Output) {
+    if (paired) {
+        // the "Output" tab shows the same pair: the builder on the left, the output on the right
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) { holder.SaveableStateProvider(Section.Builder.name) { page(Section.Builder) } }
             VerticalDivider()
-            Box(Modifier.weight(1f)) { OutputPage(vm, isTv, run, edit) }
+            Box(Modifier.weight(1f)) { holder.SaveableStateProvider(Section.Output.name) { page(Section.Output) } }
         }
+    } else {
+        Box(Modifier.fillMaxSize()) { holder.SaveableStateProvider(section.name) { page(section) } }
     }
 }
 

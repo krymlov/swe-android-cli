@@ -505,6 +505,8 @@
     <string name="act_rename">Rename</string>
     <string name="act_favorite">Star</string>
     <string name="act_unfavorite">Remove the star</string>
+    <string name="act_earlier">Move earlier</string>
+    <string name="act_later">Move later</string>
     <string name="act_wider">Wider tile</string>
     <string name="act_narrower">Narrower tile</string>
     <string name="act_more">More actions: %1$s</string>

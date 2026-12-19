@@ -111,8 +111,13 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     onRun = { onRun(c.line) },
                     onEdit = { onEdit(c.line) },
                     focus = if (index == 0) firstFocus else null,
-                    menu = listOf(
+                    menu = listOfNotNull(
                         stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
+                        // stage 7: the order by menu, so that a remote can change it too
+                        (stringResource(R.string.act_earlier) to { vm.move(c, -1) })
+                            .takeIf { index > 0 && mine[index - 1].pinned == c.pinned },
+                        (stringResource(R.string.act_later) to { vm.move(c, 1) })
+                            .takeIf { index < mine.size - 1 && mine[index + 1].pinned == c.pinned },
                         stringResource(R.string.act_rename) to { renaming = c },
                         stringResource(if (c.size == 1) R.string.act_wider else R.string.act_narrower) to { vm.resize(c) },
                         stringResource(R.string.act_delete) to { vm.forget(c) },

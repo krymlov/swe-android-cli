@@ -59,7 +59,8 @@ class CliUiTest {
     }
 
     private fun run() {
-        rule.onNodeWithTag("run").performScrollTo().performClick()
+        // the panel of the command is fixed; only the phone's pager is a scrolling parent (none on a TV)
+        rule.onNodeWithTag("run").performClick()
     }
 
     @Test
@@ -219,6 +220,9 @@ class CliUiTest {
         val menu = text(R.string.action_menu)
         rule.onNodeWithContentDescription(menu).performClick()
         rule.onNodeWithText(text(R.string.screen_files)).performClick()
+        // stage 7: on a TV (540 dp high) the file is below the fold, and a lazy list does not compose it
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("files").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("files").performScrollToNode(hasText("sepl_18.se1"))
         shows("sepl_18.se1")
         rule.onNodeWithContentDescription(menu).performClick()
         rule.onNodeWithText(text(R.string.screen_help)).performClick()

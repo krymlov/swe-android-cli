@@ -95,7 +95,22 @@ fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
         .groupBy({ if (it.key in cards) it.key else Card.Text }, { it.value })
         .mapValues { it.value.flatten() }
 
-    Column(Modifier.fillMaxSize()) {
+    // the "Run" button, and on a TV the remote's Play key from any card (stage 7: one press, ARCHITECTURE 7)
+    val runNow: () -> Unit = {
+        if (checked.runnable) {
+            onRun(vm.draft)
+        } else {
+            val error = checked.notes.firstOrNull { it.level == Note.Level.Error }
+            show(error?.let { Cards.of(it.code, checked.state.task) } ?: Card.Text)
+        }
+    }
+    Column(
+        Modifier.fillMaxSize().onPreviewKeyEvent {
+            val play = it.key == Key.MediaPlay || it.key == Key.MediaPlayPause
+            if (play && it.type == KeyEventType.KeyUp && CommandLine.parse(vm.draft).isNotEmpty()) runNow()
+            play
+        },
+    ) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val two = maxWidth >= TWO_COLUMNS
             val card: @Composable (Card) -> Unit = { c ->
@@ -123,7 +138,7 @@ fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
             }
         }
         HorizontalDivider()
-        CommandPanel(vm, checked, remarks, engine, isTv, show, onRun)
+        CommandPanel(vm, checked, remarks, engine, isTv, show, runNow)
     }
 }
 
@@ -349,7 +364,7 @@ private fun CommandPanel(
     engine: Engine?,
     isTv: Boolean,
     show: (Card) -> Unit,
-    onRun: (String) -> Unit,
+    onRun: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val args = CommandLine.parse(vm.draft)
@@ -413,14 +428,7 @@ private fun CommandPanel(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Button(
-                    onClick = {
-                        if (checked.runnable) {
-                            onRun(vm.draft)
-                        } else {
-                            val error = checked.notes.firstOrNull { it.level == Note.Level.Error }
-                            show(error?.let { Cards.of(it.code, checked.state.task) } ?: Card.Text)
-                        }
-                    },
+                    onClick = onRun,
                     enabled = ready,
                     modifier = Modifier.padding(start = 8.dp).testTag("run"),
                 ) {

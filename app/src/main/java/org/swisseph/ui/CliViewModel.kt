@@ -115,6 +115,19 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun resize(command: CommandRow) = remembering { update(command.copy(size = if (command.size == 1) 2 else 1)) }
     fun forget(command: CommandRow) = remembering { deleteCommand(command.id) }
 
+    /**
+     * Stage 7: a tile moves one place earlier (-1) or later (+1) among the tiles of its group (pinned or not), by menu,
+     * so that a remote can do it too. The group is numbered anew: old rows may share a position.
+     */
+    fun move(command: CommandRow, by: Int) = remembering {
+        val group = commands.value.filter { it.pinned == command.pinned }
+        val from = group.indexOfFirst { it.id == command.id }
+        val to = from + by
+        if (from < 0 || to !in group.indices) return@remembering
+        group.toMutableList().apply { add(to, removeAt(from)) }
+            .forEachIndexed { i, c -> if (c.position != i) update(c.copy(position = i)) }
+    }
+
     private val importState = MutableStateFlow(ImportState())
     val imports = importState.asStateFlow()
 

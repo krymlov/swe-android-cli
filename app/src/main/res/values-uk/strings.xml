@@ -497,6 +497,8 @@
     <string name="act_rename">Перейменувати</string>
     <string name="act_favorite">Позначити зіркою</string>
     <string name="act_unfavorite">Зняти зірку</string>
+    <string name="act_earlier">Пересунути раніше</string>
+    <string name="act_later">Пересунути пізніше</string>
     <string name="act_wider">Ширша плитка</string>
     <string name="act_narrower">Вужча плитка</string>
     <string name="act_more">Ще дії: %1$s</string>
