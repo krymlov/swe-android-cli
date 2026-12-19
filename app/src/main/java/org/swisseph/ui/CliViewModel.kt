@@ -27,10 +27,17 @@ import org.swisseph.builder.CommandState
 import org.swisseph.builder.Env
 import org.swisseph.builder.Ephemeris
 import org.swisseph.builder.Parser
+import org.swisseph.builder.Place
+import org.swisseph.builder.Recall
 import org.swisseph.builder.Rules
 import org.swisseph.builder.Writer
 import swisseph.R
+import org.swisseph.data.CommandRow
 import org.swisseph.data.EpheFile
+import org.swisseph.data.MemoryDao
+import org.swisseph.data.MomentRow
+import org.swisseph.data.PlaceRow
+import org.swisseph.data.RunRow
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
 import org.swisseph.runner.SwetestResult
@@ -41,7 +48,6 @@ class Finished(val line: String, val output: OutputText?, val exitCode: Int, val
 /** @param running the lines that are running or waiting, the first one is running */
 data class OutputState(val running: List<String> = emptyList(), val finished: Finished? = null)
 
-class HistoryEntry(val id: Long, val line: String, val at: Long, val millis: Long, val exitCode: Int, val preview: String)
 
 data class ImportState(val active: String? = null, val bytes: Long = 0, val messages: List<String> = emptyList())
 
@@ -57,8 +63,57 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     private val outputState = MutableStateFlow(OutputState())
     val output = outputState.asStateFlow()
 
-    private val historyState = MutableStateFlow<List<HistoryEntry>>(emptyList())
-    val history = historyState.asStateFlow()
+    private val memory = app.memory
+
+    /** stage 6: runs, places, moments and the user's presets live in Room; the pinned and the favourites first */
+    val history: StateFlow<List<RunRow>> = memory.runs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val places: StateFlow<List<PlaceRow>> = memory.places().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val moments: StateFlow<List<MomentRow>> = memory.moments().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val commands: StateFlow<List<CommandRow>> = memory.commands().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private fun remembering(what: suspend MemoryDao.() -> Unit) {
+        viewModelScope.launch { memory.what() }
+    }
+
+    fun pin(run: RunRow) = remembering { pinRun(run.id, !run.pinned) }
+    fun forget(run: RunRow) = remembering { deleteRun(run.id) }
+    fun clearHistory() = remembering { clearHistory() }
+
+    /** a remembered place goes into the line; using it moves it up */
+    fun use(place: PlaceRow) {
+        change { Recall.withPlace(it, Place(place.longitude, place.latitude, place.altitude)) }
+        remembering { usePlace(place.longitude, place.latitude, place.altitude, null, System.currentTimeMillis()) }
+    }
+
+    /** a place found by its name: kept with the name at once, not only after a run */
+    fun found(place: Place, name: String) {
+        change { Recall.withPlace(it, place) }
+        remembering { usePlace(place.longitude, place.latitude, place.altitude, name, System.currentTimeMillis()) }
+    }
+
+    fun favorite(place: PlaceRow) = remembering { update(place.copy(favorite = !place.favorite)) }
+    fun rename(place: PlaceRow, name: String) = remembering { update(place.copy(name = name.trim().ifEmpty { null })) }
+    fun forget(place: PlaceRow) = remembering { deletePlace(place.id) }
+
+    fun use(moment: MomentRow) {
+        change { Recall.withMoment(it, moment.args) }
+        showIn(moment.zone)
+        remembering { useMoment(moment.args, moment.zone, System.currentTimeMillis()) }
+    }
+
+    fun favorite(moment: MomentRow) = remembering { update(moment.copy(favorite = !moment.favorite)) }
+    fun rename(moment: MomentRow, name: String) = remembering { update(moment.copy(name = name.trim().ifEmpty { null })) }
+    fun forget(moment: MomentRow) = remembering { deleteMoment(moment.id) }
+
+    /** "Save as preset": the line as typed, without the ephemeris the screen adds */
+    fun save(name: String, line: String) = remembering {
+        insert(CommandRow(name = name.trim(), line = line, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
+    }
+
+    fun pin(command: CommandRow) = remembering { update(command.copy(pinned = !command.pinned)) }
+    fun rename(command: CommandRow, name: String) = remembering { update(command.copy(name = name.trim().ifEmpty { command.name })) }
+    fun resize(command: CommandRow) = remembering { update(command.copy(size = if (command.size == 1) 2 else 1)) }
+    fun forget(command: CommandRow) = remembering { deleteCommand(command.id) }
 
     private val importState = MutableStateFlow(ImportState())
     val imports = importState.asStateFlow()
@@ -68,8 +123,6 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
 
     private val helpState = MutableStateFlow<OutputText?>(null)
     val help = helpState.asStateFlow()
-
-    private var lastId = 0L
 
     fun edit(line: String) {
         draft = line
@@ -144,7 +197,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                 val args = effective(typed)
                 val result = app.runner.run(args)
                 val full = CommandLine.display(args)
-                remember(full, result)
+                remember(full, typed, result)
                 Finished(full, splitOutput(result.text), result.exitCode, result.millis)
             } catch (e: CancellationException) {
                 throw e
@@ -230,11 +283,21 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         return Finished(line, null, -1, 0, e.toString())
     }
 
-    private fun remember(line: String, result: SwetestResult) {
+    private fun remember(line: String, typed: List<String>, result: SwetestResult) {
         // the first line of the output repeats the command
         val preview = result.text.lineSequence().drop(1).filter { it.isNotBlank() }.take(2).joinToString("\n") { it.take(120) }
-        val entry = HistoryEntry(++lastId, line, System.currentTimeMillis(), result.millis, result.exitCode, preview)
-        historyState.update { (listOf(entry) + it).take(HISTORY_LIMIT) }
+        val at = System.currentTimeMillis()
+        val zone = zone
+        viewModelScope.launch {
+            memory.insert(RunRow(line = line, at = at, millis = result.millis, exitCode = result.exitCode, preview = preview))
+            memory.trimRuns(HISTORY_LIMIT)
+            // a place or a moment is kept only when swetest took the line
+            if (result.exitCode == 0) {
+                val found = withContext(Dispatchers.Default) { Recall.of(CommandLine.display(typed)) }
+                found.place?.let { memory.usePlace(it.longitude, it.latitude, it.altitude, null, at) }
+                found.momentArgs?.let { memory.useMoment(it, zone, at) }
+            }
+        }
     }
 
     private suspend fun splitOutput(text: String) = withContext(Dispatchers.Default) { OutputText.of(text) }

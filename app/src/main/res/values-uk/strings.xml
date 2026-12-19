@@ -29,7 +29,7 @@
     <string name="output_running">Виконується: %1$s</string>
     <string name="output_queue">У черзі: %1$d</string>
     <string name="output_summary">%1$d мс · код завершення %2$d · рядків: %3$d</string>
-    <string name="history_empty">Тут з’являтимуться запущені команди, доки застосунок не закрито.</string>
+    <string name="history_empty">Тут з\'являються виконані команди.</string>
     <string name="history_title">%1$s · %2$d мс · код %3$d</string>
     <string name="copied">Скопійовано</string>
     <string name="copy_too_large">Вивід завеликий для буфера обміну: збережіть його у файл</string>
@@ -479,4 +479,30 @@
     <string name="preset_ay_year">Айанамша Лахірі щомісяця</string>
     <string name="preset_houses_w">Доми цілими знаками, Київ</string>
     <string name="preset_helio">Геліоцентричні планети</string>
+    <!-- stage 6: memory -->
+    <string name="presets_mine">Мої</string>
+    <string name="presets_builtin">Приклади</string>
+    <string name="pinned">закріплено</string>
+    <string name="hist_runs">Запуски</string>
+    <string name="hist_places">Місця</string>
+    <string name="hist_moments">Моменти</string>
+    <string name="hist_clear">Очистити історію</string>
+    <string name="hist_clear_q">Видалити запуски, місця й моменти, які не закріплені й не позначені зіркою? Збережені пресети лишаються.</string>
+    <string name="hist_clear_ok">Очистити</string>
+    <string name="hist_places_empty">Тут з\'являються місця з виконаних команд.</string>
+    <string name="hist_moments_empty">Тут з\'являються дати з виконаних команд.</string>
+    <string name="act_pin">Закріпити</string>
+    <string name="act_unpin">Відкріпити</string>
+    <string name="act_delete">Видалити</string>
+    <string name="act_rename">Перейменувати</string>
+    <string name="act_favorite">Позначити зіркою</string>
+    <string name="act_unfavorite">Зняти зірку</string>
+    <string name="act_wider">Ширша плитка</string>
+    <string name="act_narrower">Вужча плитка</string>
+    <string name="act_more">Ще дії: %1$s</string>
+    <string name="act_use">Підставити в рядок</string>
+    <string name="name_hint">Порожньо — без назви</string>
+    <string name="save_preset">Зберегти як пресет</string>
+    <string name="save_name">Назва пресета</string>
+    <string name="kept_recent">Недавні й обрані</string>
 </resources>

@@ -33,7 +33,7 @@
     <string name="output_running">Running: %1$s</string>
     <string name="output_queue">Waiting: %1$d</string>
     <string name="output_summary">%1$d ms · exit code %2$d · lines: %3$d</string>
-    <string name="history_empty">The commands you run appear here until the app is closed.</string>
+    <string name="history_empty">The commands you run appear here.</string>
     <string name="history_title">%1$s · %2$d ms · code %3$d</string>
     <string name="copied">Copied</string>
     <string name="copy_too_large">The output is too large for the clipboard: save it to a file</string>
@@ -487,4 +487,30 @@
     <string name="preset_ay_year">Lahiri ayanamsa, month by month</string>
     <string name="preset_houses_w">Whole sign houses, Kyiv</string>
     <string name="preset_helio">Heliocentric planets</string>
+    <!-- stage 6: memory -->
+    <string name="presets_mine">Mine</string>
+    <string name="presets_builtin">Examples</string>
+    <string name="pinned">pinned</string>
+    <string name="hist_runs">Runs</string>
+    <string name="hist_places">Places</string>
+    <string name="hist_moments">Moments</string>
+    <string name="hist_clear">Clear history</string>
+    <string name="hist_clear_q">Delete the runs, places and moments that are not pinned or starred? Your saved presets stay.</string>
+    <string name="hist_clear_ok">Clear</string>
+    <string name="hist_places_empty">The places of the commands you run appear here.</string>
+    <string name="hist_moments_empty">The dates of the commands you run appear here.</string>
+    <string name="act_pin">Pin</string>
+    <string name="act_unpin">Unpin</string>
+    <string name="act_delete">Delete</string>
+    <string name="act_rename">Rename</string>
+    <string name="act_favorite">Star</string>
+    <string name="act_unfavorite">Remove the star</string>
+    <string name="act_wider">Wider tile</string>
+    <string name="act_narrower">Narrower tile</string>
+    <string name="act_more">More actions: %1$s</string>
+    <string name="act_use">Put into the line</string>
+    <string name="name_hint">Empty = no name</string>
+    <string name="save_preset">Save as preset</string>
+    <string name="save_name">Name of the preset</string>
+    <string name="kept_recent">Recent and starred</string>
 </resources>

@@ -27,6 +27,10 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import swisseph.R
@@ -37,6 +41,12 @@ class CliUiTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private fun text(id: Int) = rule.activity.getString(id)
+
+    private val app get() = rule.activity.application as CliApplication
+
+    /** stage 6: the database lives longer than a test; each test starts with nothing remembered */
+    @Before
+    fun forget() = runBlocking(Dispatchers.IO) { app.db.clearAllTables() }
 
     private fun shows(text: String) = rule.waitUntil(20_000) {
         rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
@@ -143,6 +153,33 @@ class CliUiTest {
         rule.onNodeWithTag("status").assertTextContains(text(R.string.note_NoBodies), substring = true)
         run()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(text(R.string.set_d))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** stage 6: a place is typed once; after a run it is a chip of the card */
+    @Test
+    fun aPlaceOfARunComesBackAsAChip() {
+        type("-b1.1.2027 -ut12 -p0 -geopos30.52,50.45,180")
+        run()
+        rule.waitUntil(20_000) { runBlocking { app.memory.places().first().isNotEmpty() && app.memory.moments().first().isNotEmpty() } }
+        type("-b1.1.2000 -p0")
+        openCard(R.string.card_place)
+        rule.onNodeWithText("30.52°E 50.45°N 180 m").performScrollTo().performClick()
+        effectiveShows("-b1.1.2000 -p0 -geopos30.52,50.45,180")
+        openCard(R.string.card_moment)
+        rule.onNodeWithText("-b1.1.2027 -ut12").performScrollTo().performClick()
+        effectiveShows("-b1.1.2027 -ut12 -p0 -geopos30.52,50.45,180")
+    }
+
+    /** stage 6: the line becomes a tile of the user's own */
+    @Test
+    fun aSavedLineIsATile() {
+        type("-b1.1.2027 -p0")
+        rule.onNodeWithTag("save_preset").performScrollTo().performClick()
+        rule.onNodeWithTag("value").performTextReplacement("My Sun")
+        rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+        rule.onNodeWithText(text(R.string.section_presets)).performClick()
+        shows("My Sun")
+        rule.onNodeWithText(text(R.string.presets_mine)).assertExists()
     }
 
     /** the main thread keeps answering while swetest works for seconds */

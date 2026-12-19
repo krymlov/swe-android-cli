@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the remembered runs, places and moments may be data of birth, they stay on the device -->
+<full-backup-content>
+    <exclude domain="database" path="memory.db" />
+    <exclude domain="database" path="memory.db-shm" />
+    <exclude domain="database" path="memory.db-wal" />
+</full-backup-content>

@@ -187,10 +187,10 @@ private fun Sections(
     }
     val page: @Composable (Section) -> Unit = {
         when (it) {
-            Section.Presets -> PresetsPage(isTv, firstFocus, run, edit)
+            Section.Presets -> PresetsPage(vm, isTv, firstFocus, run, edit)
             Section.Builder -> BuilderPage(vm, isTv, run)
             Section.Output -> OutputPage(vm, isTv, run, edit)
-            Section.History -> HistoryPage(vm, run, edit)
+            Section.History -> HistoryPage(vm, run, edit) { onSection(Section.Builder) }
         }
     }
 

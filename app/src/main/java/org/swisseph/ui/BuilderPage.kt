@@ -3,6 +3,7 @@ package org.swisseph.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -261,7 +262,20 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
     }
     if (s.task != Task.Raw && s.extra.isNotEmpty()) Hint(stringResource(R.string.text_others, s.extra.joinToString(" ")))
     issues.forEach { Hint(issueText(it), warningColor()) }
-    OutlinedButton(onClick = { onRun(vm.draft) }, enabled = ready) { Text(stringResource(R.string.text_run_anyway)) }
+    var saving by rememberSaveable { mutableStateOf(false) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { onRun(vm.draft) }, enabled = ready) { Text(stringResource(R.string.text_run_anyway)) }
+        // stage 6: the line as typed becomes a tile of its own
+        OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) { Text(stringResource(R.string.save_preset)) }
+    }
+    if (saving) {
+        ValueDialog(
+            stringResource(R.string.save_name), stringResource(taskName(s.task)).replaceFirstChar { it.uppercase() }, null,
+            read = { it.trim().takeIf { t -> t.isNotEmpty() } },
+            onDone = { name -> vm.save(name, vm.draft); saving = false },
+            onDismiss = { saving = false },
+        )
+    }
 }
 
 @Composable

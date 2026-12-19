@@ -58,6 +58,8 @@ import org.swisseph.builder.Observer
 import org.swisseph.builder.Output
 import org.swisseph.builder.Parser
 import org.swisseph.builder.Place
+import org.swisseph.builder.Recall
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.swisseph.builder.Relation
 import org.swisseph.builder.RelationKind
 import org.swisseph.builder.Rounding
@@ -162,6 +164,9 @@ fun momentSummary(s: CommandState, zone: String?): String {
     }
 }
 
+/** how many remembered places or moments a card shows; the rest are on the page of history */
+private const val KEPT_CHIPS = 8
+
 @Composable
 fun MomentCard(s: CommandState, vm: CliViewModel) {
     val m = s.moment
@@ -189,6 +194,17 @@ fun MomentCard(s: CommandState, vm: CliViewModel) {
         st.copy(moment = WallTime.now().into(moment))
     }
 
+    // stage 6: the moments of earlier runs, the starred first
+    val kept by vm.moments.collectAsStateWithLifecycle()
+    if (kept.isNotEmpty()) {
+        Label(stringResource(R.string.kept_recent))
+        val mine = Recall.momentArgs(m)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            kept.take(KEPT_CHIPS).forEach { k ->
+                FilterChip(k.args == mine, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: k.args)) })
+            }
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = ::now) { Text(stringResource(R.string.moment_now)) }
         if (shown != null) {
@@ -603,6 +619,17 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         if (have) locate() else ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
+    // stage 6: the places of earlier runs, the starred first
+    val kept by vm.places.collectAsStateWithLifecycle()
+    if (kept.isNotEmpty()) {
+        Label(stringResource(R.string.kept_recent))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            kept.take(KEPT_CHIPS).forEach { k ->
+                val here = p != null && p.longitude == k.longitude && p.latitude == k.latitude && p.altitude == k.altitude
+                FilterChip(here, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: placeCoordinates(k))) })
+            }
+        }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (p == null) OutlinedButton(onClick = { set { it } }) { Text(stringResource(R.string.place_set)) }
         if (!isTv) OutlinedButton(onClick = ::gps) { Text(stringResource(R.string.place_gps)) }
@@ -677,7 +704,12 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         ListDialog(
             stringResource(R.string.place_search), list,
             label = { a -> (a.getAddressLine(0) ?: a.featureName ?: "") + "\n" + deg(a.longitude, 'E', 'W') + " " + deg(a.latitude, 'N', 'S') },
-            onPick = { a -> found = null; set { it.copy(longitude = Degrees.round(a.longitude, 4), latitude = Degrees.round(a.latitude, 4)) } },
+            onPick = { a ->
+                found = null
+                val name = a.locality ?: a.featureName ?: a.getAddressLine(0)
+                val place = (p ?: Place()).copy(longitude = Degrees.round(a.longitude, 4), latitude = Degrees.round(a.latitude, 4))
+                if (name != null) vm.found(place, name) else set { place }
+            },
             onDismiss = { found = null },
         )
     }

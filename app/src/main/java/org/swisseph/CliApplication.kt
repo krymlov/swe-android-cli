@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.swisseph.data.BundledFiles
 import org.swisseph.data.EpheStore
+import org.swisseph.data.MemoryDb
 import org.swisseph.data.Settings
 import org.swisseph.runner.InProcessSwetestRunner
 import org.swisseph.runner.SwetestRunner
@@ -31,6 +32,8 @@ sealed interface EpheState {
 class CliApplication : Application() {
     val runner: SwetestRunner by lazy { InProcessSwetestRunner() }
     val settings by lazy { Settings(this) }
+    val db by lazy { MemoryDb.open(this) }
+    val memory get() = db.dao()
     val ephe by lazy {
         val info = packageManager.getPackageInfo(packageName, 0)
         EpheStore(File(noBackupFilesDir, EPHE), AssetFiles(), "${info.versionName} ${info.lastUpdateTime}") { rename ->

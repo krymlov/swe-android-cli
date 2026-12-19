@@ -63,6 +63,20 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import org.swisseph.builder.Writer
+import org.swisseph.data.CommandRow
+import org.swisseph.data.MomentRow
+import org.swisseph.data.PlaceRow
 import swisseph.R
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
@@ -73,7 +87,9 @@ private const val MAX_COLUMNS = 4
 private const val MAX_COLUMNS_TV = 6
 
 @Composable
-fun PresetsPage(isTv: Boolean, firstFocus: FocusRequester, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+    val mine by vm.commands.collectAsStateWithLifecycle()
+    var renaming by remember { mutableStateOf<CommandRow?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth - GAP * 2
         val columns = ((width + GAP) / (MIN_TILE_WIDTH + GAP)).toInt()
@@ -85,6 +101,25 @@ fun PresetsPage(isTv: Boolean, firstFocus: FocusRequester, onRun: (String) -> Un
             horizontalArrangement = Arrangement.spacedBy(GAP),
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
+            // stage 6: the user's own presets first, the pinned ones before them
+            if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_mine)) }
+            itemsIndexed(mine, key = { _, it -> "mine_${it.id}" }, span = { _, it -> GridItemSpan(it.size.coerceAtMost(maxLineSpan)) }) { index, c ->
+                CommandCard(
+                    title = c.name,
+                    line = c.line,
+                    note = if (c.pinned) stringResource(R.string.pinned) else null,
+                    onRun = { onRun(c.line) },
+                    onEdit = { onEdit(c.line) },
+                    focus = if (index == 0) firstFocus else null,
+                    menu = listOf(
+                        stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
+                        stringResource(R.string.act_rename) to { renaming = c },
+                        stringResource(if (c.size == 1) R.string.act_wider else R.string.act_narrower) to { vm.resize(c) },
+                        stringResource(R.string.act_delete) to { vm.forget(c) },
+                    ),
+                )
+            }
+            if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_builtin)) }
             itemsIndexed(PRESETS, key = { _, it -> it.line }) { index, preset ->
                 CommandCard(
                     title = stringResource(preset.title),
@@ -92,44 +127,170 @@ fun PresetsPage(isTv: Boolean, firstFocus: FocusRequester, onRun: (String) -> Un
                     note = preset.needs?.let { stringResource(R.string.preset_needs, it) },
                     onRun = { onRun(preset.line) },
                     onEdit = { onEdit(preset.line) },
-                    focus = if (index == 0) firstFocus else null,
+                    focus = if (index == 0 && mine.isEmpty()) firstFocus else null,
                 )
             }
         }
     }
+    renaming?.let { c ->
+        ValueDialog(
+            stringResource(R.string.act_rename), c.name, null,
+            read = { it.trim().takeIf { t -> t.isNotEmpty() } },
+            onDone = { name -> vm.rename(c, name); renaming = null },
+            onDismiss = { renaming = null },
+        )
+    }
 }
 
+private enum class Kept(val title: Int) { Runs(R.string.hist_runs), Places(R.string.hist_places), Moments(R.string.hist_moments) }
+
+/** stage 6: the runs, places and moments the app keeps; the pinned and the starred first and kept by "Clear" */
 @Composable
-fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> Unit, onBuilder: () -> Unit) {
     val history by vm.history.collectAsStateWithLifecycle()
+    val places by vm.places.collectAsStateWithLifecycle()
+    val moments by vm.moments.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    if (history.isEmpty()) {
-        Text(
-            stringResource(R.string.history_empty),
-            Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
+    var shown by rememberSaveable { mutableStateOf(Kept.Runs) }
+    var clearing by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<Any?>(null) }
+
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().testTag("history"),
         contentPadding = PaddingValues(GAP),
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        items(history, key = { it.id }) {
-            CommandCard(
-                title = stringResource(
-                    R.string.history_title,
-                    DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME),
-                    it.millis,
-                    it.exitCode,
-                ),
-                line = it.line,
-                note = it.preview.ifEmpty { null },
-                monoNote = true,
-                onRun = { onRun(it.line) },
-                onEdit = { onEdit(it.line) },
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Kept.entries.forEach {
+                        FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, Modifier.testTag("kept_${it.name}"))
+                    }
+                }
+                if (history.isNotEmpty() || places.isNotEmpty() || moments.isNotEmpty()) {
+                    TextButton(onClick = { clearing = true }) { Text(stringResource(R.string.hist_clear)) }
+                }
+            }
+        }
+        when (shown) {
+            Kept.Runs -> {
+                if (history.isEmpty()) item { Empty(stringResource(R.string.history_empty)) }
+                items(history, key = { "run_${it.id}" }) {
+                    CommandCard(
+                        title = stringResource(
+                            R.string.history_title,
+                            DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE),
+                            it.millis,
+                            it.exitCode,
+                        ) + if (it.pinned) " · " + stringResource(R.string.pinned) else "",
+                        line = it.line,
+                        note = it.preview.ifEmpty { null },
+                        monoNote = true,
+                        onRun = { onRun(it.line) },
+                        onEdit = { onEdit(it.line) },
+                        menu = listOf(
+                            stringResource(if (it.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(it) },
+                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                        ),
+                    )
+                }
+            }
+            Kept.Places -> {
+                if (places.isEmpty()) item { Empty(stringResource(R.string.hist_places_empty)) }
+                items(places, key = { "place_${it.id}" }) {
+                    KeptCard(
+                        placeLabel(it), it.favorite, { vm.use(it); onBuilder() },
+                        listOf(
+                            stringResource(if (it.favorite) R.string.act_unfavorite else R.string.act_favorite) to { vm.favorite(it) },
+                            stringResource(R.string.act_rename) to { renaming = it },
+                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                        ),
+                    )
+                }
+            }
+            Kept.Moments -> {
+                if (moments.isEmpty()) item { Empty(stringResource(R.string.hist_moments_empty)) }
+                items(moments, key = { "moment_${it.id}" }) {
+                    KeptCard(
+                        momentLabel(it), it.favorite, { vm.use(it); onBuilder() },
+                        listOf(
+                            stringResource(if (it.favorite) R.string.act_unfavorite else R.string.act_favorite) to { vm.favorite(it) },
+                            stringResource(R.string.act_rename) to { renaming = it },
+                            stringResource(R.string.act_delete) to { vm.forget(it) },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    if (clearing) {
+        AlertDialog(
+            onDismissRequest = { clearing = false },
+            title = { Text(stringResource(R.string.hist_clear)) },
+            text = { Text(stringResource(R.string.hist_clear_q)) },
+            confirmButton = { TextButton(onClick = { vm.clearHistory(); clearing = false }) { Text(stringResource(R.string.hist_clear_ok)) } },
+            dismissButton = { TextButton(onClick = { clearing = false }) { Text(stringResource(R.string.dialog_cancel)) } },
+        )
+    }
+    when (val r = renaming) {
+        is PlaceRow -> NameDialog(r.name.orEmpty(), { vm.rename(r, it) }) { renaming = null }
+        is MomentRow -> NameDialog(r.name.orEmpty(), { vm.rename(r, it) }) { renaming = null }
+    }
+}
+
+@Composable
+private fun NameDialog(initial: String, onName: (String) -> Unit, onClose: () -> Unit) = ValueDialog(
+    stringResource(R.string.act_rename), initial, stringResource(R.string.name_hint),
+    read = { it },
+    onDone = { onName(it); onClose() },
+    onDismiss = onClose,
+)
+
+@Composable
+private fun Empty(text: String) = Text(text, Modifier.padding(6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+private fun degrees(v: Double, plus: Char, minus: Char) = Writer.num(kotlin.math.abs(v)) + "°" + if (v < 0) minus else plus
+
+fun placeCoordinates(p: PlaceRow) =
+    degrees(p.longitude, 'E', 'W') + " " + degrees(p.latitude, 'N', 'S') + if (p.altitude != 0.0) " " + Writer.num(p.altitude) + " m" else ""
+
+fun placeLabel(p: PlaceRow) = p.name?.let { it + " · " + placeCoordinates(p) } ?: placeCoordinates(p)
+
+fun momentLabel(m: MomentRow) = (m.name?.let { "$it · " } ?: "") + m.args + (m.zone?.let { " · $it" } ?: "")
+
+/** a remembered place or moment: a tap puts it into the line */
+@Composable
+private fun KeptCard(label: String, favorite: Boolean, onUse: () -> Unit, menu: List<Pair<String, () -> Unit>>) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                (if (favorite) "★ " else "") + label,
+                Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.act_use), onClick = onUse).padding(14.dp),
+                style = MaterialTheme.typography.bodyMedium,
             )
+            MoreMenu(label, menu)
+        }
+    }
+}
+
+/** ⋮ with the actions of one card */
+@Composable
+fun MoreMenu(title: String, menu: List<Pair<String, () -> Unit>>) {
+    if (menu.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        val more = stringResource(R.string.act_more, title)
+        IconButton(onClick = { open = true }, Modifier.semantics { contentDescription = more }) { Text("⋮", style = MaterialTheme.typography.titleMedium) }
+        DropdownMenu(open, { open = false }) {
+            menu.forEach { (label, action) ->
+                DropdownMenuItem(text = { Text(label) }, onClick = { open = false; action() })
+            }
         }
     }
 }
@@ -144,6 +305,7 @@ private fun CommandCard(
     onEdit: () -> Unit,
     monoNote: Boolean = false,
     focus: FocusRequester? = null,
+    menu: List<Pair<String, () -> Unit>> = emptyList(),
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -191,6 +353,7 @@ private fun CommandCard(
             IconButton(onClick = onEdit) {
                 Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
             }
+            MoreMenu(title, menu)
         }
     }
 }
