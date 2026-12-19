@@ -32,12 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -79,7 +82,22 @@ private const val HIGHLIGHT_MILLIS = 1_500L
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
+fun BuilderPage(
+    vm: CliViewModel,
+    isTv: Boolean,
+    onRun: (String) -> Unit,
+    takeFocus: Boolean = false,
+    onFocusTaken: () -> Unit = {},
+) {
+    // [takeFocus]: "Edit" brought the page, its button is gone; a remote goes on from the line's card
+    val lineFocus = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
+    LaunchedEffect(takeFocus) {
+        if (takeFocus) {
+            if (inputMode.inputMode == InputMode.Keyboard) runCatching { lineFocus.requestFocus() }
+            onFocusTaken()
+        }
+    }
     val engine by vm.engine.collectAsStateWithLifecycle()
     val files by vm.files.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (vm.files.value == null) vm.loadFiles() }
@@ -118,7 +136,7 @@ fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val two = maxWidth >= TWO_COLUMNS
             val card: @Composable (Card) -> Unit = { c ->
-                OneCard(c, state, vm, isTv, engine, remarks[c].orEmpty(), if (c == Card.Text) textOpen else open == c, {
+                OneCard(c, state, vm, isTv, engine, remarks[c].orEmpty(), if (c == Card.Text) textOpen else open == c, lineFocus, {
                     if (c == Card.Text) textOpen = !textOpen else open = if (open == c) null else c
                 }, parsed.issues, onRun)
             }
@@ -158,6 +176,7 @@ private fun OneCard(
     engine: Engine?,
     remarks: List<Remark>,
     open: Boolean,
+    lineFocus: FocusRequester,
     toggle: () -> Unit,
     issues: List<Issue>,
     onRun: (String) -> Unit,
@@ -215,7 +234,7 @@ private fun OneCard(
         Card.Atmosphere -> ({ vm.change { it.copy(atmosphere = null) } })
         Card.Eye -> ({ vm.change { it.copy(eye = null) } })
     }
-    BuilderCard("card_${card.name}", title, summary, open, toggle, remarks, reset) {
+    BuilderCard("card_${card.name}", title, summary, open, toggle, remarks, reset, lineFocus.takeIf { card == Card.Text }) {
         when (card) {
             Card.Task -> TaskCard(s, vm)
             Card.Event -> EventCard(s, vm)

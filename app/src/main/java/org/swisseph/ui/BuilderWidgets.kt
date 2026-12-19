@@ -1,7 +1,9 @@
 package org.swisseph.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -113,6 +115,16 @@ fun rememberRemoteEdit(): RemoteEdit {
     return remember(remote) { RemoteEdit(remote) }
 }
 
+/** A row without an action is a stop for the remote (and only for it): otherwise a long list would not scroll on a TV. */
+@Composable
+fun Modifier.remoteStop(): Modifier {
+    if (!LocalRemote.current) return this
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    return border(3.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent)
+        .focusable(interactionSource = interaction)
+}
+
 /** the field's modifier for [edit] */
 @Composable
 fun Modifier.remoteEdit(edit: RemoteEdit, singleLine: Boolean = false): Modifier =
@@ -136,6 +148,7 @@ fun BuilderCard(
     onToggle: () -> Unit,
     remarks: List<Remark>,
     onReset: (() -> Unit)?,
+    focus: FocusRequester? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -150,6 +163,7 @@ fun BuilderCard(
         Row(
             Modifier
                 .fillMaxWidth()
+                .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                 .clickable(interaction, null, role = Role.Button, onClick = onToggle)
                 .semantics { stateDescription = if (open) "open" else "closed" }
                 .padding(horizontal = 14.dp, vertical = 12.dp),

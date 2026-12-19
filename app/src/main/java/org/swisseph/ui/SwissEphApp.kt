@@ -190,14 +190,16 @@ private fun Sections(
             onSection(Section.Output)
         }
     }
+    var builderFocus by remember { mutableStateOf(false) }
     val edit: (String) -> Unit = { line ->
         vm.edit(line)
+        builderFocus = true
         onSection(Section.Builder)
     }
     val page: @Composable (Section) -> Unit = {
         when (it) {
             Section.Presets -> PresetsPage(vm, isTv, firstFocus, run, edit)
-            Section.Builder -> BuilderPage(vm, isTv, run)
+            Section.Builder -> BuilderPage(vm, isTv, run, builderFocus) { builderFocus = false }
             Section.Output -> OutputPage(vm, isTv, run, edit, outputFocus) { outputFocus = false }
             Section.History -> HistoryPage(vm, run, edit) { onSection(Section.Builder) }
         }

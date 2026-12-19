@@ -1,17 +1,23 @@
 package org.swisseph
 
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -22,6 +28,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.test.espresso.Espresso
+import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -30,6 +40,7 @@ import org.junit.Assert.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +66,31 @@ class CliUiTest {
     private fun type(line: String) {
         rule.onNodeWithText(text(R.string.section_builder)).performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("command").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("command").performTextReplacement(line)
+        write("command", line)
+    }
+
+    private val isTv get() = rule.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+
+    /** a real key, as a remote sends it */
+    private fun press(code: Int) {
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(code)
+        rule.waitForIdle()
+    }
+
+    private fun focused(what: SemanticsMatcher) = rule.waitUntil(20_000) {
+        rule.onAllNodes(isFocused() and what, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** stage 7: on a TV a field is read-only until OK; its keyboard hides the panel with "Run", so it is closed again */
+    private fun write(tag: String, line: String) {
+        val writable = hasTestTag(tag) and hasSetTextAction()
+        if (isTv && rule.onAllNodes(writable).fetchSemanticsNodes().isEmpty()) {
+            rule.onNodeWithTag(tag).requestFocus()
+            press(KeyEvent.KEYCODE_DPAD_CENTER)
+            rule.waitUntil(5_000) { rule.onAllNodes(writable).fetchSemanticsNodes().isNotEmpty() }
+        }
+        rule.onNodeWithTag(tag).performTextReplacement(line)
+        if (isTv) Espresso.closeSoftKeyboard()
     }
 
     private fun run() {
@@ -101,7 +136,7 @@ class CliUiTest {
         openCard(R.string.card_ephemeris)
         rule.onNodeWithTag("engine_Moshier").performScrollTo().performClick()
         effectiveShows("swetest -emos -b1.1.2000 -p0")
-        rule.onNodeWithTag("command").performTextReplacement("-b1.1.2000 -p0 -eswe")
+        write("command", "-b1.1.2000 -p0 -eswe")
         rule.onNodeWithTag("effective").assertTextContains("swetest -b1.1.2000 -p0 -eswe")
         // the choice on the screen takes the place of the command's own option
         rule.onNodeWithTag("engine_Swiss").performScrollTo().performClick()
@@ -176,7 +211,7 @@ class CliUiTest {
     fun aSavedLineIsATile() {
         type("-b1.1.2027 -p0")
         rule.onNodeWithTag("save_preset").performScrollTo().performClick()
-        rule.onNodeWithTag("value").performTextReplacement("My Sun")
+        write("value", "My Sun")
         rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
         rule.onNodeWithText(text(R.string.section_presets)).performClick()
         shows("My Sun")
@@ -229,5 +264,29 @@ class CliUiTest {
         shows("Swetest computes")
         rule.onNodeWithContentDescription(text(R.string.action_back)).performClick()
         rule.onNodeWithText(text(R.string.section_builder)).assertExists()
+    }
+
+    /** stage 7: the focus of a remote goes on where a press has sent it, and a field neither traps it nor opens a keyboard */
+    @Test
+    fun aRemoteIsNeverLostNorTrapped() {
+        assumeTrue("needs a TV", isTv)
+        // in touch mode the first press would only end that mode
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        rule.waitForIdle()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText("swetest -b1.1.1900"))
+        rule.onNodeWithText("swetest -b1.1.1900").requestFocus()
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        focused(hasAnyDescendant(hasTestTag("lines")))
+
+        rule.onNodeWithText(text(R.string.section_builder)).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("command").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("command").requestFocus()
+        rule.onAllNodes(hasTestTag("command") and hasSetTextAction()).assertCountEquals(0)
+
+        rule.onNodeWithTag("save_preset").performScrollTo().requestFocus()
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        focused(hasTestTag("value"))
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        rule.onNodeWithTag("value").assertIsNotFocused()
     }
 }

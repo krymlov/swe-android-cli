@@ -79,6 +79,7 @@ fun FilesScreen(vm: CliViewModel) {
                     Text(stringResource(if (it.bundled) R.string.file_bundled else R.string.file_imported) + " · " + date)
                 },
                 trailingContent = { Text(Formatter.formatFileSize(context, it.size)) },
+                modifier = Modifier.remoteStop(),
             ) { Text(it.path, fontFamily = FontFamily.Monospace) }
         }
     }
