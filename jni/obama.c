@@ -32,10 +32,7 @@
 
 #include "obama_jni.h"
 
-void obama_test_init() {
-}
-
-#define JNI_PRINTF(...) {sprintf(SWE_OBAMA_TMP, __VA_ARGS__);strcat(SWE_OBAMA_OUT,SWE_OBAMA_TMP);}
+#define JNI_PRINTF(...) {snprintf(SWE_TMP, SWE_TMP_SIZE, __VA_ARGS__);swe_out_append(SWE_TMP);}
 #define JNI_EXIT(code) return code
 
 int obama_test_main(int argc, char *argv[])

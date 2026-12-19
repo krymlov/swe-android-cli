@@ -837,7 +837,7 @@ void swe_test_init() {
     se_pname[0] = 0;
     star2[0]=0;
 
-    strcpy(star, "star");
+    strcpy(star, "algol");
     strcpy(sastno, "433");
     strcpy(shyp, "1");
     strcpy(spmoon, "9501");
@@ -3445,7 +3445,7 @@ ERR) {
 static int32 call_solar_eclipse(double t_ut, int32 whicheph, int32 special_mode, double *geopos, char *serr)
 {
   int i, ii, retc = OK, eclflag, ecl_type = 0;
-  double dt, tret[30], attr[30], geopos_max[10];
+  double dt, tret[30], attr[30], geopos_max[10] = {0}; /* ANDROID PORT: = {0}; upstream leaves the altitude [2] unset */
   char slon[8], slat[8], saros[20];
   char s1[AS_MAXCH], s2[AS_MAXCH], sout_short[AS_MAXCH + LEN_SOUT], *styp = "none", *sgj;
   AS_BOOL has_found = FALSE;
@@ -3675,7 +3675,7 @@ attr, direction_flag, serr)) == ERR) {
 static int32 call_lunar_occultation(double t_ut, int32 ipl, char *star, int32 whicheph, int32 special_mode, double *geopos, char *serr)
 {
   int i, ii, ecl_type = 0, eclflag, retc = OK;
-  double dt, tret[30], attr[30], geopos_max[3];
+  double dt, tret[30], attr[30], geopos_max[3] = {0}; /* ANDROID PORT: = {0}; upstream leaves the altitude [2] unset */
   char s1[AS_MAXCH], s2[AS_MAXCH];
   AS_BOOL has_found = FALSE;
   int nloops = 0;

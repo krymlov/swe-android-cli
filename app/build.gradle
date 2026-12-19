@@ -9,7 +9,7 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 36
-        versionCode 19
+        versionCode 20
         versionName "2.10.04"
         applicationId "swisseph.cli"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

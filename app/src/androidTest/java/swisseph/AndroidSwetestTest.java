@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -81,6 +82,10 @@ public class AndroidSwetestTest {
         AppConfig appConfig = new AppConfig(getInstrumentation().getTargetContext());
         File epheFolder = appConfig.appEpheFolder();
         appConfig.extractAssets(AppConfig.EPHE_PATH, epheFolder);
+        // extractAssets() only logs a failure (EACCES right after the emulator has booted), and
+        // swetest then falls back to Moshier: say so here, not by wrong numbers in the tests
+        assertTrue("ephemeris files were not extracted to " + epheFolder,
+                new File(epheFolder, "sepl_18.se1").length() > 0);
         ephe = "-edir" + epheFolder.getAbsolutePath();
         System.loadLibrary("swe-2.10.04");
     }
@@ -255,5 +260,121 @@ public class AndroidSwetestTest {
             else assertEquals("run " + i + " produced a different amount of output",
                     length, out.length());
         }
+    }
+
+    // ================================================== run(String[]): byte[]
+
+    private static String text(byte[] result) {
+        return new String(result, 1, result.length - 1, StandardCharsets.UTF_8);
+    }
+
+    private static String runArray(String... args) {
+        return text(SwissephTest.run(args));
+    }
+
+    /** the chart command without the program name, one option per element */
+    private static String[] chartArgs() {
+        return chartCommand().substring("swetest ".length()).split(" ");
+    }
+
+    @Test
+    public void test_run_gives_the_same_output_as_the_older_method() {
+        byte[] result = SwissephTest.run(chartArgs());
+        assertEquals("exit code", 0, result[0]);
+        assertEquals(run(chartCommand()), text(result));
+    }
+
+    @Test
+    public void test_run_reports_the_exit_code() {
+        byte[] result = SwissephTest.run(new String[]{"-nonsense-option", ephe});
+        assertEquals(0, result[0]);     // -n: an unknown word after it is a number, 0
+
+        result = SwissephTest.run(new String[]{"-qqq", ephe});
+        assertEquals(1, result[0]);
+        assertTrue(text(result), text(result).contains("illegal option -qqq"));
+    }
+
+    @Test
+    public void test_run_survives_empty_and_null_arguments() {
+        assertNotNull(SwissephTest.run(null));
+        assertNotNull(SwissephTest.run(new String[0]));
+        assertNotNull(SwissephTest.run(new String[]{null, ""}));
+        assertNotNull(run(""));
+        assertNotNull(run("   "));
+    }
+
+    @Test
+    public void test_run_keeps_a_blank_inside_an_argument() {
+        String out = runArray(DATE, TIME, "-p01", "-fPl", "-g | ", "-head", ephe);
+        assertTrue(out, out.contains("Sun             | "));
+    }
+
+    @Test
+    public void test_an_argument_longer_than_swetest_can_hold_is_refused() {
+        StringBuilder longArg = new StringBuilder("-sidudef");
+        while (longArg.length() < 300) longArg.append('1');
+
+        byte[] result = SwissephTest.run(new String[]{longArg.toString(), ephe});
+        assertEquals(1, result[0]);
+        assertTrue(text(result), text(result).contains("longer than 255"));
+        assertEquals(run(chartCommand()), runArray(chartArgs()));
+    }
+
+    /** "illegal option" is cut at 100 bytes: in the middle of a two-byte letter here */
+    @Test
+    public void test_a_cut_utf8_character_does_not_abort() {
+        StringBuilder arg = new StringBuilder("-q");
+        while (arg.length() < 90) arg.append('\u0416');
+
+        assertTrue(run("swetest " + arg).contains("\u0416?"));
+        assertTrue(runArray(arg.toString()).contains("illegal option -q\u0416"));
+    }
+
+    @Test
+    public void test_a_truncated_degree_sign_is_not_cut() {
+        // degrees, minutes and seconds: the degree sign takes two bytes
+        for (String gap : new String[]{"-g,", "-g,,", "-g,,,", "-g,,,,"}) {
+            byte[] result = SwissephTest.run(new String[]{DATE, TIME, "-p0123456789", "-n5000",
+                    "-fPLB", "-dms", gap, ephe});
+            assertTrue("at most 1 MB", result.length <= 1024 * 1024);
+            String out = text(result);
+            assertTrue(out.endsWith("...[output truncated]\n"));
+            assertFalse("a broken character", out.contains("\uFFFD"));
+        }
+    }
+
+    @Test
+    public void test_the_older_method_takes_options_without_the_program_name() {
+        assertEquals(parse(run(chartCommand())),
+                parse(run(chartCommand().substring("swetest ".length()).replace(" ", "\n"))));
+    }
+
+    /** upstream's default star is Algol; the reset between runs used to leave "star" there */
+    @Test
+    public void test_the_default_star_survives_the_reset() {
+        String first = runArray(DATE, TIME, "-pf", "-fPl", ephe);
+        assertTrue(first, first.contains("Algol"));
+        assertEquals(first, runArray(DATE, TIME, "-pf", "-fPl", ephe));
+    }
+
+    /** upstream leaves the altitude of the eclipse place unset and then refuses it */
+    @Test
+    public void test_several_solar_eclipses_in_one_run() {
+        for (int i = 0; i < 3; i++) {
+            String out = runArray("-b1.1.2024", "-solecl", "-n4", ephe);
+            assertFalse(out, out.contains("location for eclipses"));
+            assertTrue(out, out.contains("8.04.2024"));
+        }
+    }
+
+    @Test
+    public void test_obama_example() {
+        StringBuilder sout = new StringBuilder();
+        StringBuilder args = new StringBuilder("obama");
+        while (args.length() < 5000) args.append(" -b5.8.1961");
+
+        assertEquals(0, SwissephTest.obama_test_main(args.toString(), sout));
+        assertTrue(sout.toString(), sout.toString().contains("House system Placidus"));
+        assertEquals(run(chartCommand()), runArray(chartArgs()));
     }
 }
