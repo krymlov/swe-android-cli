@@ -1,0 +1,273 @@
+package org.swisseph.builder
+
+/** a remark of the rules on a command; [detail] is data for the text (a letter, a file, a number), not a sentence */
+data class Note(val level: Level, val code: Code, val detail: String = "") {
+    enum class Level {
+        /** the rules changed the command themselves; it does what it did, or what was meant */
+        Auto,
+        /** it runs, but not quite as it seems */
+        Warning,
+        /** it does not run, or gives nothing useful */
+        Error,
+    }
+
+    enum class Code {
+        // Auto
+        DroppedPart, HinduDisc, LmtHeader, UnusedObject,
+        // Warning
+        MissingFile, OutsideMoshier, LineLimit, SkippedBody, LatNotConverted, LmtReadAsUt, LmtWithoutHeader,
+        JulianDayClock, OddClock, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
+        // Error
+        NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
+        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent,
+    }
+}
+
+/** what the rules know of the device */
+data class Env(
+    /** the names of the ephemeris files the app has (bundled and imported); empty = unknown, not checked */
+    val files: Set<String> = emptySet(),
+    /** the engine of the settings, used when the command names none */
+    val engine: Ephemeris = Ephemeris.Swiss,
+)
+
+data class Checked(val state: CommandState, val notes: List<Note>) {
+    val runnable: Boolean get() = notes.none { it.level == Note.Level.Error }
+}
+
+/**
+ * The rules of the builder (ARCHITECTURE.md, §4): what a command means, what it misses, what `swetest` will do
+ * to it. [check] first normalizes the state (Auto: what has no effect goes away, so that the line is short and
+ * the screen shows only what acts), then judges it. `Parser.parse(Writer.write(s)) == s` for a normalized `s`.
+ */
+object Rules {
+    private const val MOSHIER_START = 625000.5
+    private const val MOSHIER_END = 2818000.5
+    private val TIME_ONLY = setOf("-utc", "-lat", "-lmt")
+
+    fun check(state: CommandState, env: Env = Env()): Checked {
+        val notes = mutableListOf<Note>()
+        val s = normalize(state, notes)
+        judge(s, env, notes)
+        return Checked(s, notes)
+    }
+
+    fun normalize(input: CommandState, notes: MutableList<Note> = mutableListOf()): CommandState {
+        val task = input.task
+        if (task is Task.Raw) return input
+        if (task is Task.Help) return CommandState(task = task)
+        val parts = Catalog.parts(task)
+        fun <T> keep(part: Catalog.Part, value: T, default: T): T {
+            if (part in parts || value == default) return value
+            notes += Note(Note.Level.Auto, Note.Code.DroppedPart, part.name)
+            return default
+        }
+        var s = input
+        s = s.copy(
+            moment = if (task is Task.AaTest) keep(Catalog.Part.Moment, s.moment, Moment()) else s.moment,
+            steps = keepSteps(s.steps, parts, notes),
+            place = keep(Catalog.Part.Place, s.place, null),
+            observer = keep(Catalog.Part.Observer, s.observer, Observer.Geocentric),
+            zodiac = keep(Catalog.Part.Zodiac, s.zodiac, Zodiac.Tropical),
+            corrections = keep(Catalog.Part.Corrections, s.corrections, emptySet()),
+            speed = keep(Catalog.Part.Speed, s.speed, Speed.Auto),
+            atmosphere = keep(Catalog.Part.Atmosphere, s.atmosphere, null),
+            eye = keep(Catalog.Part.Eye, s.eye, null),
+            output = s.output.copy(
+                columns = keep(Catalog.Part.Columns, s.output.columns, if (task is Task.AaTest) Catalog.AA_COLUMNS else Catalog.DEFAULT_COLUMNS),
+            ),
+        )
+        if (task is Task.AaTest) s = s.copy(ephemeris = null)
+        // the topocentric observer needs no place of its own in the model: a place without it is `-geopos`
+        // nor do the cusps: `-house` without numbers is the default place (0, 51.5)
+        val cusps = (s.task as? Task.Positions)?.houses?.cusps == true
+        if (s.place == null && (s.observer == Observer.Topocentric || cusps)) s = s.copy(place = Place())
+
+        if (task is Task.RiseSet && task.hindu && (!task.center || task.refraction)) {
+            notes += Note(Note.Level.Auto, Note.Code.HinduDisc)
+            s = s.copy(task = task.copy(center = true, refraction = false))
+        }
+
+        // the numbers behind s v f z matter only when their letter is asked for
+        val letters = letters(s.task)
+        val o = s.objects
+        val objects = Objects(
+            asteroid = o.asteroid.takeIf { 's' in letters || s.task is Task.AsteroidsNear && it != null },
+            moon = o.moon.takeIf { 'v' in letters },
+            star = o.star.takeIf { 'f' in letters },
+            fictitious = o.fictitious.takeIf { 'z' in letters },
+        )
+        if (objects != o) {
+            notes += Note(Note.Level.Auto, Note.Code.UnusedObject)
+            s = s.copy(objects = objects)
+        }
+
+        // LMT is converted only while the header is printed: by day it is printed once, else on every line
+        if (s.moment.scale == TimeScale.LMT && s.task is Task.Positions && s.steps.count > 1 && s.output.header != Header.Never) {
+            val header = if (s.steps.unit == StepUnit.Days) Header.First else Header.Always
+            if (header != s.output.header) {
+                notes += Note(Note.Level.Auto, Note.Code.LmtHeader, header.name)
+                s = s.copy(output = s.output.copy(header = header))
+            }
+        }
+        return s
+    }
+
+    private fun keepSteps(st: Steps, parts: Set<Catalog.Part>, notes: MutableList<Note>): Steps {
+        var r = st
+        if (Catalog.Part.Steps !in parts) r = Steps()
+        else if (Catalog.Part.StepSize !in parts) r = Steps(count = st.count)
+        if (r != st) notes += Note(Note.Level.Auto, Note.Code.DroppedPart, Catalog.Part.StepSize.name)
+        return r
+    }
+
+    /** the letters of `-p` the command computes */
+    fun letters(task: Task): String = when (task) {
+        is Task.Positions -> Catalog.expand(task.bodies)
+        is Task.OrbitalElements -> Catalog.expand(task.bodies)
+        else -> Catalog.target(task)?.toString().orEmpty()
+    }
+
+    private fun judge(s: CommandState, env: Env, notes: MutableList<Note>) {
+        fun warn(code: Note.Code, detail: String = "") { notes += Note(Note.Level.Warning, code, detail) }
+        fun error(code: Note.Code, detail: String = "") { notes += Note(Note.Level.Error, code, detail) }
+        val task = s.task
+        when (task) {
+            is Task.Raw -> return error(Note.Code.IllegalOption, s.extra.firstOrNull { Parser.parse(listOf(it)).state.task == Task.Raw }.orEmpty())
+            is Task.Help -> return
+            else -> Unit
+        }
+        val event = Catalog.isEvent(task)
+
+        // the moment
+        val m = s.moment
+        when (val d = m.date) {
+            null -> if (task !is Task.AaTest) error(Note.Code.NoDate)
+            is Date.Calendar -> if (d.month !in 1..12 || d.day !in 1..31) error(Note.Code.BadDate, "${d.day}.${d.month}.${d.year}")
+            is Date.JulianDay -> if (m.clock != null) warn(Note.Code.JulianDayClock)
+            is Date.Raw -> warn(Note.Code.RawDate, d.text)
+        }
+        m.clock?.let { c ->
+            val h = C.atoi(c)
+            if (!C.isClock(c) || h !in 0..24) warn(Note.Code.OddClock, c)
+        }
+        if (m.scale == TimeScale.LAT && !event) warn(Note.Code.LatNotConverted)
+        if ((m.scale == TimeScale.LMT || m.scale == TimeScale.LAT) && event) warn(Note.Code.LmtReadAsUt)
+        if (m.scale == TimeScale.LMT && !event && s.output.header == Header.Never) warn(Note.Code.LmtWithoutHeader)
+
+        // steps
+        val st = s.steps
+        if (st.count < 1) error(Note.Code.BadCount, st.count.toString())
+        if (st.count > Catalog.LINE_LIMIT && !event) warn(Note.Code.LineLimit, Catalog.LINE_LIMIT.toString())
+        if ((st.unit == StepUnit.Months || st.unit == StepUnit.Years) && (st.step != Math.rint(st.step) || st.step == 0.0)) {
+            error(Note.Code.FractionalStep, Writer.num(st.step))
+        }
+        if (st.unit == StepUnit.Months && st.count > 1 && (m.date as? Date.Calendar)?.day?.let { it > 28 } == true) {
+            warn(Note.Code.MonthOverflow)
+        }
+
+        // the place
+        val needsPlace = task is Task.RiseSet || task is Task.MeridianTransit || task is Task.Heliacal ||
+            task is Task.SolarEclipse && task.local || task is Task.Occultation && task.local ||
+            task is Task.LunarEclipse && task.scope != LunarScope.Global ||
+            m.scale == TimeScale.LMT || m.scale == TimeScale.LAT ||
+            task is Task.Positions && (task.houses != null || s.output.columns.any { it in Catalog.COLUMNS_PLACE })
+        if (needsPlace && s.place == null) error(Note.Code.NeedsPlace)
+
+        // the task
+        when (task) {
+            is Task.Positions -> {
+                task.houses?.let { if (it.system !in Catalog.HOUSE_SYSTEMS) error(Note.Code.BadHouseSystem, it.system.toString()) }
+                bodies(task.bodies, s, notes)
+                task.relation?.let { if (it.body in Catalog.expand(task.bodies)) warn(Note.Code.RelationInList, it.body.toString()) }
+            }
+            is Task.OrbitalElements -> bodies(task.bodies, s, notes)
+            is Task.Heliacal -> if (task.event !in Catalog.HELIACAL_EVENTS) error(Note.Code.BadHeliacalEvent, task.event.toString())
+            else -> Unit
+        }
+        Catalog.target(task)?.let { t ->
+            val ok = Catalog.hasNumber(t) || t == 'f' || t == 's'
+            if (!ok || task is Task.Occultation && t == Catalog.MOON) error(Note.Code.BadTarget, t.toString())
+            if (t == 's' && s.objects.asteroid.isNullOrEmpty()) error(Note.Code.NeedsNumber, "s")
+            if (t == 'f' && s.objects.star.isNullOrEmpty()) error(Note.Code.NeedsNumber, "f")
+        }
+
+        // the zodiac
+        when (val z = s.zodiac) {
+            is Zodiac.Sidereal -> {
+                if (z.mode !in 0 until Catalog.AYANAMSAS) error(Note.Code.BadAyanamsa, z.mode.toString())
+                if (Correction.J2000 in s.corrections || Correction.Icrs in s.corrections) warn(Note.Code.FrameWithSidereal)
+            }
+            is Zodiac.User -> if (Correction.J2000 in s.corrections || Correction.Icrs in s.corrections) warn(Note.Code.FrameWithSidereal)
+            Zodiac.Tropical -> Unit
+        }
+        if (task is Task.Ayanamsa && (task.mode and 0xFF).let { it >= Catalog.AYANAMSAS && it != Catalog.SIDM_USER }) {
+            error(Note.Code.BadAyanamsa, (task.mode and 0xFF).toString())
+        }
+
+        // what the reading kept although a later option won
+        s.extra.filter { a -> TIME_ONLY.any { a == it } || a in setOf("-hel", "-bary", "-topo", "-speed", "-speed3", "-nospeed", "-roundsec", "-roundmin", "-local") || a.startsWith("-pc") }
+            .forEach { warn(Note.Code.ConflictKept, it) }
+
+        files(s, env, notes)
+    }
+
+    private fun bodies(bodies: String, s: CommandState, notes: MutableList<Note>) {
+        val bad = bodies.filter { !Catalog.isLetter(it) }
+        if (bad.isNotEmpty()) notes += Note(Note.Level.Error, Note.Code.BadBody, bad)
+        val all = Catalog.expand(bodies)
+        val o = s.objects
+        for ((c, v) in listOf('s' to o.asteroid, 'v' to o.moon, 'f' to o.star, 'z' to o.fictitious)) {
+            if (c in all && v.isNullOrEmpty()) notes += Note(Note.Level.Error, Note.Code.NeedsNumber, c.toString())
+        }
+        val skipped = when (s.observer) {
+            Observer.Heliocentric -> Catalog.NOT_HELIOCENTRIC
+            Observer.Barycentric -> Catalog.NOT_BARYCENTRIC
+            else -> if (s.task is Task.OrbitalElements) "" else Catalog.EARTH.toString()
+        }.filter { it in all }
+        if (skipped.isNotEmpty()) notes += Note(Note.Level.Warning, Note.Code.SkippedBody, skipped)
+        val computed = all.filter { it != Catalog.LABELS && it !in skipped }
+        if (computed.isEmpty()) notes += Note(Note.Level.Error, Note.Code.NoBodies)
+    }
+
+    /** the files of Swiss Ephemeris (or JPL) the command reads; checked only when the app told which it has */
+    private fun files(s: CommandState, env: Env, notes: MutableList<Note>) {
+        val engine = s.ephemeris ?: env.engine
+        val start = Julian.of(s.moment.date) ?: return
+        val end = when (s.steps.unit) {
+            StepUnit.Days -> start + s.steps.step * (s.steps.count - 1)
+            StepUnit.Minutes -> start + s.steps.step * (s.steps.count - 1) / 1440
+            StepUnit.Seconds -> start + s.steps.step * (s.steps.count - 1) / 86400
+            StepUnit.Months -> start + 30.6 * s.steps.step * (s.steps.count - 1)
+            StepUnit.Years -> start + 365.25 * s.steps.step * (s.steps.count - 1)
+        }.takeIf { !Catalog.isEvent(s.task) } ?: start
+        val range = minOf(start, end)..maxOf(start, end)
+        if (engine == Ephemeris.Moshier) {
+            if (range.start < MOSHIER_START || range.endInclusive > MOSHIER_END) {
+                notes += Note(Note.Level.Warning, Note.Code.OutsideMoshier)
+            }
+            return
+        }
+        if (env.files.isEmpty()) return
+        if (engine is Ephemeris.Jpl) {
+            val f = engine.file ?: Catalog.DEFAULT_JPL
+            if (f !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, f)
+            return
+        }
+        val letters = letters(s.task).ifEmpty { Catalog.SUN.toString() }
+        val needed = linkedSetOf<String>()
+        for (jd in listOf(range.start, range.endInclusive)) {
+            needed += Julian.fileName("sepl", jd)
+            if (letters.any { it in Catalog.MOON_FILE }) needed += Julian.fileName("semo", jd)
+            if (letters.any { it in Catalog.ASTEROID_FILE }) needed += Julian.fileName("seas", jd)
+        }
+        needed.filter { it !in env.files }.forEach { notes += Note(Note.Level.Warning, Note.Code.MissingFile, it) }
+        // asteroids and planetary moons have no Moshier: without the file there is an error line
+        if ('s' in letters) s.objects.asteroid?.let { n -> C.atoi(n).let { if (asteroidFile(it) !in env.files && asteroidFile(it, true) !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, asteroidFile(it)) } }
+        if ('v' in letters) s.objects.moon?.let { n -> "sepm${C.atoi(n)}.se1".let { if (it !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, it) } }
+    }
+
+    /** `se00433.se1` (the long file); the app keeps imported files without their folder */
+    fun asteroidFile(number: Int, short: Boolean = false): String =
+        (if (number > 99999) "s%06d" else "se%05d").format(number) + (if (short) "s" else "") + ".se1"
+}

@@ -1,0 +1,317 @@
+package org.swisseph.builder
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BuilderTest {
+    private fun parse(line: String) = Parser.parse(line)
+    private fun state(line: String) = parse(line).state
+    private fun kinds(line: String) = parse(line).issues.map { it.kind }.toSet()
+    private fun notes(line: String, env: Env = Env()) = Rules.check(state(line), env).notes.map { it.code }.toSet()
+
+    /** `parse(write(e)) == e`, `e` = the normalized state of [line]; the written line reads without surprises */
+    private fun roundTrip(line: String) {
+        val e = Rules.check(state(line)).state
+        val written = Writer.write(e)
+        val back = Parser.parse(written)
+        assertEquals("$line -> $written", e, back.state)
+        val surprises = back.issues.filter { it.kind != Issue.Kind.Conflict && it.kind != Issue.Kind.Illegal }
+        assertTrue("$line -> $written: $surprises", surprises.isEmpty())
+        // the written line is stable
+        assertEquals(written, Writer.write(Rules.check(back.state).state))
+    }
+
+    // the presets of the app (ui/Presets.kt) and one line for every family
+
+    private val lines = listOf(
+        "swetest -b1.1.1900",
+        "-p2 -b1.12.1900 -n15 -s2",
+        "-p2 -b1.12.1900 -n15 -s2 -fTZ -roundsec -g, -head",
+        "-pf -xfAldebaran -b1.1.2000",
+        "-p1 -d0 -b1.12.1900 -n10 -fPTl -head",
+        "-b5.1.2002 -p -house12.05,49.50,K -ut12:30",
+        "-p6 -DD -b1.12.1900 -n100 -s5 -fPTZ -head -roundmin",
+        "-b1.1.2016 -g -fTlbR -p0123456789Dmte -hor -n366 -roundsec",
+        "-b15.08.1947 -ut10:30 -fPl -sid27 -house81.83,25.95,P",
+        "-b15.08.1947 -ut10:30 -fPl -sid1 -house81.83,25.95,P",
+        "-b29.2.2024 -sid1 -pb -nonut -fPTL",
+        "-b29.2.2024 -sid1 -pb -fPTL",
+        "-ps -xs433 -b1.12.1900",
+        "-b1.1.17000 -n1 -s1 -fPlbRFN -p1C234 -ejpl -ut00:00:00 -g -hel -true",
+        "-testaa95", "-testaa96", "-testaa97",
+        // families
+        "-b1.1.2000 -orbel -p0123",
+        "-b1.1.2000 -ay1 -n10 -s1y",
+        "-b1.1.2024 -solecl -total -central -n3",
+        "-b1.1.2024 -solecl -local -geopos30.5,50.45,180 -bwd",
+        "-b1.1.2024 -lunecl -how -geopos30.5,50.45",
+        "-b1.1.2024 -lunecl -local -geopos30.5,50.45 -penumbral",
+        "-b1.1.2024 -occult -p2 -xfRegulus -geopos30.5,50.45 -local",
+        "-b1.1.2024 -occult -pf -xfRegulus -n5",
+        "-b1.1.2024 -rise -p1 -geopos30.5,50.45,180 -n30",
+        "-b1.1.2024 -rise -hindu -geopos30.5,50.45 -at1000,10,50,0",
+        "-b1.1.2024 -metr -p5 -geopos30.5,50.45",
+        "-b1.1.2024 -hev1 -p3 -geopos30.5,50.45,100 -obs36,1",
+        "-b1.1.2024 -hev3AV -p2 -geopos30.5,50.45 -opt36,1,1,7,50,0.8",
+        "-b1.1.2024 -astpos120.5,0.3",
+        "-h", "-hplan", "-?",
+        // places, zodiacs, steps, times
+        "-b1.1.2000 -topo30.5,50.45,180 -p0123",
+        "-b1.1.2000 -house30.5,50.45,W -hsyW3 -fPLg",
+        "-b1.1.2000 -hsyK -fPLg -geopos30,50",
+        "-b1.1.2000 -sidt05 -p0",
+        "-b1.1.2000 -sidsp3 -p0",
+        "-b1.1.2000 -sid1 -sidbit4096",
+        "-b1.1.2000 -sidudef2451545,23.5,jdisut -sidbit256",
+        "-b1.1.2000 -pc5 -p0123",
+        "-b1.1.2000 -bary -p0123",
+        "-b1.1.2000jul -n12 -s1mo",
+        "-bj2451545.25greg -n5 -s30m",
+        "-b1.1.2000 -n5 -s10s -ep -dms",
+        "-b1.1.2000 -lmt12:30 -geopos30.5,50.45 -n5 -s1m",
+        "-b1.1.2000 -lmt12:30 -geopos30.5,50.45 -n5",
+        "-b1.1.2000 -utc12:00:30",
+        "-b1.1.2000 -t12:30 -emos",
+        "-b1.1.2000 -ejplde431.eph -speed3 -icrs -cob",
+        "-b1.1.2000 -ps -xs10000001",
+        "-b1.1.2000 -pv -xv9501 -lim -short",
+        "-b1.1.2000 -pz -xz2 -dh1",
+        "-b+20", "-b1.1.2000 -n0",
+        // conflicts kept, illegal lines
+        "-b1.1.2000 -lmt12 -lat -geopos30,50",
+        "-b1.1.2000 -topo30,50,0 -hel",
+        "-b1.1.2000 -roundmin -roundsec",
+        "-b1.1.2000 -speed -nospeed",
+        "-b1.1.2000 -q -p0",
+        "-b1.1.2000 -i4096",
+    )
+
+    @Test
+    fun roundTripEveryFamilyAndPreset() = lines.forEach(::roundTrip)
+
+    @Test
+    fun presetsReadWithoutSurprises() {
+        lines.take(17).forEach { line ->
+            val surprises = parse(line).issues.filter { it.kind != Issue.Kind.Conflict }
+            assertTrue("$line: $surprises", surprises.isEmpty())
+        }
+    }
+
+    // the traps of reading (ANALYSIS.md, 6.2)
+
+    @Test
+    fun noabberIsTwentySteps() {
+        val p = parse("-b1.1.2000 -noabber")
+        assertEquals(20, p.state.steps.count)
+        assertTrue(p.issues.any { it.kind == Issue.Kind.Misread && it.arg == "-noabber" })
+        assertTrue(Correction.NoAberration !in p.state.corrections)
+    }
+
+    @Test
+    fun timeIsGlued() {
+        val p = parse("-b1.1.2000 -ut12 -t6")
+        assertEquals("126", p.state.moment.clock)
+        assertEquals(TimeScale.UT, p.state.moment.scale)
+        assertTrue(Issue.Kind.Glued in p.issues.map { it.kind })
+    }
+
+    @Test
+    fun utAfterUtcStaysUtc() {
+        val s = state("-b1.1.2000 -utc12 -ut13")
+        assertEquals(TimeScale.UTC, s.moment.scale)
+        assertEquals("13", s.moment.clock)
+    }
+
+    @Test
+    fun clockWithDecimalPointIsWholeHours() {
+        assertTrue(Issue.Kind.Misread in kinds("-b1.1.2000 -ut12.5"))
+        assertTrue(Note.Code.OddClock in notes("-b1.1.2000 -ut12.5"))
+    }
+
+    @Test
+    fun xsWithNameIsAsteroidZero() {
+        val p = parse("-b1.1.2000 -ps -xsirius")
+        assertEquals("irius", p.state.objects.asteroid)
+        assertTrue(Issue.Kind.Misread in p.issues.map { it.kind })
+    }
+
+    @Test
+    fun helioIsHelp() {
+        val p = parse("-b1.1.2000 -helio -p0")
+        assertEquals(Task.Help(HelpTopic.Examples), p.state.task)
+        assertTrue(Issue.Kind.Misread in p.issues.map { it.kind })
+    }
+
+    @Test
+    fun geoIsSeparator() {
+        val p = parse("-b1.1.2000 -geo30,50")
+        assertEquals("eo30,50", p.state.output.separator)
+        assertEquals(null, p.state.place)
+        assertTrue(Issue.Kind.Misread in p.issues.map { it.kind })
+    }
+
+    @Test
+    fun laterOptionWins() {
+        val p = parse("-p1 -p2 -b1.1.2000 -b2.1.2000")
+        assertEquals("2", (p.state.task as Task.Positions).bodies)
+        assertEquals(Date.Calendar(2, 1, 2000), p.state.moment.date)
+        assertEquals(2, p.issues.count { it.kind == Issue.Kind.Overridden })
+    }
+
+    @Test
+    fun houseSetsAltitudeToZero() {
+        val s = state("-b1.1.2000 -geopos30,50,200 -house30,50,K")
+        assertEquals(Place(30.0, 50.0, 0.0), s.place)
+        assertEquals(Houses('K'), (s.task as Task.Positions).houses)
+    }
+
+    @Test
+    fun sidudefReadsNoPlane() {
+        val p = parse("-b1.1.2000 -sidudef2415020,22,eclt0")
+        assertEquals(Zodiac.User(2415020.0, 22.0), p.state.zodiac)
+        assertTrue(Issue.Kind.Misread in p.issues.map { it.kind })
+    }
+
+    @Test
+    fun sidAfterSidbitLosesIt() {
+        val p = parse("-b1.1.2000 -sidbit256 -sid1")
+        assertEquals(Zodiac.Sidereal(1), p.state.zodiac)
+        assertTrue(Issue.Kind.NoEffect in p.issues.map { it.kind })
+        assertTrue(Issue.Kind.NoEffect in kinds("-b1.1.2000 -sidbit256"))
+        assertEquals(Zodiac.Tropical, state("-b1.1.2000 -sidbit256").zodiac)
+    }
+
+    @Test
+    fun totalAfterHevChangesTheEvent() {
+        val s = state("-b1.1.2000 -hev1 -total -geopos30,50")
+        assertEquals(5, (s.task as Task.Heliacal).event)
+        assertTrue(Note.Code.BadHeliacalEvent in notes("-b1.1.2000 -hev1 -total -geopos30,50"))
+    }
+
+    @Test
+    fun howOnlyForLunarEclipses() {
+        assertTrue(Issue.Kind.NoEffect in kinds("-b1.1.2000 -solecl -how"))
+        assertEquals(LunarScope.How, (state("-b1.1.2000 -lunecl -how -local").task as Task.LunarEclipse).scope)
+    }
+
+    @Test
+    fun eventsTakeTheFirstLetter() {
+        val p = parse("-b1.1.2000 -rise -p15")
+        assertEquals('1', (p.state.task as Task.RiseSet).target)
+        assertTrue(Issue.Kind.NoEffect in p.issues.map { it.kind })
+        assertEquals('0', (state("-b1.1.2000 -rise -pd").task as Task.RiseSet).target)
+    }
+
+    @Test
+    fun noOccultationOfTheMoonByTheMoon() {
+        assertEquals('2', (state("-b1.1.2000 -occult -p1").task as Task.Occultation).target)
+    }
+
+    @Test
+    fun hinduSetsTheDisc() {
+        val t = Rules.check(state("-b1.1.2000 -rise -hindu -geopos30,50")).state.task as Task.RiseSet
+        assertTrue(t.center)
+        assertFalse(t.refraction)
+    }
+
+    @Test
+    fun illegalOptionKeepsTheLine() {
+        val p = parse("-b1.1.2000 -q -p0")
+        assertEquals(Task.Raw, p.state.task)
+        assertEquals(listOf("-b1.1.2000", "-q", "-p0"), p.state.extra)
+        assertTrue(Note.Code.IllegalOption in notes("-b1.1.2000 -q -p0"))
+    }
+
+    @Test
+    fun xWithAnyTextIsAStar() {
+        assertEquals("yz", state("-b1.1.2000 -xyz").objects.star)
+    }
+
+    @Test
+    fun hiddenOptionsGoToExtra() {
+        val s = state("-b1.1.2000 -amodX -nut -p0")
+        assertEquals(listOf("-amodX", "-nut"), s.extra)
+    }
+
+    @Test
+    fun testaaWithOtherOptionsIsPositions() {
+        val s = state("-testaa95 -hel")
+        val t = s.task as Task.Positions
+        assertEquals("3", t.bodies)
+        assertEquals(Date.JulianDay(2449975.5), s.moment.date)
+        assertEquals(Ephemeris.Jpl(Catalog.DE200), s.ephemeris)
+        assertEquals(Catalog.AA_COLUMNS, s.output.columns)
+    }
+
+    // the rules
+
+    @Test
+    fun lmtNeedsTheHeader() {
+        val days = Rules.check(state("-b1.1.2000 -lmt12 -geopos30,50 -n5 +head"))
+        assertEquals(Header.First, days.state.output.header)
+        val minutes = Rules.check(state("-b1.1.2000 -lmt12 -geopos30,50 -n5 -s10m"))
+        assertEquals(Header.Always, minutes.state.output.header)
+        assertTrue(Note.Code.LmtWithoutHeader in notes("-b1.1.2000 -lmt12 -geopos30,50 -head"))
+    }
+
+    @Test
+    fun timesThatAreNotConverted() {
+        assertTrue(Note.Code.LatNotConverted in notes("-b1.1.2000 -lat -t12 -geopos30,50"))
+        assertTrue(Note.Code.LmtReadAsUt in notes("-b1.1.2000 -rise -lmt6 -geopos30,50"))
+        assertTrue(Note.Code.JulianDayClock in notes("-bj2451545 -ut12"))
+    }
+
+    @Test
+    fun stepsOfMonthsAndYearsAreWhole() {
+        assertTrue(Note.Code.FractionalStep in notes("-b1.1.2000 -n5 -s0.5y"))
+        assertTrue(Note.Code.MonthOverflow in notes("-b31.1.2000 -n5 -s1mo"))
+        assertTrue(Note.Code.BadCount in notes("-b1.1.2000 -n-5"))
+    }
+
+    @Test
+    fun placeIsNeeded() {
+        assertTrue(Note.Code.NeedsPlace in notes("-b1.1.2000 -rise -p0"))
+        assertTrue(Note.Code.NeedsPlace in notes("-b1.1.2000 -fPLh"))
+        assertFalse(Note.Code.NeedsPlace in notes("-b1.1.2000 -solecl"))
+    }
+
+    @Test
+    fun irrelevantPartsGo() {
+        val c = Rules.check(state("-b1.1.2000 -solecl -sid1 -n3 -s5 -topo30,50,0 -fPLh"))
+        assertEquals(Zodiac.Tropical, c.state.zodiac)
+        assertEquals(Steps(3), c.state.steps)
+        assertEquals(null, c.state.place)
+        assertEquals(Observer.Geocentric, c.state.observer)
+        assertTrue(c.notes.any { it.code == Note.Code.DroppedPart })
+    }
+
+    @Test
+    fun bodiesAndObservers() {
+        assertTrue(Note.Code.SkippedBody in notes("-b1.1.2000 -hel -p01"))
+        assertTrue(Note.Code.NoBodies in notes("-b1.1.2000 -hel -p0"))
+        assertTrue(Note.Code.BadBody in notes("-b1.1.2000 -p0#"))
+        assertTrue(Note.Code.NeedsNumber in notes("-b1.1.2000 -ps"))
+        assertTrue(Note.Code.BadTarget in notes("-b1.1.2000 -rise -pq -geopos30,50"))
+        assertTrue(Note.Code.BadAyanamsa in notes("-b1.1.2000 -sid60"))
+        assertTrue(Note.Code.BadHouseSystem in notes("-b1.1.2000 -house30,50,Z"))
+        assertTrue(Note.Code.NoDate in notes("-p0"))
+    }
+
+    @Test
+    fun files() {
+        val env = Env(files = setOf("sepl_18.se1", "semo_18.se1"))
+        assertFalse(Note.Code.MissingFile in notes("-b1.1.2000 -p01", env))
+        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -pD", env))
+        assertTrue(Note.Code.MissingFile in notes("-b1.1.1700 -p0", env))
+        assertTrue(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env))
+        assertFalse(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env + "se00433s.se1"))
+        assertTrue(Note.Code.OutsideMoshier in notes("-b1.1.-5000 -emos"))
+        assertEquals("seplm54.se1", Julian.fileName("sepl", Julian.day(-5000, 1, 1, 0.0, false)))
+        assertEquals("sepl_18.se1", Julian.fileName("sepl", Julian.day(2399, 12, 31)))
+        assertEquals("sepl_24.se1", Julian.fileName("sepl", Julian.day(2400, 1, 1)))
+    }
+
+    private operator fun Env.plus(file: String) = copy(files = files + file)
+}

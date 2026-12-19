@@ -1,0 +1,125 @@
+package org.swisseph.builder
+
+/** The vocabulary of `swetest` 2.10.04 (`-hplan`, `-hform`, `-house`), as `letter_to_ipl()` and `main()` read it. */
+object Catalog {
+    const val MAIN_SET = "d"
+    const val DEFAULT_COLUMNS = "PLBRS"
+
+    /** `-p` sets: allowed only as the first letter, after them only `e` counts */
+    val SETS = mapOf(
+        'd' to "0123456789mtA",
+        'p' to "0123456789mtABCcgDEFGHI",
+        'h' to "JKLMNOPQRSTUVWXYZw",
+        'a' to "0123456789mtABCcgDEFGHIJKLMNOPQRSTUVWXYZw",
+    )
+
+    /** bodies with a number of their own in Swiss Ephemeris */
+    val BODIES: Set<Char> = (('0'..'9') + ('A'..'Z') + listOf('m', 't', 'c', 'g', 'w')).toSet()
+
+    /** lines of `swetest` itself: nutation, obliquity, delta t, equation of time, sidereal time, ayanamsa */
+    val SERVICE: Set<Char> = setOf('n', 'o', 'q', 'y', 'x', 'b')
+
+    /** need a number or a name: `-xs`, `-xv`, `-xf`, `-xz` */
+    val NUMBERED: Set<Char> = setOf('s', 'v', 'f', 'z')
+
+    /** `e`: a line of labels */
+    const val LABELS = 'e'
+
+    /** the letters `letter_to_ipl()` knows; any other is "illegal parameter" when the command runs */
+    fun isLetter(c: Char) = c in BODIES || c in SERVICE || c in NUMBERED || c == LABELS || c in SETS
+
+    /** `letter_to_ipl()` >= 0: a body with its own number (`-dX`, events) */
+    fun hasNumber(c: Char) = c in BODIES
+
+    /** the letters that are computed: a set in front is expanded, `e` dropped */
+    fun expand(bodies: String): String {
+        val set = bodies.firstOrNull()?.let(SETS::get)
+        return (set ?: bodies).filter { it != LABELS }
+    }
+
+    /** the letters that read the Moon file */
+    const val MOON_FILE = "1tBcg"
+    /** the letters of the main asteroid file */
+    const val ASTEROID_FILE = "DEFGHI"
+    /** skipped by `swetest` for each observer */
+    const val NOT_HELIOCENTRIC = "0mtAB"
+    const val NOT_BARYCENTRIC = "mtAB"
+    const val EARTH = 'C'
+    const val SUN = '0'
+    const val MOON = '1'
+
+    /** `-f` letters; `SS` and `ss` are doubled letters */
+    const val COLUMNS = "yYpPJTtLlZSsBbRrWwqAamzDdIiHhKkGgjXxUuQnNfF+-*/="
+    /** columns that need a place */
+    const val COLUMNS_PLACE = "IiHhKkmzGgj"
+    /** columns that need a house system */
+    const val COLUMNS_HOUSES = "Ggj"
+    /** columns that use the atmosphere */
+    const val COLUMNS_REFRACTION = "IiHhKk"
+
+    /** `-house…,X`; lower case is deprecated, `i` is Sunshine alternative */
+    const val HOUSE_SYSTEMS = "ABCDEFGHIiKLMNOPQRSTUVWXY"
+
+    /** `-sidN`: 0 Fagan/Bradley … 46 Lahiri ICRC; 255 is the user-defined one */
+    const val AYANAMSAS = 47
+    const val SIDM_USER = 255
+    const val SIDBIT_USER_UT = 1024
+
+    /** `-hevN` */
+    val HELIACAL_EVENTS = 0..4
+
+    /** `-testaaNN` */
+    val AA_TESTS = mapOf(95 to 2449975.5, 96 to 2450442.5, 97 to 2450482.5)
+    const val AA_COLUMNS = "PADRu"
+    const val AA_BODIES = "3"
+    const val DE200 = "de200.eph"
+    const val DEFAULT_JPL = "de441.eph"
+
+    /** `swetest` stops after this many lines of positions */
+    const val LINE_LIMIT = 36525
+
+    /** shown in the builder only as text (ANALYSIS.md, 6.1) */
+    val HIDDEN = listOf(
+        "-amod", "-tidacc", "-nut", "-swefixstar2", "-clink", "-hocal", "-i", "-sidbit", "-helflag",
+        "-jplhor", "-jplhora", "-tpm", "-glp", "-edir",
+    )
+
+    /** what has a meaning for a task: the rest is neither shown nor written */
+    enum class Part { Bodies, Moment, Steps, StepSize, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
+
+    fun parts(task: Task): Set<Part> = when (task) {
+        is Task.Positions -> setOf(
+            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Place, Part.Observer, Part.Zodiac,
+            Part.Ephemeris, Part.Corrections, Part.Speed, Part.Columns, Part.Layout, Part.Atmosphere,
+        )
+        is Task.OrbitalElements -> setOf(
+            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Observer, Part.Ephemeris, Part.Corrections,
+            Part.Layout,
+        )
+        is Task.Ayanamsa -> setOf(Part.Moment, Part.Steps, Part.StepSize, Part.Ephemeris, Part.Corrections, Part.Columns, Part.Layout)
+        is Task.SolarEclipse -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) + placeIf(task.local)
+        is Task.LunarEclipse -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) +
+            placeIf(task.scope != LunarScope.Global)
+        is Task.Occultation -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) + placeIf(task.local)
+        is Task.RiseSet, is Task.MeridianTransit ->
+            setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout, Part.Atmosphere)
+        is Task.Heliacal -> setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout, Part.Atmosphere, Part.Eye)
+        is Task.AsteroidsNear -> setOf(Part.Moment, Part.Ephemeris, Part.Layout)
+        is Task.AaTest -> setOf(Part.Observer, Part.Corrections, Part.Layout)
+        is Task.Help, Task.Raw -> emptySet()
+    }
+
+    private fun placeIf(b: Boolean) = if (b) setOf(Part.Place) else emptySet()
+
+    /** the events: one target, `-n` counts events (days for `-rise`), `-s` means nothing */
+    fun isEvent(task: Task) = task is Task.SolarEclipse || task is Task.LunarEclipse || task is Task.Occultation ||
+        task is Task.RiseSet || task is Task.MeridianTransit || task is Task.Heliacal
+
+    fun target(task: Task): Char? = when (task) {
+        is Task.Occultation -> task.target
+        is Task.RiseSet -> task.target
+        is Task.MeridianTransit -> task.target
+        is Task.Heliacal -> task.target
+        else -> null
+    }
+}
