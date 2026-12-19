@@ -20,8 +20,8 @@ object Julian {
         return jd
     }
 
-    /** the year of a Julian day, as `swe_revjul` gives it */
-    fun year(jd: Double, gregorian: Boolean): Int {
+    /** the date of a Julian day, as `swe_revjul` gives it (without the time) */
+    fun date(jd: Double, gregorian: Boolean): Date.Calendar {
         var u0 = jd + 32082.5
         if (gregorian) {
             var u1 = u0 + floor(u0 / 36525.0) - floor(u0 / 146100.0) - 38.0
@@ -33,9 +33,14 @@ object Julian {
         val u4 = floor((u2 - floor(365.25 * u3)) / 30.6001)
         var month = (u4 - 1.0).toInt()
         if (month > 12) month -= 12
-        var year = (u3 + floor((u4 - 2.0) / 12.0) - 4800).toInt()
-        return year
+        val day = (u2 - floor(365.25 * u3) - floor(30.6001 * u4)).toInt()
+        return Date.Calendar(day, month, (u3 + floor((u4 - 2.0) / 12.0) - 4800).toInt())
     }
+
+    fun year(jd: Double, gregorian: Boolean): Int = date(jd, gregorian).year
+
+    /** the first day `swetest` counts as Gregorian when the calendar is not named */
+    const val GREGORIAN_START = 2299160.5
 
     /** the Gregorian calendar starts on 15.10.1582 */
     fun isGregorian(day: Int, month: Int, year: Int) = year.toLong() * 10000 + month * 100 + day >= 15821015L

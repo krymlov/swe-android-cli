@@ -72,4 +72,295 @@
     <string name="about_mail_text">Вітаються пропозиції та зауваження щодо Swiss Ephemeris</string>
     <string name="about_list_title">Підпишіться на swisseph@groups.io</string>
     <string name="about_list_text">Якщо хочете, щоб ваш відгук отримали всі учасники розсилки swisseph</string>
+    <string name="b_task_positions">Положення й таблиці</string>
+    <string name="b_task_other">Ця команда: %1$s. Її власні ключі змінюються в рядку; картки показують спільне з положеннями.</string>
+    <string name="b_task_raw">swetest не знає %1$s: картки не можуть прочитати цей рядок.</string>
+    <string name="b_to_positions">Перейти до положень</string>
+    <string name="task_orbel">елементи орбіт</string>
+    <string name="task_ayanamsa">айанамша</string>
+    <string name="task_solecl">сонячні затемнення</string>
+    <string name="task_lunecl">місячні затемнення</string>
+    <string name="task_occult">покриття</string>
+    <string name="task_rise">сходи й заходи</string>
+    <string name="task_metr">проходження меридіана</string>
+    <string name="task_hev">геліакальні явища</string>
+    <string name="task_astpos">астероїди біля довготи</string>
+    <string name="task_testaa">тест Astronomical Almanac</string>
+    <string name="task_help">довідка</string>
+    <string name="card_moment">Момент</string>
+    <string name="card_steps">Крок</string>
+    <string name="card_bodies">Тіла</string>
+    <string name="card_place">Місце</string>
+    <string name="card_columns">Стовпці</string>
+    <string name="card_layout">Вигляд</string>
+    <string name="card_ephemeris">Ефемерида</string>
+    <string name="card_text">Рядок команди</string>
+    <string name="card_reset">Скинути</string>
+    <string name="card_open">Відкрити: %1$s</string>
+    <string name="card_more">Ще</string>
+    <string name="card_less">Менше</string>
+    <string name="value_less">%1$s: менше</string>
+    <string name="value_more">%1$s: більше</string>
+    <string name="value_change">Змінити: %1$s</string>
+    <string name="dialog_ok">Гаразд</string>
+    <string name="dialog_cancel">Скасувати</string>
+    <string name="dialog_search">Пошук</string>
+    <string name="dialog_number">Номер %1$s</string>
+    <string name="dialog_bad">Не вдалося прочитати</string>
+    <string name="moment_now">Зараз</string>
+    <string name="moment_calendar">Календар</string>
+    <string name="moment_clock">Годинник</string>
+    <string name="moment_none">Дати немає</string>
+    <string name="moment_raw">swetest читає як є: %1$s</string>
+    <string name="moment_day">День</string>
+    <string name="moment_month">Місяць</string>
+    <string name="moment_year">Рік</string>
+    <string name="moment_hour">Година</string>
+    <string name="moment_minute">Хвилина</string>
+    <string name="moment_time">Час (Г:ХХ:СС)</string>
+    <string name="moment_jd">Юліанський день</string>
+    <string name="moment_as_date">Календарна дата</string>
+    <string name="moment_as_jd">Юліанський день</string>
+    <string name="moment_local">Місцевий час</string>
+    <string name="moment_zone">Часовий пояс</string>
+    <string name="moment_zone_hint">Назва (Europe/Kyiv) або зсув (+2, +02:30)</string>
+    <string name="moment_device_zone">Цей пристрій: %1$s</string>
+    <string name="moment_in_ut">У команді (UT): %1$s</string>
+    <string name="moment_scale_hint">UT — всесвітній час. TT — земний час, типовий для swetest. UTC — з високосними секундами. LMT, LAT — місцевий середній чи істинний час місця.</string>
+    <string name="moment_calendar_choice">Календар</string>
+    <string name="calendar_auto">Сам (юліанський до 15.10.1582)</string>
+    <string name="calendar_julian">Юліанський</string>
+    <string name="calendar_gregorian">Григоріанський</string>
+    <string name="julian_short">ст. ст.</string>
+    <string name="steps_count">Кількість кроків</string>
+    <string name="steps_events">Кількість подій</string>
+    <string name="steps_days">Кількість днів</string>
+    <string name="steps_size">Крок</string>
+    <string name="steps_summary">%1$d × %2$s %3$s, до %4$s</string>
+    <string name="steps_one">один крок</string>
+    <string name="unit_days">дн.</string>
+    <string name="unit_minutes">хв</string>
+    <string name="unit_seconds">с</string>
+    <string name="unit_months">міс.</string>
+    <string name="unit_years">р.</string>
+    <string name="bodies_sets">Набори</string>
+    <string name="set_d">Основні</string>
+    <string name="set_p">Основні й астероїди</string>
+    <string name="set_h">Гіпотетичні</string>
+    <string name="set_a">Усі</string>
+    <string name="group_planets">Сонце, Місяць і планети</string>
+    <string name="group_lunar">Вузли й апсиди Місяця</string>
+    <string name="group_asteroids">Астероїди й Земля</string>
+    <string name="group_fictitious">Гіпотетичні тіла</string>
+    <string name="group_numbered">За номером чи назвою</string>
+    <string name="group_service">Величини swetest</string>
+    <string name="bodies_relation">Відносно іншого тіла</string>
+    <string name="relation_none">Ні</string>
+    <string name="relation_d">Різниця</string>
+    <string name="relation_dh">Від геліоцентричного</string>
+    <string name="relation_D">Середня точка</string>
+    <string name="bodies_none">нічого</string>
+    <string name="place_longitude">Довгота</string>
+    <string name="place_latitude">Широта</string>
+    <string name="place_altitude">Висота, м</string>
+    <string name="place_degrees_hint">50.45, 50,45, 50°27\' N, 30E31; північ і схід додатні</string>
+    <string name="place_none">Не задано: Гринвіч (0, 51.5)</string>
+    <string name="place_set">Обрати місце</string>
+    <string name="place_clear">Без місця</string>
+    <string name="place_gps">Моє місце</string>
+    <string name="place_search">Знайти місце</string>
+    <string name="place_search_hint">Назва йде службі геокодування пристрою</string>
+    <string name="place_searching">Шукаю…</string>
+    <string name="place_nothing">Нічого не знайдено</string>
+    <string name="place_locating">Питаю пристрій…</string>
+    <string name="place_no_location">Пристрій зараз не знає свого місця</string>
+    <string name="place_denied">Немає дозволу на місце</string>
+    <string name="place_topo">Топоцентрично: як видно з цього місця</string>
+    <string name="place_unused">Місце поки ні на що не впливає: увімкніть топоцентричний погляд або додайте стовпці на кшталт азимута чи висоти.</string>
+    <string name="columns_presets">Готові набори</string>
+    <string name="columns_selected">У такому порядку</string>
+    <string name="columns_add">Додати</string>
+    <string name="columns_left">Лівіше</string>
+    <string name="columns_right">Правіше</string>
+    <string name="columns_remove">Прибрати</string>
+    <string name="columns_sample">Приклад (Марс, 1.1.2000):</string>
+    <string name="cols_standard">Стандартний</string>
+    <string name="cols_short">Довгота</string>
+    <string name="cols_decimal">Десяткові</string>
+    <string name="cols_equatorial">Екваторіальні</string>
+    <string name="cols_horizontal">Горизонтальні</string>
+    <string name="cols_table">Таблиця</string>
+    <string name="cols_csv">Для CSV</string>
+    <string name="colgroup_time">Час</string>
+    <string name="colgroup_body">Тіло</string>
+    <string name="colgroup_ecliptic">Екліптика</string>
+    <string name="colgroup_distance">Відстань</string>
+    <string name="colgroup_equator">Екватор</string>
+    <string name="colgroup_horizon">Горизонт (потрібне місце)</string>
+    <string name="colgroup_house">Положення в домі (потрібне місце)</string>
+    <string name="colgroup_vector">Вектори</string>
+    <string name="colgroup_orbit">Вузли й апсиди</string>
+    <string name="colgroup_phase">Фаза й яскравість</string>
+    <string name="layout_header">Заголовок</string>
+    <string name="header_first">Один раз</string>
+    <string name="header_never">Без нього</string>
+    <string name="header_always">На кожному кроці</string>
+    <string name="layout_separator">Між стовпцями</string>
+    <string name="sep_blank">Пробіл</string>
+    <string name="sep_tab">Табуляція</string>
+    <string name="layout_rounding">Округлення</string>
+    <string name="round_none">Ні</string>
+    <string name="round_sec">До секунд</string>
+    <string name="round_min">До хвилин</string>
+    <string name="layout_hor">Усі тіла в одному рядку</string>
+    <string name="layout_ep">Більше цифр</string>
+    <string name="layout_dms">Градуси з мінутами й секундами</string>
+    <string name="layout_lim">Межі файлів</string>
+    <string name="layout_short">Коротко</string>
+    <string name="layout_default">як swetest друкує типово</string>
+    <string name="text_others">Змінюється лише тут: %1$s</string>
+    <string name="text_run_anyway">Запустити як написано</string>
+    <string name="panel_ready">Готово</string>
+    <string name="panel_more">ще %1$d</string>
+    <string name="panel_edit">Змінити рядок</string>
+    <string name="note_MissingFile">Немає файлу %1$s: там swetest рахує за Moshier</string>
+    <string name="note_OutsideMoshier">Поза 3000 р. до н. е. – 3000 р. н. е. Moshier неточний</string>
+    <string name="note_LineLimit">swetest зупиняється після %1$s рядків</string>
+    <string name="note_SkippedBody">Для цього спостерігача не рахується: %1$s</string>
+    <string name="note_LatNotConverted">LAT перераховує час лише в подіях</string>
+    <string name="note_LmtReadAsUt">Події читають LMT і LAT як UT</string>
+    <string name="note_LmtWithoutHeader">Без заголовка LMT не перераховується</string>
+    <string name="note_JulianDayClock">swetest не додає час до юліанського дня</string>
+    <string name="note_OddClock">Незвичний час: %1$s</string>
+    <string name="note_HousesInTT">Доми потребують UT: час читається як TT</string>
+    <string name="note_RelationInList">%1$s і в списку, і друге тіло</string>
+    <string name="note_MonthOverflow">День після 28-го переходить у наступний місяць</string>
+    <string name="note_FrameWithSidereal">J2000 чи ICRS із сидеричним зодіаком</string>
+    <string name="note_ConflictKept">Пізніший ключ перемагає %1$s</string>
+    <string name="note_RawDate">swetest читає дату %1$s по-своєму</string>
+    <string name="note_NoDate">Оберіть дату</string>
+    <string name="note_BadDate">Такої дати немає: %1$s</string>
+    <string name="note_NeedsPlace">Тут потрібне місце</string>
+    <string name="note_BadHouseSystem">Невідома система домів %1$s</string>
+    <string name="note_BadAyanamsa">Невідома айанамша %1$s</string>
+    <string name="note_BadBody">Невідомі літери: %1$s</string>
+    <string name="note_NoBodies">Оберіть хоча б одне тіло</string>
+    <string name="note_NeedsNumber">%1$s потребує номера чи назви</string>
+    <string name="note_BadTarget">%1$s не може бути тілом цієї події</string>
+    <string name="note_FractionalStep">Місяці й роки — лише цілим кроком: %1$s</string>
+    <string name="note_BadCount">Кількість кроків — від 1</string>
+    <string name="note_IllegalOption">swetest не знає %1$s</string>
+    <string name="note_NeedsFile">Потрібен файл %1$s</string>
+    <string name="note_BadHeliacalEvent">Немає геліакального явища %1$s</string>
+    <string name="issue_Illegal">%1$s: swetest тут зупиниться</string>
+    <string name="issue_Misread">%1$s читається як %2$s</string>
+    <string name="issue_Glued">%1$s приклеюється до попереднього часу: %2$s</string>
+    <string name="issue_Overridden">%1$s замінено на %2$s</string>
+    <string name="issue_Conflict">%1$s діє разом з іншим ключем</string>
+    <string name="issue_NoEffect">%1$s тут ні на що не впливає</string>
+    <string-array name="body_names">
+        <item>Сонце</item>
+        <item>Місяць</item>
+        <item>Меркурій</item>
+        <item>Венера</item>
+        <item>Марс</item>
+        <item>Юпітер</item>
+        <item>Сатурн</item>
+        <item>Уран</item>
+        <item>Нептун</item>
+        <item>Плутон</item>
+        <item>Середній вузол</item>
+        <item>Істинний вузол</item>
+        <item>Середній апогей (Ліліт)</item>
+        <item>Оскулюючий апогей</item>
+        <item>Інтерпольований апогей</item>
+        <item>Інтерпольований перигей</item>
+        <item>Земля</item>
+        <item>Хірон</item>
+        <item>Фол</item>
+        <item>Церера</item>
+        <item>Паллада</item>
+        <item>Юнона</item>
+        <item>Веста</item>
+        <item>Купідон</item>
+        <item>Гадес</item>
+        <item>Зевс</item>
+        <item>Кронос</item>
+        <item>Аполлон</item>
+        <item>Адмет</item>
+        <item>Вулканус</item>
+        <item>Посейдон</item>
+        <item>Ісіда</item>
+        <item>Нібіру</item>
+        <item>Гаррінгтон</item>
+        <item>Нептун Левер\'є</item>
+        <item>Нептун Адамса</item>
+        <item>Плутон Ловелла</item>
+        <item>Плутон Пікерінга</item>
+        <item>Вулкан</item>
+        <item>Білий Місяць</item>
+        <item>Темний Місяць Вальдемата</item>
+        <item>Астероїд</item>
+        <item>Зоря</item>
+        <item>Супутник планети</item>
+        <item>Гіпотетичне тіло</item>
+        <item>Нутація</item>
+        <item>Нахил екліптики</item>
+        <item>Дельта T</item>
+        <item>Рівняння часу</item>
+        <item>Зоряний час</item>
+        <item>Айанамша</item>
+        <item>Рядок підписів</item>
+    </string-array>
+    <string-array name="column_names">
+        <item>Рік</item>
+        <item>Рік із дробом</item>
+        <item>Номер тіла</item>
+        <item>Назва</item>
+        <item>Юліанський день</item>
+        <item>Дата й час</item>
+        <item>Дата як ррммдд</item>
+        <item>Довгота °\'\"</item>
+        <item>Довгота, десяткова</item>
+        <item>Довгота в знаку</item>
+        <item>Швидкість °\'\"</item>
+        <item>Швидкість, десяткова</item>
+        <item>Швидкість кожного стовпця</item>
+        <item>Широта °\'\"</item>
+        <item>Широта, десяткова</item>
+        <item>Відстань, а. о.</item>
+        <item>Відстань (Місяць: паралакс)</item>
+        <item>Відстань, світлові роки</item>
+        <item>Відстань, км</item>
+        <item>Відносна відстань</item>
+        <item>Пряме сходження г хв с</item>
+        <item>Пряме сходження, десяткове</item>
+        <item>Схилення °\'\"</item>
+        <item>Схилення, десяткове</item>
+        <item>Відстань від меридіана</item>
+        <item>Зенітна відстань</item>
+        <item>Азимут °\'\"</item>
+        <item>Азимут, десятковий</item>
+        <item>Висота °\'\"</item>
+        <item>Висота, десяткова</item>
+        <item>Висота з рефракцією</item>
+        <item>Висота з рефракцією, десяткова</item>
+        <item>Положення в домі °\'\"</item>
+        <item>Положення в домі, десяткове</item>
+        <item>Номер дому</item>
+        <item>x y z, екліптичні</item>
+        <item>x y z, екваторіальні</item>
+        <item>Одиничний вектор, екліптичний</item>
+        <item>Одиничний вектор, екваторіальний</item>
+        <item>Десять величин підряд</item>
+        <item>Середні вузли</item>
+        <item>Оскулюючі вузли</item>
+        <item>Середні апсиди</item>
+        <item>Оскулюючі апсиди</item>
+        <item>Кут фази</item>
+        <item>Фаза</item>
+        <item>Елонгація</item>
+        <item>Видимий діаметр</item>
+        <item>Зоряна величина</item>
+    </string-array>
 </resources>

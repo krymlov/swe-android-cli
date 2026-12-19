@@ -1,0 +1,415 @@
+package org.swisseph.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import org.swisseph.builder.Card
+import org.swisseph.builder.Cards
+import org.swisseph.builder.Checked
+import org.swisseph.builder.CommandState
+import org.swisseph.builder.Issue
+import org.swisseph.builder.Note
+import org.swisseph.builder.Parser
+import org.swisseph.builder.Rules
+import org.swisseph.builder.Task
+import org.swisseph.runner.CommandLine
+import org.swisseph.runner.Engine
+import swisseph.R
+
+private val TWO_COLUMNS = 600.dp
+private const val HIGHLIGHT_MILLIS = 1_500L
+
+/**
+ * Stage 4: the cards of the builder over the line (ARCHITECTURE.md, 4-6). The line stays the truth: a card reads
+ * it, changes the state and writes it again; the panel below shows what will run and opens the card of an option.
+ */
+@Composable
+fun BuilderPage(vm: CliViewModel, isTv: Boolean, onRun: (String) -> Unit) {
+    val engine by vm.engine.collectAsStateWithLifecycle()
+    val files by vm.files.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { if (vm.files.value == null) vm.loadFiles() }
+
+    val draft = vm.draft
+    val parsed = remember(draft) { Parser.parse(draft) }
+    val checked = remember(parsed, files, engine) { Rules.check(parsed.state, vm.env()) }
+    val state = checked.state
+    var open by rememberSaveable { mutableStateOf<Card?>(null) }
+    // the line has its own switch: it stays open beside a card
+    var textOpen by rememberSaveable { mutableStateOf(true) }
+    val show: (Card) -> Unit = { if (it == Card.Text) textOpen = true else open = it }
+
+    val remarks = remarks(checked, parsed.issues)
+    val cards = Cards.of(state.task)
+
+    Column(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val two = maxWidth >= TWO_COLUMNS
+            val card: @Composable (Card) -> Unit = { c ->
+                OneCard(c, state, vm, isTv, engine, remarks[c].orEmpty(), if (c == Card.Text) textOpen else open == c, {
+                    if (c == Card.Text) textOpen = !textOpen else open = if (open == c) null else c
+                }, parsed.issues, onRun)
+            }
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                card(Card.Text)
+                val options = cards - Card.Text
+                if (two) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(0, 1).forEach { side ->
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                options.filterIndexed { i, _ -> i % 2 == side }.forEach { card(it) }
+                            }
+                        }
+                    }
+                } else {
+                    options.forEach { card(it) }
+                }
+            }
+        }
+        HorizontalDivider()
+        CommandPanel(vm, checked, remarks, engine, isTv, show, onRun)
+    }
+}
+
+@Composable
+private fun OneCard(
+    card: Card,
+    s: CommandState,
+    vm: CliViewModel,
+    isTv: Boolean,
+    engine: Engine?,
+    remarks: List<Remark>,
+    open: Boolean,
+    toggle: () -> Unit,
+    issues: List<Issue>,
+    onRun: (String) -> Unit,
+) {
+    val title = stringResource(
+        when (card) {
+            Card.Moment -> R.string.card_moment
+            Card.Steps -> R.string.card_steps
+            Card.Bodies -> R.string.card_bodies
+            Card.Place -> R.string.card_place
+            Card.Columns -> R.string.card_columns
+            Card.Layout -> R.string.card_layout
+            Card.Ephemeris -> R.string.card_ephemeris
+            Card.Text -> R.string.card_text
+        },
+    )
+    val summary = when (card) {
+        Card.Moment -> momentSummary(s, vm.zone)
+        Card.Steps -> stepsSummary(s)
+        Card.Bodies -> bodiesSummary(s)
+        Card.Place -> placeSummary(s)
+        Card.Columns -> columnsSummary(s)
+        Card.Layout -> layoutSummary(s)
+        Card.Ephemeris -> stringResource(used(s, engine).label())
+        Card.Text -> taskSummary(s.task)
+    }
+    val reset: (() -> Unit)? = when (card) {
+        Card.Moment -> null
+        Card.Steps -> ({ vm.change { it.copy(steps = CommandState().steps) } })
+        Card.Bodies -> ({ vm.change { it.copy(task = it.task.withBodies(org.swisseph.builder.Catalog.MAIN_SET), objects = CommandState().objects) } })
+        Card.Place -> ({ vm.change { it.copy(place = null, observer = if (it.observer == org.swisseph.builder.Observer.Topocentric) org.swisseph.builder.Observer.Geocentric else it.observer) } })
+        Card.Columns -> ({ vm.change { it.copy(output = it.output.copy(columns = org.swisseph.builder.Catalog.DEFAULT_COLUMNS)) } })
+        Card.Layout -> ({ vm.change { it.copy(output = CommandState().output.copy(columns = it.output.columns)) } })
+        Card.Ephemeris, Card.Text -> null
+    }
+    BuilderCard("card_${card.name}", title, summary, open, toggle, remarks, reset) {
+        when (card) {
+            Card.Moment -> MomentCard(s, vm)
+            Card.Steps -> StepsCard(s, vm)
+            Card.Bodies -> BodiesCard(s, vm)
+            Card.Place -> PlaceCard(s, vm, isTv)
+            Card.Columns -> ColumnsCard(s, vm)
+            Card.Layout -> LayoutCard(s, vm)
+            Card.Ephemeris -> EphemerisCard(s, vm, engine)
+            Card.Text -> TextCard(s, vm, issues, onRun)
+        }
+    }
+}
+
+@Composable
+private fun taskSummary(task: Task): String = when (task) {
+    is Task.Positions -> stringResource(R.string.b_task_positions)
+    Task.Raw -> stringResource(R.string.b_task_raw, "")
+    else -> stringResource(taskName(task))
+}
+
+private fun taskName(task: Task): Int = when (task) {
+    is Task.Positions -> R.string.b_task_positions
+    is Task.OrbitalElements -> R.string.task_orbel
+    is Task.Ayanamsa -> R.string.task_ayanamsa
+    is Task.SolarEclipse -> R.string.task_solecl
+    is Task.LunarEclipse -> R.string.task_lunecl
+    is Task.Occultation -> R.string.task_occult
+    is Task.RiseSet -> R.string.task_rise
+    is Task.MeridianTransit -> R.string.task_metr
+    is Task.Heliacal -> R.string.task_hev
+    is Task.AsteroidsNear -> R.string.task_astpos
+    is Task.AaTest -> R.string.task_testaa
+    is Task.Help -> R.string.task_help
+    Task.Raw -> R.string.b_task_raw
+}
+
+/** the line itself: what has no card is edited here */
+@Composable
+private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onRun: (String) -> Unit) {
+    val focus = LocalFocusManager.current
+    var typed by remember { mutableStateOf(TextFieldValue(vm.draft, TextRange(vm.draft.length))) }
+    // the line may also come from a card, a preset or the history
+    val field = if (typed.text == vm.draft) typed else TextFieldValue(vm.draft, TextRange(vm.draft.length))
+    val ready = CommandLine.parse(vm.draft).isNotEmpty()
+
+    OutlinedTextField(
+        value = field,
+        onValueChange = {
+            typed = it
+            if (it.text != vm.draft) vm.edit(it.text)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("command")
+            // the cursor takes all arrows; without this a remote could never leave the field
+            .onPreviewKeyEvent {
+                when {
+                    it.type != KeyEventType.KeyDown || !field.selection.collapsed -> false
+                    it.key == Key.DirectionDown && field.selection.end == field.text.length -> focus.moveFocus(FocusDirection.Down)
+                    it.key == Key.DirectionUp && field.selection.end == 0 -> focus.moveFocus(FocusDirection.Up)
+                    else -> false
+                }
+            },
+        label = { Text(stringResource(R.string.command_label)) },
+        supportingText = { Text(stringResource(R.string.command_hint)) },
+        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+        minLines = 2,
+        maxLines = 8,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Go,
+        ),
+        keyboardActions = KeyboardActions(onGo = { if (ready) onRun(vm.draft) }),
+    )
+
+    when (val task = s.task) {
+        is Task.Positions -> Unit
+        Task.Raw -> {
+            val stop = issues.firstOrNull { it.kind == Issue.Kind.Illegal }?.arg ?: s.extra.firstOrNull().orEmpty()
+            Hint(stringResource(R.string.b_task_raw, stop), MaterialTheme.colorScheme.error)
+        }
+        else -> {
+            Hint(stringResource(R.string.b_task_other, stringResource(taskName(task))))
+            OutlinedButton(onClick = { vm.change { it.copy(task = Task.Positions()) } }) { Text(stringResource(R.string.b_to_positions)) }
+        }
+    }
+    if (s.task != Task.Raw && s.extra.isNotEmpty()) Hint(stringResource(R.string.text_others, s.extra.joinToString(" ")))
+    issues.forEach { Hint(issueText(it), warningColor()) }
+    OutlinedButton(onClick = { onRun(vm.draft) }, enabled = ready) { Text(stringResource(R.string.text_run_anyway)) }
+}
+
+@Composable
+private fun issueText(i: Issue): String = when (i.kind) {
+    Issue.Kind.Illegal -> stringResource(R.string.issue_Illegal, i.arg)
+    Issue.Kind.Misread -> stringResource(R.string.issue_Misread, i.arg, i.note.orEmpty())
+    Issue.Kind.Glued -> stringResource(R.string.issue_Glued, i.arg, i.note.orEmpty())
+    Issue.Kind.Overridden -> stringResource(R.string.issue_Overridden, i.arg, i.note.orEmpty())
+    Issue.Kind.Conflict -> stringResource(R.string.issue_Conflict, i.arg)
+    Issue.Kind.NoEffect -> stringResource(R.string.issue_NoEffect, i.arg)
+}
+
+/** the remarks of the rules by card; Auto is done silently, the issues of the text belong to the line */
+@Composable
+private fun remarks(checked: Checked, issues: List<Issue>): Map<Card, List<Remark>> {
+    val out = mutableMapOf<Card, MutableList<Remark>>()
+    checked.notes.filter { it.level != Note.Level.Auto }.forEach { n ->
+        val text = noteText(n) ?: return@forEach
+        out.getOrPut(Cards.of(n.code)) { mutableListOf() } += Remark(text, n.level == Note.Level.Error)
+    }
+    if (issues.isNotEmpty()) out.getOrPut(Card.Text) { mutableListOf() }
+    return out
+}
+
+@Composable
+private fun noteText(n: Note): String? {
+    val id = when (n.code) {
+        Note.Code.MissingFile -> R.string.note_MissingFile
+        Note.Code.OutsideMoshier -> R.string.note_OutsideMoshier
+        Note.Code.LineLimit -> R.string.note_LineLimit
+        Note.Code.SkippedBody -> R.string.note_SkippedBody
+        Note.Code.LatNotConverted -> R.string.note_LatNotConverted
+        Note.Code.LmtReadAsUt -> R.string.note_LmtReadAsUt
+        Note.Code.LmtWithoutHeader -> R.string.note_LmtWithoutHeader
+        Note.Code.JulianDayClock -> R.string.note_JulianDayClock
+        Note.Code.OddClock -> R.string.note_OddClock
+        Note.Code.HousesInTT -> R.string.note_HousesInTT
+        Note.Code.RelationInList -> R.string.note_RelationInList
+        Note.Code.MonthOverflow -> R.string.note_MonthOverflow
+        Note.Code.FrameWithSidereal -> R.string.note_FrameWithSidereal
+        Note.Code.ConflictKept -> R.string.note_ConflictKept
+        Note.Code.RawDate -> R.string.note_RawDate
+        Note.Code.NoDate -> R.string.note_NoDate
+        Note.Code.BadDate -> R.string.note_BadDate
+        Note.Code.NeedsPlace -> R.string.note_NeedsPlace
+        Note.Code.BadHouseSystem -> R.string.note_BadHouseSystem
+        Note.Code.BadAyanamsa -> R.string.note_BadAyanamsa
+        Note.Code.BadBody -> R.string.note_BadBody
+        Note.Code.NoBodies -> R.string.note_NoBodies
+        Note.Code.NeedsNumber -> R.string.note_NeedsNumber
+        Note.Code.BadTarget -> R.string.note_BadTarget
+        Note.Code.FractionalStep -> R.string.note_FractionalStep
+        Note.Code.BadCount -> R.string.note_BadCount
+        Note.Code.IllegalOption -> R.string.note_IllegalOption
+        Note.Code.NeedsFile -> R.string.note_NeedsFile
+        Note.Code.BadHeliacalEvent -> R.string.note_BadHeliacalEvent
+        Note.Code.DroppedPart, Note.Code.HinduDisc, Note.Code.LmtHeader, Note.Code.UnusedObject -> return null
+    }
+    return stringResource(id, n.detail)
+}
+
+/**
+ * What will run, with the options as links to their cards (not on a TV: a remote cannot reach a link in a
+ * text), the first remark and Run. Run on an error opens the card that can settle it.
+ */
+@Composable
+private fun CommandPanel(
+    vm: CliViewModel,
+    checked: Checked,
+    remarks: Map<Card, List<Remark>>,
+    engine: Engine?,
+    isTv: Boolean,
+    show: (Card) -> Unit,
+    onRun: (String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val args = CommandLine.parse(vm.draft)
+    val ready = args.isNotEmpty()
+    var before by remember { mutableStateOf(args) }
+    var changed by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(args) {
+        if (args != before) {
+            changed = args.toSet() - before.toSet()
+            before = args
+            delay(HIGHLIGHT_MILLIS)
+            changed = emptySet()
+        }
+    }
+    val effective = CommandLine.effective(args, engine ?: Engine.Swiss, "").filterNot { it.startsWith("-edir") }
+    val link = TextLinkStyles(SpanStyle(color = colors.primary))
+    val text: AnnotatedString = buildAnnotatedString {
+        append("swetest")
+        effective.forEachIndexed { i, a ->
+            append(' ')
+            val shown = CommandLine.display(listOf(a)).removePrefix("swetest ")
+            // the defaults of the app come in front of the typed arguments
+            val typed = i >= effective.size - args.size
+            val mark = if (typed && a in changed) SpanStyle(background = colors.tertiaryContainer) else null
+            val body: () -> Unit = { if (mark != null) withStyle(mark) { append(shown) } else append(shown) }
+            if (!isTv && typed) {
+                withLink(LinkAnnotation.Clickable(a, link) { show(Cards.of(a)) }) { body() }
+            } else {
+                body()
+            }
+        }
+    }
+
+    val all = remarks.values.flatten().sortedBy { !it.error }
+    val first = all.firstOrNull()
+    Surface(color = colors.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                if (ready) text else AnnotatedString(stringResource(R.string.command_empty)),
+                Modifier.testTag("effective"),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when {
+                        first == null -> stringResource(R.string.panel_ready)
+                        all.size > 1 -> first.text + " · " + stringResource(R.string.panel_more, all.size - 1)
+                        else -> first.text
+                    },
+                    Modifier.weight(1f).testTag("status"),
+                    color = when {
+                        first == null -> colors.onSurfaceVariant
+                        first.error -> colors.error
+                        else -> warningColor()
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Button(
+                    onClick = {
+                        if (checked.runnable) {
+                            onRun(vm.draft)
+                        } else {
+                            val error = checked.notes.firstOrNull { it.level == Note.Level.Error }
+                            show(error?.let { Cards.of(it.code) } ?: Card.Text)
+                        }
+                    },
+                    enabled = ready,
+                    modifier = Modifier.padding(start = 8.dp).testTag("run"),
+                ) {
+                    Text(stringResource(R.string.action_run))
+                }
+            }
+        }
+    }
+}

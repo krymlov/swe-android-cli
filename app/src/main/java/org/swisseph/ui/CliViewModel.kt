@@ -23,6 +23,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.swisseph.CliApplication
+import org.swisseph.builder.CommandState
+import org.swisseph.builder.Env
+import org.swisseph.builder.Ephemeris
+import org.swisseph.builder.Parser
+import org.swisseph.builder.Rules
+import org.swisseph.builder.Writer
 import swisseph.R
 import org.swisseph.data.EpheFile
 import org.swisseph.runner.CommandLine
@@ -68,6 +74,35 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun edit(line: String) {
         draft = line
         saved[DRAFT] = line
+    }
+
+    /**
+     * The time zone the builder shows the time in; null = UT. The command itself always says `-ut`: the zone
+     * belongs to the screen, not to swetest.
+     */
+    var zone by mutableStateOf(saved.get<String>(ZONE))
+        private set
+
+    fun showIn(zone: String?) {
+        this.zone = zone
+        saved[ZONE] = zone
+    }
+
+    /** what the rules know of this device */
+    fun env(): Env = Env(
+        files = files.value?.map { it.path.substringAfterLast('/') }?.toSet().orEmpty(),
+        engine = when (engine.value) {
+            Engine.Moshier -> Ephemeris.Moshier
+            Engine.Jpl -> Ephemeris.Jpl()
+            else -> Ephemeris.Swiss
+        },
+    )
+
+    /** A card changed something: the line is read, changed and written again, so the line stays the truth. */
+    fun change(how: (CommandState) -> CommandState) {
+        val now = Parser.parse(draft).state
+        val next = Rules.check(how(now), env()).state
+        edit(CommandLine.display(Writer.write(next)))
     }
 
     fun choose(engine: Engine) {
@@ -183,6 +218,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
 
     private companion object {
         const val DRAFT = "draft"
+        const val ZONE = "zone"
         const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"
         const val HISTORY_LIMIT = 200
         const val PROGRESS_STEP = 1L shl 20

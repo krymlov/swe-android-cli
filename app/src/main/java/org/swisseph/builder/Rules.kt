@@ -229,7 +229,9 @@ object Rules {
         }.filter { it in all }
         if (skipped.isNotEmpty()) notes += Note(Note.Level.Warning, Note.Code.SkippedBody, skipped)
         val computed = all.filter { it != Catalog.LABELS && it !in skipped }
-        if (computed.isEmpty()) notes += Note(Note.Level.Error, Note.Code.NoBodies)
+        // `-p -house…` is a command of its own: the cusps alone
+        val cusps = (s.task as? Task.Positions)?.houses?.cusps == true
+        if (computed.isEmpty() && !cusps) notes += Note(Note.Level.Error, Note.Code.NoBodies)
     }
 
     /** the files of Swiss Ephemeris (or JPL) the command reads; checked only when the app told which it has */

@@ -78,4 +78,297 @@
     <string name="about_mail_text">We welcome any suggestions and comments you may have about the Swiss Ephemeris</string>
     <string name="about_list_title">Please subscribe to swisseph@groups.io</string>
     <string name="about_list_text">If you want your feedback distributed to all members of the swisseph mailing list</string>
+    <string name="b_task_positions">Positions and tables</string>
+    <string name="b_task_other">This command: %1$s. Its own options are edited in the line; the cards show what they share with positions.</string>
+    <string name="b_task_raw">swetest does not know %1$s: the cards cannot read this line.</string>
+    <string name="b_to_positions">Positions instead</string>
+    <string name="task_orbel">orbital elements</string>
+    <string name="task_ayanamsa">the ayanamsa</string>
+    <string name="task_solecl">solar eclipses</string>
+    <string name="task_lunecl">lunar eclipses</string>
+    <string name="task_occult">occultations</string>
+    <string name="task_rise">risings and settings</string>
+    <string name="task_metr">meridian transits</string>
+    <string name="task_hev">heliacal events</string>
+    <string name="task_astpos">asteroids near a longitude</string>
+    <string name="task_testaa">a test of the Astronomical Almanac</string>
+    <string name="task_help">help</string>
+    <string name="card_moment">Moment</string>
+    <string name="card_steps">Steps</string>
+    <string name="card_bodies">Bodies</string>
+    <string name="card_place">Place</string>
+    <string name="card_columns">Columns</string>
+    <string name="card_layout">Layout</string>
+    <string name="card_ephemeris">Ephemeris</string>
+    <string name="card_text">Command line</string>
+    <string name="card_reset">Reset</string>
+    <string name="card_open">Open: %1$s</string>
+    <string name="card_more">More</string>
+    <string name="card_less">Less</string>
+    <string name="value_less">%1$s: less</string>
+    <string name="value_more">%1$s: more</string>
+    <string name="value_change">Change: %1$s</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_search">Search</string>
+    <string name="dialog_number">Number %1$s</string>
+    <string name="dialog_bad">Not understood</string>
+    <string name="moment_now">Now</string>
+    <string name="moment_calendar">Calendar</string>
+    <string name="moment_clock">Clock</string>
+    <string name="moment_none">No date</string>
+    <string name="moment_raw">Read by swetest as it is: %1$s</string>
+    <string name="moment_day">Day</string>
+    <string name="moment_month">Month</string>
+    <string name="moment_year">Year</string>
+    <string name="moment_hour">Hour</string>
+    <string name="moment_minute">Minute</string>
+    <string name="moment_time">Time (H:MM:SS)</string>
+    <string name="moment_jd">Julian day</string>
+    <string name="moment_as_date">Calendar date</string>
+    <string name="moment_as_jd">Julian day</string>
+    <string name="moment_local">Local time</string>
+    <string name="moment_zone">Time zone</string>
+    <string name="moment_zone_hint">A name (Europe/Kyiv) or an offset (+2, +02:30)</string>
+    <string name="moment_device_zone">This device: %1$s</string>
+    <string name="moment_in_ut">In the command (UT): %1$s</string>
+    <string name="moment_scale_hint">UT: universal time. TT: terrestrial time, the default of swetest. UTC: with leap seconds. LMT, LAT: local mean or apparent time of the place.</string>
+    <string name="moment_calendar_choice">Calendar</string>
+    <string name="calendar_auto">Auto (Julian before 15.10.1582)</string>
+    <string name="calendar_julian">Julian</string>
+    <string name="calendar_gregorian">Gregorian</string>
+    <string name="julian_short">jul.</string>
+    <string name="steps_count">Number of steps</string>
+    <string name="steps_events">Number of events</string>
+    <string name="steps_days">Number of days</string>
+    <string name="steps_size">Step</string>
+    <string name="steps_summary">%1$d × %2$s %3$s, to %4$s</string>
+    <string name="steps_one">one step</string>
+    <string name="unit_days">d</string>
+    <string name="unit_minutes">min</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_months">mo</string>
+    <string name="unit_years">y</string>
+    <string name="bodies_sets">Sets</string>
+    <string name="set_d">Main</string>
+    <string name="set_p">Main and asteroids</string>
+    <string name="set_h">Fictitious</string>
+    <string name="set_a">All</string>
+    <string name="group_planets">Sun, Moon and planets</string>
+    <string name="group_lunar">Nodes and apsides of the Moon</string>
+    <string name="group_asteroids">Asteroids and Earth</string>
+    <string name="group_fictitious">Fictitious bodies</string>
+    <string name="group_numbered">By number or name</string>
+    <string name="group_service">Values of swetest</string>
+    <string name="bodies_relation">Relative to another body</string>
+    <string name="relation_none">No</string>
+    <string name="relation_d">Difference</string>
+    <string name="relation_dh">From the heliocentric one</string>
+    <string name="relation_D">Midpoint</string>
+    <string name="bodies_none">nothing</string>
+    <string name="place_longitude">Longitude</string>
+    <string name="place_latitude">Latitude</string>
+    <string name="place_altitude">Altitude, m</string>
+    <string name="place_degrees_hint">50.45, 50,45, 50°27\' N, 30E31; north and east are positive</string>
+    <string name="place_none">Not set: Greenwich (0, 51.5)</string>
+    <string name="place_set">Choose the place</string>
+    <string name="place_clear">Without a place</string>
+    <string name="place_gps">My location</string>
+    <string name="place_search">Find a place</string>
+    <string name="place_search_hint">The name goes to the geocoding service of the device</string>
+    <string name="place_searching">Looking…</string>
+    <string name="place_nothing">Nothing found</string>
+    <string name="place_locating">Asking the device…</string>
+    <string name="place_no_location">The device does not know its place now</string>
+    <string name="place_denied">No permission to the location</string>
+    <string name="place_topo">Topocentric: as seen from this place</string>
+    <string name="place_unused">The place has no effect yet: turn on the topocentric view or add columns such as azimuth or altitude.</string>
+    <string name="columns_presets">Ready sets</string>
+    <string name="columns_selected">In this order</string>
+    <string name="columns_add">Add</string>
+    <string name="columns_left">Move left</string>
+    <string name="columns_right">Move right</string>
+    <string name="columns_remove">Remove</string>
+    <string name="columns_sample">Example (Mars, 1.1.2000):</string>
+    <string name="cols_standard">Standard</string>
+    <string name="cols_short">Longitude</string>
+    <string name="cols_decimal">Decimal</string>
+    <string name="cols_equatorial">Equatorial</string>
+    <string name="cols_horizontal">Horizontal</string>
+    <string name="cols_table">Table</string>
+    <string name="cols_csv">For CSV</string>
+    <string name="colgroup_time">Time</string>
+    <string name="colgroup_body">Body</string>
+    <string name="colgroup_ecliptic">Ecliptic</string>
+    <string name="colgroup_distance">Distance</string>
+    <string name="colgroup_equator">Equator</string>
+    <string name="colgroup_horizon">Horizon (needs a place)</string>
+    <string name="colgroup_house">House position (needs a place)</string>
+    <string name="colgroup_vector">Vectors</string>
+    <string name="colgroup_orbit">Nodes and apsides</string>
+    <string name="colgroup_phase">Phase and brightness</string>
+    <string name="layout_header">Header</string>
+    <string name="header_first">Once</string>
+    <string name="header_never">Never</string>
+    <string name="header_always">Every step</string>
+    <string name="layout_separator">Between columns</string>
+    <string name="sep_blank">Blank</string>
+    <string name="sep_tab">Tab</string>
+    <string name="layout_rounding">Rounding</string>
+    <string name="round_none">No</string>
+    <string name="round_sec">To seconds</string>
+    <string name="round_min">To minutes</string>
+    <string name="layout_hor">All bodies in one line</string>
+    <string name="layout_ep">More digits</string>
+    <string name="layout_dms">Degrees with minutes and seconds</string>
+    <string name="layout_lim">Limits of the files</string>
+    <string name="layout_short">Short</string>
+    <string name="layout_default">as swetest prints by default</string>
+    <string name="text_others">Edited only here: %1$s</string>
+    <string name="text_run_anyway">Run as written</string>
+    <string name="panel_ready">Ready</string>
+    <string name="panel_more">+%1$d more</string>
+    <string name="panel_edit">Edit the line</string>
+    <string name="note_MissingFile">No file %1$s: swetest uses Moshier there</string>
+    <string name="note_OutsideMoshier">Outside 3000 BC – 3000 AD Moshier is not precise</string>
+    <string name="note_LineLimit">swetest stops after %1$s lines</string>
+    <string name="note_SkippedBody">Not computed for this observer: %1$s</string>
+    <string name="note_LatNotConverted">LAT converts the time only in events</string>
+    <string name="note_LmtReadAsUt">Events read LMT and LAT as UT</string>
+    <string name="note_LmtWithoutHeader">Without a header LMT is not converted</string>
+    <string name="note_JulianDayClock">swetest does not add a time to a Julian day</string>
+    <string name="note_OddClock">An unusual time: %1$s</string>
+    <string name="note_HousesInTT">The cusps need UT: the time is read as TT</string>
+    <string name="note_RelationInList">%1$s is both in the list and the second body</string>
+    <string name="note_MonthOverflow">A day past the 28th runs over into the next month</string>
+    <string name="note_FrameWithSidereal">J2000 or ICRS with a sidereal zodiac</string>
+    <string name="note_ConflictKept">A later option wins over %1$s</string>
+    <string name="note_RawDate">swetest reads the date %1$s in its own way</string>
+    <string name="note_NoDate">Choose a date</string>
+    <string name="note_BadDate">No such date: %1$s</string>
+    <string name="note_NeedsPlace">This needs a place</string>
+    <string name="note_BadHouseSystem">Unknown house system %1$s</string>
+    <string name="note_BadAyanamsa">Unknown ayanamsa %1$s</string>
+    <string name="note_BadBody">Unknown letters: %1$s</string>
+    <string name="note_NoBodies">Choose at least one body</string>
+    <string name="note_NeedsNumber">%1$s needs a number or a name</string>
+    <string name="note_BadTarget">%1$s cannot be the body of this event</string>
+    <string name="note_FractionalStep">Months and years step by whole numbers: %1$s</string>
+    <string name="note_BadCount">The number of steps must be 1 or more</string>
+    <string name="note_IllegalOption">swetest does not know %1$s</string>
+    <string name="note_NeedsFile">Needs the file %1$s</string>
+    <string name="note_BadHeliacalEvent">No heliacal event %1$s</string>
+    <string name="issue_Illegal">%1$s: swetest stops here</string>
+    <string name="issue_Misread">%1$s is read as %2$s</string>
+    <string name="issue_Glued">%1$s is glued to the time before it: %2$s</string>
+    <string name="issue_Overridden">%1$s is replaced by %2$s</string>
+    <string name="issue_Conflict">%1$s acts together with another option</string>
+    <string name="issue_NoEffect">%1$s has no effect here</string>
+    <!-- the letters: 0123456789mtABcgCDEFGHIJKLMNOPQRSTUVWXYZwsfvznoqyxbe -->
+    <string-array name="body_names">
+        <item>Sun</item>
+        <item>Moon</item>
+        <item>Mercury</item>
+        <item>Venus</item>
+        <item>Mars</item>
+        <item>Jupiter</item>
+        <item>Saturn</item>
+        <item>Uranus</item>
+        <item>Neptune</item>
+        <item>Pluto</item>
+        <item>Mean node</item>
+        <item>True node</item>
+        <item>Mean apogee (Lilith)</item>
+        <item>Osculating apogee</item>
+        <item>Interpolated apogee</item>
+        <item>Interpolated perigee</item>
+        <item>Earth</item>
+        <item>Chiron</item>
+        <item>Pholus</item>
+        <item>Ceres</item>
+        <item>Pallas</item>
+        <item>Juno</item>
+        <item>Vesta</item>
+        <item>Cupido</item>
+        <item>Hades</item>
+        <item>Zeus</item>
+        <item>Kronos</item>
+        <item>Apollon</item>
+        <item>Admetos</item>
+        <item>Vulkanus</item>
+        <item>Poseidon</item>
+        <item>Isis</item>
+        <item>Nibiru</item>
+        <item>Harrington</item>
+        <item>Leverrier\'s Neptune</item>
+        <item>Adams\' Neptune</item>
+        <item>Lowell\'s Pluto</item>
+        <item>Pickering\'s Pluto</item>
+        <item>Vulcan</item>
+        <item>White Moon</item>
+        <item>Waldemath\'s dark Moon</item>
+        <item>Asteroid</item>
+        <item>Fixed star</item>
+        <item>Planetary moon</item>
+        <item>Fictitious body</item>
+        <item>Nutation</item>
+        <item>Obliquity</item>
+        <item>Delta T</item>
+        <item>Equation of time</item>
+        <item>Sidereal time</item>
+        <item>Ayanamsa</item>
+        <item>A line of labels</item>
+    </string-array>
+    <!-- the letters: yYpPJTtLlZSsssBbRrWwqAaDdmzIiHhKkGgjXxUuQnNfF+-*/= -->
+    <string-array name="column_names">
+        <item>Year</item>
+        <item>Year with fraction</item>
+        <item>Number of the body</item>
+        <item>Name</item>
+        <item>Julian day</item>
+        <item>Date and time</item>
+        <item>Date as yymmdd</item>
+        <item>Longitude °\'\"</item>
+        <item>Longitude, decimal</item>
+        <item>Longitude in the sign</item>
+        <item>Speed °\'\"</item>
+        <item>Speed, decimal</item>
+        <item>Speed of every column</item>
+        <item>Latitude °\'\"</item>
+        <item>Latitude, decimal</item>
+        <item>Distance, AU</item>
+        <item>Distance (Moon: parallax)</item>
+        <item>Distance, light years</item>
+        <item>Distance, km</item>
+        <item>Relative distance</item>
+        <item>Right ascension h m s</item>
+        <item>Right ascension, decimal</item>
+        <item>Declination °\'\"</item>
+        <item>Declination, decimal</item>
+        <item>Meridian distance</item>
+        <item>Zenith distance</item>
+        <item>Azimuth °\'\"</item>
+        <item>Azimuth, decimal</item>
+        <item>Altitude °\'\"</item>
+        <item>Altitude, decimal</item>
+        <item>Altitude with refraction</item>
+        <item>Altitude with refraction, decimal</item>
+        <item>House position °\'\"</item>
+        <item>House position, decimal</item>
+        <item>House number</item>
+        <item>x y z, ecliptic</item>
+        <item>x y z, equatorial</item>
+        <item>Unit vector, ecliptic</item>
+        <item>Unit vector, equatorial</item>
+        <item>Ten values in a row</item>
+        <item>Mean nodes</item>
+        <item>Osculating nodes</item>
+        <item>Mean apsides</item>
+        <item>Osculating apsides</item>
+        <item>Phase angle</item>
+        <item>Phase</item>
+        <item>Elongation</item>
+        <item>Apparent diameter</item>
+        <item>Magnitude</item>
+    </string-array>
 </resources>

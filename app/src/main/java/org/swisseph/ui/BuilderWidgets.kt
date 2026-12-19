@@ -1,0 +1,276 @@
+package org.swisseph.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import swisseph.R
+
+/** the remarks of the rules: yellow for "runs, but", red for "does not run" */
+val WARNING_LIGHT = Color(0xFF8A5A00)
+val WARNING_DARK = Color(0xFFFFC94D)
+
+@Composable
+fun warningColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) WARNING_DARK else WARNING_LIGHT
+
+private fun Color.luminance() = 0.2126f * red + 0.7152f * green + 0.0722f * blue
+
+/** a remark shown on a card or in the panel */
+class Remark(val text: String, val error: Boolean)
+
+/** A card of the builder: the header opens and closes it; the remarks stay visible when it is closed. */
+@Composable
+fun BuilderCard(
+    tag: String,
+    title: String,
+    summary: String,
+    open: Boolean,
+    onToggle: () -> Unit,
+    remarks: List<Remark>,
+    onReset: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    Card(
+        Modifier.fillMaxWidth().testTag(tag),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        border = if (focused) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(interaction, null, role = Role.Button, onClick = onToggle)
+                .semantics { stateDescription = if (open) "open" else "closed" }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    summary,
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = if (open) 4 else 2,
+                )
+            }
+            Text(if (open) "▴" else "▾", color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+        }
+        if (remarks.isNotEmpty()) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                remarks.forEach {
+                    Text(
+                        (if (it.error) "✕ " else "! ") + it.text,
+                        color = if (it.error) colors.error else warningColor(),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+        if (open) {
+            Column(
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = {
+                    content()
+                    if (onReset != null) {
+                        TextButton(onClick = onReset, Modifier.align(Alignment.End)) { Text(stringResource(R.string.card_reset)) }
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun Label(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+fun Hint(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+}
+
+/** chips of which one is chosen */
+@Composable
+fun <T> Choice(items: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { (value, label) ->
+            FilterChip(selected = value == selected, onClick = { onSelect(value) }, label = { Text(label) })
+        }
+    }
+}
+
+private val STEP_BUTTON = Modifier.size(48.dp)
+
+/** − value + ; the value opens a dialog when [onValue] is given */
+@Composable
+fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit, onValue: (() -> Unit)? = null) {
+    Column {
+        Label(label)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val less = stringResource(R.string.value_less, label)
+            val more = stringResource(R.string.value_more, label)
+            OutlinedButton(onClick = onMinus, STEP_BUTTON.semantics { contentDescription = less }, contentPadding = PaddingValues(0.dp)) { Text("−") }
+            if (onValue != null) {
+                val change = stringResource(R.string.value_change, label)
+                TextButton(onClick = onValue, Modifier.widthIn(min = 56.dp).semantics { contentDescription = "$change: $value" }) {
+                    Text(value, fontFamily = FontFamily.Monospace)
+                }
+            } else {
+                Text(value, Modifier.widthIn(min = 56.dp).padding(horizontal = 8.dp), fontFamily = FontFamily.Monospace)
+            }
+            OutlinedButton(onClick = onPlus, STEP_BUTTON.semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) { Text("+") }
+        }
+    }
+}
+
+@Composable
+fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Switch) { onChange(!checked) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** A value typed in a dialog: [read] returns null for what it does not understand. */
+@Composable
+fun <T> ValueDialog(
+    title: String,
+    initial: String,
+    hint: String?,
+    read: (String) -> T?,
+    onDone: (T) -> Unit,
+    onDismiss: () -> Unit,
+    number: Boolean = false,
+) {
+    var text by rememberSaveable { mutableStateOf(initial) }
+    var bad by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    val done = {
+        val value = read(text)
+        if (value == null) bad = true else onDone(value)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                text,
+                { text = it; bad = false },
+                Modifier.fillMaxWidth().focusRequester(focus).testTag("value"),
+                singleLine = true,
+                isError = bad,
+                supportingText = { Text(if (bad) stringResource(R.string.dialog_bad) else hint.orEmpty()) },
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    keyboardType = if (number) KeyboardType.Text else KeyboardType.Ascii,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { done() }),
+            )
+        },
+        confirmButton = { TextButton(onClick = done) { Text(stringResource(R.string.dialog_ok)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) } },
+    )
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+}
+
+/** A long list with a search; [extra] is a first row such as "a number". */
+@Composable
+fun <T> ListDialog(
+    title: String,
+    items: List<T>,
+    label: (T) -> String,
+    onPick: (T) -> Unit,
+    onDismiss: () -> Unit,
+    extra: Pair<String, () -> Unit>? = null,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(query, items) { items.filter { query.isBlank() || label(it).contains(query.trim(), ignoreCase = true) } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    query,
+                    { query = it },
+                    Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.dialog_search)) },
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                )
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    if (extra != null) {
+                        item { TextButton(onClick = extra.second) { Text(extra.first) } }
+                    }
+                    items(shown) {
+                        Text(
+                            label(it),
+                            Modifier.fillMaxWidth().clickable { onPick(it) }.padding(vertical = 10.dp, horizontal = 4.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) } },
+    )
+}

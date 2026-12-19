@@ -57,19 +57,56 @@ class CliUiTest {
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
     }
 
+    private fun effectiveShows(text: String) = rule.waitUntil(5_000) {
+        rule.onAllNodes(hasTestTag("effective") and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun openCard(title: Int) {
+        rule.onNodeWithText(text(title)).performScrollTo().performClick()
+    }
+
     @Test
     fun theChosenEphemerisIsInTheCommandUnlessTyped() {
         type("-b1.1.2000 -p0")
-        rule.onNodeWithText("Moshier").performScrollTo().performClick()
-        rule.waitUntil(5_000) {
-            rule.onAllNodes(hasTestTag("effective") and hasText("swetest -emos -b1.1.2000 -p0")).fetchSemanticsNodes().isNotEmpty()
-        }
+        openCard(R.string.card_ephemeris)
+        rule.onNodeWithTag("engine_Moshier").performScrollTo().performClick()
+        effectiveShows("swetest -emos -b1.1.2000 -p0")
         rule.onNodeWithTag("command").performTextReplacement("-b1.1.2000 -p0 -eswe")
         rule.onNodeWithTag("effective").assertTextContains("swetest -b1.1.2000 -p0 -eswe")
-        rule.onNodeWithText("Swiss").performScrollTo().performClick()
-        rule.waitUntil(5_000) {
-            rule.onAllNodes(hasTestTag("command") and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
-        }
+        // the choice on the screen takes the place of the command's own option
+        rule.onNodeWithTag("engine_Swiss").performScrollTo().performClick()
+        effectiveShows("swetest -eswe -b1.1.2000 -p0")
+    }
+
+    /** stage 4: positions and tables without typing */
+    @Test
+    fun theCardsWriteTheLine() {
+        type("-b1.1.2000 -ut12 -p0")
+        openCard(R.string.card_moment)
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.value_more, text(R.string.moment_day)))
+            .performScrollTo().performClick()
+        effectiveShows("-b2.1.2000 -ut12:00 -p0")
+        openCard(R.string.card_bodies)
+        rule.onNodeWithText(rule.activity.resources.getStringArray(R.array.body_names)[1]).performScrollTo().performClick()
+        effectiveShows("-p01")
+        openCard(R.string.card_steps)
+        rule.onNodeWithText("10").performScrollTo().performClick()
+        effectiveShows("-n10")
+        openCard(R.string.card_columns)
+        rule.onNodeWithText(text(R.string.cols_csv)).performScrollTo().performClick()
+        effectiveShows("-fTPlbrs")
+        effectiveShows("-g,")
+        effectiveShows("-head")
+        rule.onNodeWithTag("status").assertTextContains(text(R.string.panel_ready), substring = true)
+    }
+
+    /** an error does not run: Run opens the card that can settle it */
+    @Test
+    fun runOnAnErrorOpensItsCard() {
+        type("-b1.1.2000 -p")
+        rule.onNodeWithTag("status").assertTextContains(text(R.string.note_NoBodies), substring = true)
+        run()
+        rule.onNodeWithText(text(R.string.set_d)).assertExists()
     }
 
     /** the main thread keeps answering while swetest works for seconds */
