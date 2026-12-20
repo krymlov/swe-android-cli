@@ -100,8 +100,8 @@ class CliUiTest {
 
     @Test
     fun presetShowsItsOutput() {
-        rule.onNodeWithTag("presets").performScrollToNode(hasText("swetest -b1.1.1900"))
-        rule.onNodeWithText("swetest -b1.1.1900").performClick()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_bodies_1900)))
+        rule.onNodeWithText(text(R.string.preset_bodies_1900)).performClick()
         shows("Mercury")
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
     }
@@ -327,8 +327,8 @@ class CliUiTest {
         // in touch mode the first press would only end that mode
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         rule.waitForIdle()
-        rule.onNodeWithTag("presets").performScrollToNode(hasText("swetest -b1.1.1900"))
-        rule.onNodeWithText("swetest -b1.1.1900").requestFocus()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_bodies_1900)))
+        rule.onNodeWithText(text(R.string.preset_bodies_1900)).requestFocus()
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         focused(hasAnyDescendant(hasTestTag("lines")))
 

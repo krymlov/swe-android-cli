@@ -56,6 +56,8 @@
     <string name="preset_table_2016">Таблиця на 2016 рік, щодня</string>
     <string name="preset_sid27">Сидерична карта, True Citra</string>
     <string name="preset_sid1">Сидерична карта, Лахірі</string>
+    <string name="preset_jh_panchanga">Панчанга на місяць, True Chitra</string>
+    <string name="preset_jh_grahas">Ґрахи та Лаґна, True Chitra</string>
     <string name="preset_ayanamsa_nonut">Айанамша Лахірі без нутації</string>
     <string name="preset_ayanamsa">Айанамша Лахірі</string>
     <string name="preset_eros">Астероїд 433 Ерос</string>
@@ -505,6 +507,10 @@
     <string name="act_use">Підставити в рядок</string>
     <string name="name_hint">Порожньо — без назви</string>
     <string name="save_preset">Зберегти як пресет</string>
+    <string name="save_preset_as">Зберегти як...</string>
+    <string name="act_save">Зберегти</string>
+    <string name="act_reset">Відновити</string>
+    <string name="editing_preset_title">Пресет: %1$s</string>
     <string name="save_name">Назва пресета</string>
     <string name="kept_recent">Недавні й обрані</string>
 

@@ -18,6 +18,8 @@ val PRESETS = listOf(
     Preset(R.string.preset_table_2016, "swetest -b1.1.2016 -g -fTlbR -p0123456789Dmte -hor -n366 -roundsec"),
     Preset(R.string.preset_sid27, "swetest -b15.08.1947 -ut10:30 -fPl -sid27 -house81.83,25.95,P"),
     Preset(R.string.preset_sid1, "swetest -b15.08.1947 -ut10:30 -fPl -sid1 -house81.83,25.95,P"),
+    Preset(R.string.preset_jh_panchanga, "swetest -bj2461369.5 -ut -p01 -fPlR -n1177 -s60m -sid27 -true -g, -head"),
+    Preset(R.string.preset_jh_grahas, "swetest -b20.12.2026 -ut10:00:00 -p0142536t -fPls -house30.52,50.45,P -sid27 -true -g, -head"),
     Preset(R.string.preset_ayanamsa_nonut, "swetest -b29.2.2024 -sid1 -pb -nonut -fPTL"),
     Preset(R.string.preset_ayanamsa, "swetest -b29.2.2024 -sid1 -pb -fPTL"),
     Preset(R.string.preset_solecl, "swetest -b1.1.2027 -solecl -n3"),

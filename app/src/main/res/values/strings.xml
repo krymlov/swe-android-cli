@@ -61,6 +61,8 @@
     <string name="preset_table_2016">Table of 2016, every day</string>
     <string name="preset_sid27">Sidereal chart, True Citra</string>
     <string name="preset_sid1">Sidereal chart, Lahiri</string>
+    <string name="preset_jh_panchanga">Monthly Panchanga, True Chitra</string>
+    <string name="preset_jh_grahas">Grahas and Lagna, True Chitra</string>
     <string name="preset_ayanamsa_nonut">Lahiri ayanamsa, no nutation</string>
     <string name="preset_ayanamsa">Lahiri ayanamsa</string>
     <string name="preset_eros">Asteroid 433 Eros</string>
@@ -513,6 +515,10 @@
     <string name="act_use">Put into the line</string>
     <string name="name_hint">Empty = no name</string>
     <string name="save_preset">Save as preset</string>
+    <string name="save_preset_as">Save as...</string>
+    <string name="act_save">Save</string>
+    <string name="act_reset">Reset</string>
+    <string name="editing_preset_title">Preset: %1$s</string>
     <string name="save_name">Name of the preset</string>
     <string name="kept_recent">Recent and starred</string>
 

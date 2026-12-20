@@ -64,6 +64,12 @@ data class OutputState(val running: List<String> = emptyList(), val finished: Fi
 
 data class ImportState(val active: String? = null, val bytes: Long = 0, val messages: List<String> = emptyList())
 
+data class ActivePreset(
+    val id: Long? = null,
+    val name: String,
+    val originalLine: String,
+)
+
 /**
  * The question before a download.
  *
@@ -133,9 +139,98 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun rename(moment: MomentRow, name: String) = remembering { update(moment.copy(name = name.trim().ifEmpty { null })) }
     fun forget(moment: MomentRow) = remembering { deleteMoment(moment.id) }
 
+    var activePreset: ActivePreset? by mutableStateOf(null)
+        private set
+
+    fun editPreset(name: String, line: String, id: Long? = null) {
+        activePreset = ActivePreset(id = id, name = name, originalLine = line)
+        edit(line)
+    }
+
+    fun clearActivePreset() {
+        activePreset = null
+    }
+
+    fun resetActivePreset() {
+        val current = activePreset ?: return
+        edit(current.originalLine)
+    }
+
+    fun saveActivePreset(line: String) {
+        val current = activePreset ?: return
+        val trimmedLine = line.trim()
+        val commandId = current.id
+        val presetName = current.name
+        viewModelScope.launch {
+            if (commandId != null) {
+                val existing = memory.commands().first().find { it.id == commandId }
+                if (existing != null) {
+                    memory.update(existing.copy(line = trimmedLine))
+                } else {
+                    val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
+                    activePreset = ActivePreset(id = newId, name = presetName, originalLine = trimmedLine)
+                    return@launch
+                }
+            } else {
+                val existingByName = memory.commands().first().find { it.name.equals(presetName, ignoreCase = true) }
+                if (existingByName != null) {
+                    memory.update(existingByName.copy(line = trimmedLine))
+                } else {
+                    val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
+                    activePreset = ActivePreset(id = newId, name = presetName, originalLine = trimmedLine)
+                    return@launch
+                }
+            }
+            activePreset = current.copy(originalLine = trimmedLine)
+        }
+    }
+
+    fun deleteActivePreset() {
+        val current = activePreset ?: return
+        val commandId = current.id
+        val presetName = current.name
+        viewModelScope.launch {
+            if (commandId != null) {
+                memory.deleteCommand(commandId)
+            } else {
+                val existingByName = memory.commands().first().find { it.name.equals(presetName, ignoreCase = true) }
+                if (existingByName != null) {
+                    memory.deleteCommand(existingByName.id)
+                }
+            }
+            activePreset = null
+        }
+    }
+
+    fun generateSuggestedPresetName(baseName: String, context: android.content.Context): String {
+        val builtinNames = PRESETS.map { context.getString(it.title) }.toSet()
+        val userNames = commands.value.map { it.name }.toSet()
+        val allNames = builtinNames + userNames
+
+        val cleanBase = baseName.replace(Regex("""\s*\(\d+\)$"""), "").trim()
+
+        if (cleanBase !in allNames) {
+            return cleanBase
+        }
+
+        var index = 1
+        while (true) {
+            val candidate = "$cleanBase ($index)"
+            if (candidate !in allNames) {
+                return candidate
+            }
+            index++
+        }
+    }
+
     /** "Save as preset": the line as typed, without the ephemeris the screen adds */
-    fun save(name: String, line: String) = remembering {
-        insert(CommandRow(name = name.trim(), line = line, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
+    fun save(name: String, line: String) {
+        val trimmedName = name.trim()
+        val trimmedLine = line.trim()
+        viewModelScope.launch {
+            val newId = memory.insert(CommandRow(name = trimmedName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
+            activePreset = ActivePreset(id = newId, name = trimmedName, originalLine = trimmedLine)
+        }
     }
 
     fun pin(command: CommandRow) = remembering { update(command.copy(pinned = !command.pinned)) }

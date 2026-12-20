@@ -12,11 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,10 +44,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -312,15 +319,68 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
     }
     if (s.task != Task.Raw && s.extra.isNotEmpty()) Hint(stringResource(R.string.text_others, s.extra.joinToString(" ")))
     issues.forEach { Hint(issueText(it), warningColor()) }
+
+    val activePreset = vm.activePreset
+    if (activePreset != null) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.editing_preset_title, activePreset.name),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { vm.clearActivePreset() }, modifier = Modifier.size(24.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.dialog_cancel)
+                    )
+                }
+            }
+        }
+    }
+
     var saving by rememberSaveable { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { onRun(vm.draft) }, enabled = ready) { Text(stringResource(R.string.text_run_anyway)) }
-        // stage 6: the line as typed becomes a tile of its own
-        OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) { Text(stringResource(R.string.save_preset)) }
+        if (activePreset != null) {
+            Button(onClick = { vm.saveActivePreset(vm.draft) }, enabled = ready) {
+                Text(stringResource(R.string.act_save))
+            }
+            OutlinedButton(onClick = { vm.resetActivePreset() }, enabled = vm.draft != activePreset.originalLine) {
+                Text(stringResource(R.string.act_reset))
+            }
+            OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) {
+                Text(stringResource(R.string.save_preset_as))
+            }
+            OutlinedButton(
+                onClick = { vm.deleteActivePreset() },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text(stringResource(R.string.act_delete))
+            }
+        } else {
+            OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) {
+                Text(stringResource(R.string.save_preset))
+            }
+        }
     }
     if (saving) {
+        val context = LocalContext.current
+        val baseName = activePreset?.name ?: stringResource(taskName(s.task)).replaceFirstChar { it.uppercase() }
+        val suggestedName = remember(baseName, vm.commands.value) {
+            vm.generateSuggestedPresetName(baseName, context)
+        }
         ValueDialog(
-            stringResource(R.string.save_name), stringResource(taskName(s.task)).replaceFirstChar { it.uppercase() }, null,
+            stringResource(R.string.save_name), suggestedName, null,
             read = { it.trim().takeIf { t -> t.isNotEmpty() } },
             onDone = { name -> vm.save(name, vm.draft); saving = false },
             onDismiss = { saving = false },

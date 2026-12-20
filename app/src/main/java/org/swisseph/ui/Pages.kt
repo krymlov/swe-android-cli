@@ -113,9 +113,11 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     title = c.name,
                     line = c.line,
                     note = if (c.pinned) stringResource(R.string.pinned) else null,
-                    onRun = { onRun(c.line) },
-                    onEdit = { onEdit(c.line) },
+                    onRun = { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
+                    onEdit = { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
                     focus = if (index == 0) firstFocus else null,
+                    showLine = false,
+                    showEditIcon = false,
                     menu = listOfNotNull(
                         stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
                         // stage 7: the order by menu, so that a remote can change it too
@@ -131,13 +133,16 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             }
             if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_builtin)) }
             itemsIndexed(PRESETS, key = { _, it -> it.line }) { index, preset ->
+                val presetTitle = stringResource(preset.title)
                 CommandCard(
-                    title = stringResource(preset.title),
+                    title = presetTitle,
                     line = preset.line,
                     note = preset.needs?.let { stringResource(R.string.preset_needs, it) },
-                    onRun = { onRun(preset.line) },
-                    onEdit = { onEdit(preset.line) },
+                    onRun = { vm.editPreset(presetTitle, preset.line, null); onEdit(preset.line) },
+                    onEdit = { vm.editPreset(presetTitle, preset.line, null); onEdit(preset.line) },
                     focus = if (index == 0 && mine.isEmpty()) firstFocus else null,
+                    showLine = false,
+                    showEditIcon = false,
                 )
             }
         }
@@ -322,6 +327,8 @@ private fun CommandCard(
     monoNote: Boolean = false,
     focus: FocusRequester? = null,
     menu: List<Pair<String, () -> Unit>> = emptyList(),
+    showLine: Boolean = true,
+    showEditIcon: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -332,44 +339,83 @@ private fun CommandCard(
         // a shadow alone cannot be seen from three metres
         border = if (focused) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant),
     ) {
-        Column(
-            (if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                .fillMaxWidth()
-                .combinedClickable(
-                    interactionSource = interaction,
-                    indication = LocalIndication.current,
-                    onClickLabel = stringResource(R.string.action_run),
-                    onLongClickLabel = stringResource(R.string.action_edit),
-                    onLongClick = onEdit,
-                    onClick = onRun,
-                )
-                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                line,
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                maxLines = 5,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                note.orEmpty(),
-                Modifier.weight(1f),
-                color = if (monoNote) colors.onSurfaceVariant else colors.tertiary,
-                fontFamily = if (monoNote) FontFamily.Monospace else null,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-            IconButton(onClick = onEdit) {
-                Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
+        if (!showLine) {
+            Row(
+                (if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        interactionSource = interaction,
+                        indication = LocalIndication.current,
+                        onClickLabel = stringResource(R.string.action_edit),
+                        onLongClickLabel = stringResource(R.string.action_edit),
+                        onLongClick = onEdit,
+                        onClick = onRun,
+                    )
+                    .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    if (!note.isNullOrEmpty()) {
+                        Text(
+                            note,
+                            color = if (monoNote) colors.onSurfaceVariant else colors.tertiary,
+                            fontFamily = if (monoNote) FontFamily.Monospace else null,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (showEditIcon) {
+                    IconButton(onClick = onEdit) {
+                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
+                    }
+                }
+                MoreMenu(title, menu)
             }
-            MoreMenu(title, menu)
+        } else {
+            Column(
+                (if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        interactionSource = interaction,
+                        indication = LocalIndication.current,
+                        onClickLabel = stringResource(R.string.action_run),
+                        onLongClickLabel = stringResource(R.string.action_edit),
+                        onLongClick = onEdit,
+                        onClick = onRun,
+                    )
+                    .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    line,
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    note.orEmpty(),
+                    Modifier.weight(1f),
+                    color = if (monoNote) colors.onSurfaceVariant else colors.tertiary,
+                    fontFamily = if (monoNote) FontFamily.Monospace else null,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (showEditIcon) {
+                    IconButton(onClick = onEdit) {
+                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
+                    }
+                }
+                MoreMenu(title, menu)
+            }
         }
     }
 }

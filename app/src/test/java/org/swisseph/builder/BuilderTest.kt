@@ -36,6 +36,8 @@ class BuilderTest {
         "-b1.1.2016 -g -fTlbR -p0123456789Dmte -hor -n366 -roundsec",
         "-b15.08.1947 -ut10:30 -fPl -sid27 -house81.83,25.95,P",
         "-b15.08.1947 -ut10:30 -fPl -sid1 -house81.83,25.95,P",
+        "-bj2461369.5 -ut -p01 -fPlR -n1177 -s60m -sid27 -true -g, -head",
+        "-b20.12.2026 -ut10:00:00 -p0142536t -fPls -house30.52,50.45,P -sid27 -true -g, -head",
         "-b29.2.2024 -sid1 -pb -nonut -fPTL",
         "-b29.2.2024 -sid1 -pb -fPTL",
         "-ps -xs433 -b1.12.1900",
@@ -93,7 +95,7 @@ class BuilderTest {
 
     @Test
     fun presetsReadWithoutSurprises() {
-        lines.take(17).forEach { line ->
+        lines.take(19).forEach { line ->
             val surprises = parse(line).issues.filter { it.kind != Issue.Kind.Conflict }
             assertTrue("$line: $surprises", surprises.isEmpty())
         }
