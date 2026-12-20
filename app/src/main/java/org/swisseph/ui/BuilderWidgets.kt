@@ -23,12 +23,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,8 +58,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,6 +71,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -261,6 +268,30 @@ fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/**
+ * A phone on its side or a low split: there the keyboard leaves a dialog about 100 dp, and the title and the buttons
+ * of an AlertDialog push the field or themselves out. The window without the keyboard is measured, so that the dialog
+ * does not change under the typing hand.
+ */
+@Composable
+private fun lowWindow(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 420.dp && !LocalRemote.current
+
+/** only the content, without a title and buttons of its own */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LowDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) = BasicAlertDialog(onDismiss) {
+    Surface(shape = RoundedCornerShape(16.dp), color = AlertDialogDefaults.containerColor, tonalElevation = AlertDialogDefaults.TonalElevation) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), content = content)
+    }
+}
+
+@Composable
+private fun CloseButton(onDismiss: () -> Unit) {
+    val cancel = stringResource(R.string.dialog_cancel)
+    TextButton(onDismiss, Modifier.size(48.dp).semantics { contentDescription = cancel }, contentPadding = PaddingValues(0.dp)) { Text("✕") }
+}
+
 /** A value typed in a dialog: [read] returns null for what it does not understand. */
 @Composable
 fun <T> ValueDialog(
@@ -280,26 +311,38 @@ fun <T> ValueDialog(
         val value = read(text)
         if (value == null) bad = true else onDone(value)
     }
-    AlertDialog(
+    val low = lowWindow()
+    val note = if (bad) stringResource(R.string.dialog_bad) else hint.orEmpty()
+    val field: @Composable (Modifier) -> Unit = {
+        OutlinedTextField(
+            text,
+            { text = it; bad = false },
+            it.focusRequester(focus).remoteEdit(edit, singleLine = true).testTag("value"),
+            singleLine = true,
+            isError = bad,
+            label = if (!low) null else ({
+                Text(if (note.isEmpty()) title else if (bad) note else "$title · $note", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }),
+            supportingText = if (low) null else ({ Text(note) }),
+            keyboardOptions = KeyboardOptions(
+                autoCorrectEnabled = false,
+                keyboardType = if (number) KeyboardType.Text else KeyboardType.Ascii,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { done() }),
+            readOnly = edit.readOnly,
+        )
+    }
+    if (low) LowDialog(onDismiss) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            field(Modifier.weight(1f))
+            CloseButton(onDismiss)
+            TextButton(onClick = done) { Text(stringResource(R.string.dialog_ok)) }
+        }
+    } else AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                text,
-                { text = it; bad = false },
-                Modifier.fillMaxWidth().focusRequester(focus).remoteEdit(edit, singleLine = true).testTag("value"),
-                singleLine = true,
-                isError = bad,
-                supportingText = { Text(if (bad) stringResource(R.string.dialog_bad) else hint.orEmpty()) },
-                keyboardOptions = KeyboardOptions(
-                    autoCorrectEnabled = false,
-                    keyboardType = if (number) KeyboardType.Text else KeyboardType.Ascii,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { done() }),
-                readOnly = edit.readOnly,
-            )
-        },
+        text = { field(Modifier.fillMaxWidth()) },
         confirmButton = { TextButton(onClick = done) { Text(stringResource(R.string.dialog_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) } },
     )
@@ -319,32 +362,48 @@ fun <T> ListDialog(
     var query by rememberSaveable { mutableStateOf("") }
     val edit = rememberRemoteEdit()
     val shown = remember(query, items) { items.filter { query.isBlank() || label(it).contains(query.trim(), ignoreCase = true) } }
-    AlertDialog(
+    val low = lowWindow()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val search: @Composable (Modifier) -> Unit = {
+        OutlinedTextField(
+            query,
+            { query = it },
+            it.remoteEdit(edit, singleLine = true),
+            singleLine = true,
+            label = { Text(stringResource(R.string.dialog_search)) },
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            // the list is filtered already; the key only uncovers it
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+            readOnly = edit.readOnly,
+        )
+    }
+    val list: @Composable (Modifier) -> Unit = { modifier ->
+        LazyColumn(modifier) {
+            if (extra != null) {
+                item { TextButton(onClick = extra.second) { Text(extra.first) } }
+            }
+            items(shown) {
+                Text(
+                    label(it),
+                    Modifier.fillMaxWidth().clickable { onPick(it) }.padding(vertical = 10.dp, horizontal = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+    if (low) LowDialog(onDismiss) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            search(Modifier.weight(1f))
+            CloseButton(onDismiss)
+        }
+        list(Modifier.weight(1f, fill = false))
+    } else AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    query,
-                    { query = it },
-                    Modifier.fillMaxWidth().remoteEdit(edit, singleLine = true),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.dialog_search)) },
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                    readOnly = edit.readOnly,
-                )
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    if (extra != null) {
-                        item { TextButton(onClick = extra.second) { Text(extra.first) } }
-                    }
-                    items(shown) {
-                        Text(
-                            label(it),
-                            Modifier.fillMaxWidth().clickable { onPick(it) }.padding(vertical = 10.dp, horizontal = 4.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                }
+                search(Modifier.fillMaxWidth())
+                list(Modifier.heightIn(max = 360.dp))
             }
         },
         confirmButton = {},

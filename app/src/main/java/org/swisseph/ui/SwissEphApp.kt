@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -244,7 +245,10 @@ private fun Sections(
     val paired = twoPane && (section == Section.Builder || section == Section.Output)
     // a run that switches to the output takes the remote's focus there: the pressed tile is gone with its page
     var outputFocus by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
     val run: (String) -> Unit = { line ->
+        // the output is what is looked at next: in a low window the keyboard would leave it three lines
+        keyboard?.hide()
         vm.run(line)
         if (!(twoPane && section == Section.Builder) && section != Section.Output) {
             outputFocus = true
