@@ -266,6 +266,60 @@ class CliUiTest {
         rule.onNodeWithText(text(R.string.section_builder)).assertExists()
     }
 
+    private fun openFiles() {
+        rule.onNodeWithContentDescription(text(R.string.action_menu)).performClick()
+        rule.onNodeWithText(text(R.string.screen_files)).performClick()
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("files").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** stage 8: a press on the catalogue says what would be downloaded and from where, and downloads nothing yet */
+    @Test
+    fun theCatalogueAsksBeforeADownload() {
+        openFiles()
+        rule.onNodeWithTag("files").performScrollToNode(hasText("1200–1799"))
+        rule.onNodeWithText("1200–1799").performClick()
+        shows("sepl_12.se1")
+        shows("github")
+        rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("download").fetchSemanticsNodes().isEmpty() }
+        assertTrue(runBlocking { app.downloads.flow.first().active.isEmpty() })
+    }
+
+    /** stage 8: the card names the years it has no files for, and Moshier is one press away */
+    @Test
+    fun aYearWithoutFilesOffersThem() {
+        type("-b1.1.1700 -p0")
+        shows(rule.activity.getString(R.string.note_MissingYears, "1200–1799"))
+        rule.onNodeWithTag("offer").performScrollTo().performClick()
+        shows("sepl_12.se1")
+        rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
+        rule.onNodeWithText(text(R.string.download_moshier)).performScrollTo().performClick()
+        effectiveShows("-emos")
+        rule.onAllNodesWithTag("offer").assertCountEquals(0)
+    }
+
+    /** stage 8: JPL without its file offers DE440 */
+    @Test
+    fun jplOffersDe440() {
+        type("-b1.1.2000 -p0 -ejpl")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("offer").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("offer").performScrollTo().performClick()
+        shows("de440.eph")
+        shows("ssd.jpl.nasa.gov")
+    }
+
+    /** stage 8: what the user has added can be deleted, after a question */
+    @Test
+    fun anAddedFileIsDeleted() {
+        val file = app.ephe.dir.resolve("seas_99.se1")
+        file.writeText("not a real file")
+        openFiles()
+        rule.onNodeWithTag("files").performScrollToNode(hasText(file.name))
+        rule.onNodeWithText(file.name).performClick()
+        rule.onNodeWithText(text(R.string.file_delete)).performClick()
+        rule.waitUntil(5_000) { !file.exists() }
+    }
+
     /** stage 7: the focus of a remote goes on where a press has sent it, and a field neither traps it nor opens a keyboard */
     @Test
     fun aRemoteIsNeverLostNorTrapped() {

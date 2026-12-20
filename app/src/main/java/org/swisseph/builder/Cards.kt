@@ -89,6 +89,13 @@ object Cards {
         else -> of(code)
     }
 
+    /** the same for a remark with its details: the file of an asteroid or a moon is offered beside the body */
+    fun of(note: Note, task: Task): Card = when {
+        note.code != Code.NeedsFile || note.detail.endsWith(".eph") -> of(note.code, task)
+        Catalog.target(task) != null -> Card.Event
+        else -> Card.Bodies
+    }
+
     /** where a remark can be settled */
     fun of(code: Code): Card = when (code) {
         Code.NoDate, Code.BadDate, Code.RawDate, Code.JulianDayClock, Code.OddClock, Code.LatNotConverted,

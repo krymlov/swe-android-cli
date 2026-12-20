@@ -1,6 +1,7 @@
 package org.swisseph.ui
 
 import android.app.Application
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
@@ -14,11 +15,15 @@ import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,7 +39,13 @@ import org.swisseph.builder.Recall
 import org.swisseph.builder.Rules
 import org.swisseph.builder.Writer
 import swisseph.R
+import org.swisseph.data.CatalogFile
 import org.swisseph.data.CommandRow
+import org.swisseph.data.Download
+import org.swisseph.data.DownloadException
+import org.swisseph.data.DownloadList
+import org.swisseph.data.DownloadProblem
+import org.swisseph.data.EpheCatalog
 import org.swisseph.data.EpheFile
 import org.swisseph.data.MemoryDao
 import org.swisseph.data.MomentRow
@@ -52,6 +63,21 @@ data class OutputState(val running: List<String> = emptyList(), val finished: Fi
 
 
 data class ImportState(val active: String? = null, val bytes: Long = 0, val messages: List<String> = emptyList())
+
+/**
+ * The question before a download.
+ *
+ * @param loading the sizes are being asked
+ * @param problem why there is nothing to download
+ */
+data class DownloadAsk(
+    val files: List<CatalogFile>, val jpl: String? = null, val loading: Boolean = false, val problem: DownloadProblem? = null,
+    val metered: Boolean = false, val online: Boolean = true, val fits: Boolean = true,
+) {
+    /** its number, if it is an asteroid: it has a short and a long file */
+    val asteroid: Int? get() = files.singleOrNull()?.takeIf { it.path.startsWith("ast") }?.name
+        ?.substringBefore('.')?.filter { it.isDigit() }?.toIntOrNull()
+}
 
 class CliViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as CliApplication
@@ -277,6 +303,75 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         }
     }
 
+    val downloads: StateFlow<DownloadList> = app.downloads.flow.stateIn(viewModelScope, SharingStarted.Eagerly, DownloadList())
+    val freeSpace: Long get() = app.ephe.free
+
+    init {
+        viewModelScope.launch {
+            downloads.map { it.done }.distinctUntilChanged().filter { it.isNotEmpty() }.collect { loadFiles() }
+        }
+    }
+
+    private val askState = MutableStateFlow<DownloadAsk?>(null)
+    val asked = askState.asStateFlow()
+    private var asking: Job? = null
+
+    /** Shows what would be downloaded; the size of an asteroid is asked from its server. @param jpl goes to the line */
+    fun ask(files: List<CatalogFile>, jpl: String? = null) {
+        asking?.cancel()
+        askState.value = DownloadAsk(files, jpl, loading = true)
+        asking = viewModelScope.launch {
+            askState.value = try {
+                val sized = files.map { app.downloader.sized(it) }
+                val network = app.getSystemService(ConnectivityManager::class.java)
+                val need = sized.sumOf { it.size - app.downloader.arrived(it.path) }
+                DownloadAsk(
+                    sized, jpl,
+                    metered = network.isActiveNetworkMetered, online = network.activeNetwork != null,
+                    fits = withContext(Dispatchers.IO) { app.ephe.fits(need) },
+                )
+            } catch (e: DownloadException) {
+                Log.w(CliApplication.TAG, "size", e)
+                DownloadAsk(files, jpl, problem = e.problem)
+            }
+        }
+    }
+
+    fun askAsteroid(number: Int, short: Boolean = true) {
+        EpheCatalog.asteroid(number, short)?.let { ask(listOf(it)) }
+    }
+
+    fun dismissAsk() {
+        asking?.cancel()
+        askState.value = null
+    }
+
+    /** the user has agreed. @param free wait for a network that costs nothing */
+    fun download(free: Boolean) {
+        val ask = askState.value ?: return
+        dismissAsk()
+        ask.files.forEach { app.downloads.start(it, free) }
+        ask.jpl?.let(::useJpl)
+    }
+
+    fun cancel(list: List<Download>) {
+        viewModelScope.launch { list.forEach { app.downloads.cancel(it) } }
+    }
+
+    /** "-ejpl" alone means DE441: another file is named in the line */
+    fun useJpl(file: String) = change { it.copy(ephemeris = Ephemeris.Jpl(file)) }
+
+    fun delete(path: String) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { app.ephe.delete(path) }
+            } catch (e: IOException) {
+                importState.update { it.copy(messages = it.messages + (e.message ?: e.toString())) }
+            }
+            loadFiles()
+        }
+    }
+
     fun import(uris: List<Uri>) {
         if (uris.isEmpty() || importState.value.active != null) return
         importState.value = ImportState(active = "")
@@ -350,17 +445,19 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
 
     private suspend fun splitOutput(text: String) = withContext(Dispatchers.Default) { OutputText.of(text) }
 
-    private companion object {
-        const val DRAFT = "draft"
-        const val ZONE = "zone"
-        const val OPEN_CARD = "open_card"
-        const val LINE_OPEN = "line_open"
-        const val OUTPUT_SIZE = "output_size"
-        const val KEPT = "kept"
-        const val BEFORE_TASK = "before_task"
-        const val AFTER_TASK = "after_task"
-        const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"
-        const val HISTORY_LIMIT = 200
-        const val PROGRESS_STEP = 1L shl 20
+    companion object {
+        /** more than this over a network that costs money is asked about */
+        const val BIG_DOWNLOAD = 20L * 1000 * 1000
+        private const val DRAFT = "draft"
+        private const val ZONE = "zone"
+        private const val OPEN_CARD = "open_card"
+        private const val LINE_OPEN = "line_open"
+        private const val OUTPUT_SIZE = "output_size"
+        private const val KEPT = "kept"
+        private const val BEFORE_TASK = "before_task"
+        private const val AFTER_TASK = "after_task"
+        private const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"
+        private const val HISTORY_LIMIT = 200
+        private const val PROGRESS_STEP = 1L shl 20
     }
 }

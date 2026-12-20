@@ -65,11 +65,13 @@ import org.swisseph.builder.Card
 import org.swisseph.builder.Cards
 import org.swisseph.builder.Checked
 import org.swisseph.builder.CommandState
+import org.swisseph.builder.Ephemeris
 import org.swisseph.builder.Issue
 import org.swisseph.builder.Note
 import org.swisseph.builder.Parser
 import org.swisseph.builder.Rules
 import org.swisseph.builder.Task
+import org.swisseph.data.EpheCatalog
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
 import swisseph.R
@@ -117,7 +119,7 @@ fun BuilderPage(
     // a card the task does not show sends to the line
     val show: (Card) -> Unit = { if (it == Card.Text || it !in cards) vm.openLine(true) else vm.open(it) }
 
-    val remarks = remarks(checked, parsed.issues).entries
+    val remarks = remarks(vm, checked, parsed.issues).entries
         .groupBy({ if (it.key in cards) it.key else Card.Text }, { it.value })
         .mapValues { it.value.flatten() }
 
@@ -127,7 +129,7 @@ fun BuilderPage(
             onRun(vm.draft)
         } else {
             val error = checked.notes.firstOrNull { it.level == Note.Level.Error }
-            show(error?.let { Cards.of(it.code, checked.state.task) } ?: Card.Text)
+            show(error?.let { Cards.of(it, checked.state.task) } ?: Card.Text)
         }
     }
     Column(
@@ -338,14 +340,47 @@ private fun issueText(i: Issue): String = when (i.kind) {
 
 /** the remarks of the rules by card; Auto is done silently, the issues of the text belong to the line */
 @Composable
-private fun remarks(checked: Checked, issues: List<Issue>): Map<Card, List<Remark>> {
+private fun remarks(vm: CliViewModel, checked: Checked, issues: List<Issue>): Map<Card, List<Remark>> {
     val out = mutableMapOf<Card, MutableList<Remark>>()
-    checked.notes.filter { it.level != Note.Level.Auto }.forEach { n ->
+    val (files, notes) = checked.notes.filter { it.level != Note.Level.Auto }.partition { it.code == Note.Code.MissingFile }
+    notes.forEach { n ->
         val text = noteText(n) ?: return@forEach
-        out.getOrPut(Cards.of(n.code, checked.state.task)) { mutableListOf() } += Remark(text, n.level == Note.Level.Error)
+        out.getOrPut(Cards.of(n, checked.state.task)) { mutableListOf() } +=
+            Remark(text, n.level == Note.Level.Error, if (n.code == Note.Code.NeedsFile) neededFile(vm, n.detail) else null)
+    }
+    // a long table may need dozens of files: one remark for all that can be downloaded, one for the others
+    val (known, unknown) = files.map { it.detail to EpheCatalog.find(it.detail) }.partition { it.second != null }
+    val missing = known.mapNotNull { it.second }
+    val place = Cards.of(Note.Code.MissingFile, checked.state.task)
+    if (missing.isNotEmpty()) {
+        val starts = missing.mapNotNull { EpheCatalog.startYear(it.name) }
+        out.getOrPut(place) { mutableListOf() } += Remark(
+            stringResource(R.string.note_MissingYears, years(starts.min(), starts.max() + 599)), false,
+            { FilesOffer(vm, missing) { vm.change { it.copy(ephemeris = Ephemeris.Moshier) } } },
+        )
+    }
+    if (unknown.isNotEmpty()) {
+        val text = unknown.take(3).joinToString(", ") { it.first } + if (unknown.size > 3) ", …" else ""
+        out.getOrPut(place) { mutableListOf() } += Remark(stringResource(R.string.note_MissingFile, text), false)
     }
     if (issues.isNotEmpty()) out.getOrPut(Card.Text) { mutableListOf() }
     return out
+}
+
+/** what helps when swetest cannot do without [name]; null = only an import */
+private fun neededFile(vm: CliViewModel, name: String): (@Composable () -> Unit)? {
+    EpheCatalog.find(name)?.let { return { FilesOffer(vm, listOf(it)) } }
+    if (!name.endsWith(".eph")) return null
+    // "-ejpl" alone means DE441 (2.6 GB, not offered); DE440 does the same for 1550..2650
+    val de440 = EpheCatalog.de440
+    return {
+        val files by vm.files.collectAsStateWithLifecycle()
+        if (files.orEmpty().any { it.path == de440.path }) {
+            OutlinedButton(onClick = { vm.useJpl(de440.name) }) { Text(stringResource(R.string.jpl_use, de440.name)) }
+        } else {
+            FilesOffer(vm, listOf(de440), jpl = de440.name)
+        }
+    }
 }
 
 @Composable

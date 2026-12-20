@@ -164,6 +164,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                 }
             }
         }
+        DownloadDialog(vm)
     } }
 }
 

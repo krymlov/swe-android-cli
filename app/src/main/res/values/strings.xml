@@ -28,7 +28,7 @@
     <string name="engine_swiss" translatable="false">Swiss</string>
     <string name="engine_moshier" translatable="false">Moshier</string>
     <string name="engine_jpl" translatable="false">JPL</string>
-    <string name="engine_hint">Used when the command has no -eswe, -emos or -ejpl of its own. JPL needs an imported file.</string>
+    <string name="engine_hint">Used when the command has no -eswe, -emos or -ejpl of its own. JPL needs a file of its own: DE440 can be downloaded, others imported.</string>
     <string name="output_empty">The result of a command appears here. Choose a preset or write a command in the builder.</string>
     <string name="output_running">Running: %1$s</string>
     <string name="output_queue">Waiting: %1$d</string>
@@ -44,9 +44,9 @@
     <string name="ephe_failed">The ephemeris files could not be unpacked: %1$s. Until this is solved swetest uses the less precise Moshier ephemeris.</string>
     <string name="ephe_moving">Moving your imported file: %1$s</string>
     <string name="ephe_not_moved">Imported files that could not be moved from the old folder:\n%1$s</string>
-    <string name="files_hint">The built-in files cover the years 1800–2399. Files for other years, asteroids or JPL can be added from the device.</string>
+    <string name="files_hint">The built-in files cover the years 1800–2399. Other years, asteroids, moons and JPL can be downloaded or added from the device. Nothing is downloaded without your request.</string>
     <string name="file_bundled">built in</string>
-    <string name="file_imported">imported</string>
+    <string name="file_imported">added</string>
     <string name="import_active" translatable="false">%1$s: %2$s</string>
     <string name="import_done">Imported: %1$s</string>
     <string name="import_failed">Not imported: %1$s (%2$s)</string>
@@ -515,4 +515,50 @@
     <string name="save_preset">Save as preset</string>
     <string name="save_name">Name of the preset</string>
     <string name="kept_recent">Recent and starred</string>
+
+    <!-- stage 8: ephemeris files and downloads -->
+    <string name="files_years">Years covered: %1$s</string>
+    <string name="files_space">The files take %1$s, free space %2$s</string>
+    <string name="files_license">Licence of the files</string>
+    <string name="files_downloads">Downloads</string>
+    <string name="files_by_years">Planets and the Moon by years</string>
+    <string name="files_all_years">All years: %1$s</string>
+    <string name="files_less">Show less</string>
+    <string name="files_bodies">Asteroids and moons</string>
+    <string name="files_asteroid">Add an asteroid</string>
+    <string name="files_asteroid_text">By name or number; a short file covers 1500–2100</string>
+    <string name="files_number">Asteroid by number</string>
+    <string name="files_names">Names of all asteroids</string>
+    <string name="files_moons">Moons of the planets: %1$d</string>
+    <string name="files_jpl" translatable="false">JPL</string>
+    <string name="files_jpl_text">The source of the planets, for -ejpl</string>
+    <string name="files_installed">Files in the app</string>
+    <string name="files_have">in the app</string>
+    <string name="files_coming">downloading</string>
+    <string name="file_delete">Delete</string>
+    <string name="file_delete_title">Delete %1$s?</string>
+    <string name="file_delete_text">This frees %1$s. A file from the catalogue can be downloaded again.</string>
+    <string name="download_action">Download</string>
+    <string name="download_title">Download files?</string>
+    <string name="download_total">Total: %1$s</string>
+    <string name="download_from">Source: %1$s. The server sees your IP address and the names of the files.</string>
+    <string name="download_long">Long file, years −3000…3000</string>
+    <string name="download_offline">No network now: the download starts when there is one</string>
+    <string name="download_mobile">This network may cost money, and the download is large</string>
+    <string name="download_wifi">The download is large: it goes on only over a free network such as Wi-Fi</string>
+    <string name="download_by_mobile">Download now</string>
+    <string name="download_by_wifi">Wait for Wi-Fi</string>
+    <string name="download_moshier">Use Moshier</string>
+    <string name="download_running">Downloading: %1$s of %2$s</string>
+    <string name="download_waiting">Waiting for the network: %1$s of %2$s</string>
+    <string name="download_drop">Remove</string>
+    <string name="download_Network">No connection to the server</string>
+    <string name="download_Server">The server cannot answer now</string>
+    <string name="download_NotFound">The server has no such file</string>
+    <string name="download_NoSpace">Not enough free space</string>
+    <string name="download_Damaged">The file has arrived damaged and was deleted</string>
+    <string name="jpl_use">Use %1$s</string>
+    <string name="note_MissingYears">Needs the files for %1$s; without them swetest uses Moshier</string>
+    <string name="about_net_title">Network and privacy</string>
+    <string name="about_net_text">The app goes to the network only when you download ephemeris files, from github.com, ephe.scryr.io or ssd.jpl.nasa.gov, or look up a place by its name. The file servers see your IP address and the name of the file, not your commands.</string>
 </resources>

@@ -892,5 +892,11 @@ fun EphemerisCard(s: CommandState, vm: CliViewModel, engine: Engine?) {
             )
         }
     }
+    if (used(s, engine) == Engine.Jpl) {
+        val files by vm.files.collectAsStateWithLifecycle()
+        val jpl = files.orEmpty().map { it.path }.filter { it.endsWith(".eph") }
+        val named = (s.ephemeris as? Ephemeris.Jpl)?.file ?: Catalog.DEFAULT_JPL
+        if (jpl.isNotEmpty()) Choice(jpl.map { it to it }, named) { vm.useJpl(it) }
+    }
     Hint(stringResource(R.string.engine_hint))
 }

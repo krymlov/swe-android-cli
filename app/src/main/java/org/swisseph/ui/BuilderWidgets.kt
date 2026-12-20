@@ -37,6 +37,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -143,7 +145,7 @@ fun warningColor(): Color = if (MaterialTheme.colorScheme.background.luminance()
 private fun Color.luminance() = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
 /** a remark shown on a card or in the panel */
-class Remark(val text: String, val error: Boolean)
+class Remark(val text: String, val error: Boolean, val action: (@Composable () -> Unit)? = null)
 
 /** A card of the builder: the header opens and closes it; the remarks stay visible when it is closed. */
 @Composable
@@ -161,6 +163,18 @@ fun BuilderCard(
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    // an offer goes away when it is done; the focus of a remote that was on it stays in the card
+    val remote = LocalRemote.current
+    val header = focus ?: remember { FocusRequester() }
+    val offers by rememberUpdatedState(remarks.any { it.action != null })
+    var held by remember { mutableStateOf(false) }
+    LaunchedEffect(offers) {
+        if (!offers && held && remote) {
+            withFrameNanos { }
+            header.requestFocus()
+        }
+        held = false
+    }
     Card(
         Modifier.fillMaxWidth().testTag(tag),
         shape = RoundedCornerShape(16.dp),
@@ -170,7 +184,7 @@ fun BuilderCard(
         Row(
             Modifier
                 .fillMaxWidth()
-                .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                .focusRequester(header)
                 .clickable(interaction, null, role = Role.Button, onClick = onToggle)
                 .semantics { stateDescription = if (open) "open" else "closed" }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -188,13 +202,17 @@ fun BuilderCard(
             Text(if (open) "▴" else "▾", color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
         }
         if (remarks.isNotEmpty()) {
-            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier.onFocusChanged { if (offers) held = it.hasFocus }.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 remarks.forEach {
                     Text(
                         (if (it.error) "✕ " else "! ") + it.text,
                         color = if (it.error) colors.error else warningColor(),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    it.action?.invoke()
                 }
             }
         }

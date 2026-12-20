@@ -136,6 +136,10 @@ class EditingTest {
         assertEquals(Card.Event, Cards.of("-p2", Task.RiseSet()))
         assertEquals(Card.Event, Cards.of("-xs433", Task.RiseSet('s')))
         assertEquals(Card.Bodies, Cards.of("-p2", Task.Positions()))
+        val file = { name: String -> Note(Note.Level.Error, Note.Code.NeedsFile, name) }
+        assertEquals(Card.Bodies, Cards.of(file("se00433s.se1"), Task.Positions()))
+        assertEquals(Card.Event, Cards.of(file("se00433s.se1"), Task.RiseSet('s')))
+        assertEquals(Card.Ephemeris, Cards.of(file("de441.eph"), Task.Positions()))
         // every option the builder writes for any task has a card of its own
         for (line in listOf(
             "-b1.1.2000 -solecl -total -central -local -bwd -n3 -geopos10,50,0",
