@@ -210,6 +210,8 @@ private fun Sections(
             selectedTabIndex = section.ordinal,
             containerColor = MaterialTheme.colorScheme.background,
             edgePadding = 0.dp,
+            // the default 90 dp per tab pushes "History" off a 360 dp phone in Ukrainian; a large font still scrolls
+            minTabWidth = 0.dp,
         ) {
             Section.entries.forEach {
                 Tab(
