@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.swisseph.data.BundledFiles
+import org.swisseph.data.Downloads
+import org.swisseph.data.EpheDownloader
 import org.swisseph.data.EpheStore
 import org.swisseph.data.MemoryDb
 import org.swisseph.data.Settings
@@ -41,6 +43,9 @@ class CliApplication : Application() {
         }
     }
 
+    val downloader by lazy { EpheDownloader(ephe, File(noBackupFilesDir, PARTS)) }
+    val downloads by lazy { Downloads(this, downloader) }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val state = MutableStateFlow<EpheState>(EpheState.Preparing)
     val epheState: StateFlow<EpheState> = state.asStateFlow()
@@ -55,6 +60,7 @@ class CliApplication : Application() {
         scope.launch {
             try {
                 ephe.unpack()
+                downloader.clean(System.currentTimeMillis() - PARTS_LIFE)
                 state.value = EpheState.Ready()
                 val problems = ephe.adopt(getExternalFilesDir(null)?.resolve(EPHE)) { state.value = EpheState.Ready(it) }
                 problems.forEach { Log.w(TAG, "not moved: $it") }
@@ -77,5 +83,7 @@ class CliApplication : Application() {
     companion object {
         const val TAG = "swisseph.cli"
         private const val EPHE = "ephe"
+        private const val PARTS = "ephe-parts"
+        private const val PARTS_LIFE = 14L * 24 * 3600 * 1000
     }
 }

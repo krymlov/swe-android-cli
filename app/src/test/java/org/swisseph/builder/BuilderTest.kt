@@ -307,6 +307,12 @@ class BuilderTest {
         assertTrue(Note.Code.MissingFile in notes("-b1.1.1700 -p0", env))
         assertTrue(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env))
         assertFalse(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env + "se00433s.se1"))
+        // the short file ends in 2100; a long table needs the files between its ends too
+        assertTrue(Note.Code.NeedsFile in notes("-b1.1.2200 -ps -xs433", env + "se00433s.se1"))
+        assertFalse(Note.Code.NeedsFile in notes("-b1.1.2200 -ps -xs433", env + "se00433.se1"))
+        fun missing(line: String) = Rules.check(Parser.parse(line).state, env).notes.mapNotNull { it.detail.takeIf { f -> f.endsWith(".se1") } }
+        assertEquals(listOf("se00433s.se1"), missing("-b1.1.2000 -ps -xs433"))
+        assertEquals(listOf("sepl_00.se1", "sepl_06.se1", "sepl_12.se1", "sepl_24.se1"), missing("-b1.1.500 -p0 -n21 -s100y").sorted())
         assertTrue(Note.Code.OutsideMoshier in notes("-b1.1.-5000 -emos"))
         assertEquals("seplm54.se1", Julian.fileName("sepl", Julian.day(-5000, 1, 1, 0.0, false)))
         assertEquals("sepl_18.se1", Julian.fileName("sepl", Julian.day(2399, 12, 31)))

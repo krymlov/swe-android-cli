@@ -87,6 +87,27 @@ class EpheStore(
         return name
     }
 
+    /** Takes a finished, checked file of the same file system into the folder. */
+    @Throws(IOException::class)
+    suspend fun place(file: File, path: String) {
+        if (path in bundledNames) throw IOException("$path is built into the app")
+        val target = File(dir, path)
+        target.parentFile?.mkdirs()
+        swap { if (!file.renameTo(target)) throw IOException("Cannot write $target") }
+    }
+
+    /** Only what the user has added can go. */
+    @Throws(IOException::class)
+    suspend fun delete(path: String) {
+        if (list().none { it.path == path && !it.bundled }) throw IOException("Cannot delete $path")
+        swap { if (!File(dir, path).delete()) throw IOException("Cannot delete $path") }
+    }
+
+    /** a folder that does not exist yet has no space of its own */
+    val free: Long get() = generateSequence(dir) { it.parentFile }.first { it.exists() }.usableSpace
+
+    fun fits(bytes: Long): Boolean = free >= bytes + SPARE_BYTES
+
     fun list(): List<EpheFile> = dir.walkTopDown()
         .filter { it.isFile && it.name != MARKER && !it.name.endsWith(PART) }
         .map {
@@ -97,7 +118,7 @@ class EpheStore(
         .toList()
 
     private fun requireSpace(bytes: Long) {
-        if (dir.usableSpace < bytes + SPARE_BYTES) throw IOException("Not enough free space")
+        if (!fits(bytes)) throw IOException("Not enough free space")
     }
 
     private suspend fun write(path: String, input: InputStream, size: Long = -1, onBytes: (Long) -> Unit) {

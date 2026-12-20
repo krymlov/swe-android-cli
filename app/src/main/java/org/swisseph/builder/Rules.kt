@@ -260,16 +260,35 @@ object Rules {
         }
         val letters = letters(s.task).ifEmpty { Catalog.SUN.toString() }
         val needed = linkedSetOf<String>()
-        for (jd in listOf(range.start, range.endInclusive)) {
+        // every file holds six centuries: half of it as the step misses none; the list ends where the files do
+        val first = range.start.coerceIn(FILES_START, FILES_END)
+        val last = range.endInclusive.coerceIn(FILES_START, FILES_END)
+        val days = generateSequence(first) { (it + FILE_STEP).takeIf { d -> d < last } } + last +
+            listOf(range.start, range.endInclusive)
+        for (jd in days) {
             needed += Julian.fileName("sepl", jd)
             if (letters.any { it in Catalog.MOON_FILE }) needed += Julian.fileName("semo", jd)
             if (letters.any { it in Catalog.ASTEROID_FILE }) needed += Julian.fileName("seas", jd)
         }
         needed.filter { it !in env.files }.forEach { notes += Note(Note.Level.Warning, Note.Code.MissingFile, it) }
         // asteroids and planetary moons have no Moshier: without the file there is an error line
-        if ('s' in letters) s.objects.asteroid?.let { n -> C.atoi(n).let { if (asteroidFile(it) !in env.files && asteroidFile(it, true) !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, asteroidFile(it)) } }
+        if ('s' in letters) s.objects.asteroid?.let { text ->
+            val n = C.atoi(text)
+            // the short file ends in 2100
+            val short = range.start >= SHORT_START && range.endInclusive <= SHORT_END
+            if (asteroidFile(n) !in env.files && !(short && asteroidFile(n, true) in env.files)) {
+                notes += Note(Note.Level.Error, Note.Code.NeedsFile, asteroidFile(n, short))
+            }
+        }
         if ('v' in letters) s.objects.moon?.let { n -> "sepm${C.atoi(n)}.se1".let { if (it !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, it) } }
     }
+
+    /** -13200..17200, and the span of `se00433s.se1` */
+    private const val FILES_START = -3099982.5
+    private const val FILES_END = 8003275.5
+    private const val FILE_STEP = 300 * 365.25
+    private const val SHORT_START = 2268922.5
+    private const val SHORT_END = 2488122.5
 
     /** `se00433.se1` (the long file); the app keeps imported files without their folder */
     fun asteroidFile(number: Int, short: Boolean = false): String =
