@@ -1,7 +1,7 @@
 package org.swisseph.data
 
-/** Generated from the tag [EPHE_TAG] of github.com/aloistr/swisseph: size, git blob SHA-1, path under `ephe/`. */
-internal const val EPHE_TAG = "v2.10.04"
+/** Generated from github.com/aloistr/swisseph, branch [EPHE_REF]: size, git blob SHA-1, path under `ephe/`. */
+internal const val EPHE_REF = "master"
 
 internal const val EPHE_FILES = """
 15537114 3c094a006f83e2f2506528913fb406891152a58e sat/sepm9401.se1

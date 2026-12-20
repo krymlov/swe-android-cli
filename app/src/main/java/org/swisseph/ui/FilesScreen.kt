@@ -356,7 +356,7 @@ fun DownloadDialog(vm: CliViewModel) {
                     Text(it.name + if (it.size > 0) " · " + size(it.size) else "", fontFamily = FontFamily.Monospace)
                 }
                 Text(
-                    stringResource(R.string.download_from, ask.files.map { it.host }.distinct().joinToString(", ")),
+                    stringResource(R.string.download_from, ask.files.map(EpheCatalog::source).distinct().joinToString(", ")),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 ask.asteroid?.let { n ->

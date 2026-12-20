@@ -279,7 +279,7 @@ class CliUiTest {
         rule.onNodeWithTag("files").performScrollToNode(hasText("1200–1799"))
         rule.onNodeWithText("1200–1799").performClick()
         shows("sepl_12.se1")
-        shows("github")
+        shows("github.com/aloistr/swisseph/tree/master/ephe")
         rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("download").fetchSemanticsNodes().isEmpty() }
         assertTrue(runBlocking { app.downloads.flow.first().active.isEmpty() })

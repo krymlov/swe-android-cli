@@ -24,7 +24,9 @@ class EpheBlock(val start: Int, val files: List<CatalogFile>) {
  * can only be imported.
  */
 object EpheCatalog {
-    private const val GITHUB = "https://raw.githubusercontent.com/aloistr/swisseph/$EPHE_TAG/ephe/"
+    /** the folder of the authors of Swiss Ephemeris, and the address that gives its files */
+    private const val OFFICIAL = "github.com/aloistr/swisseph/tree/$EPHE_REF/ephe"
+    private const val GITHUB = "https://raw.githubusercontent.com/aloistr/swisseph/$EPHE_REF/ephe/"
     private const val ASTEROIDS = "https://ephe.scryr.io/ephe/"
     private val BLOCK = Regex("""se(?:pl|mo|as)([_m])(\d+)\.se1""")
     private val ASTEROID = Regex("""se?(\d{5,6})s?\.se1""")
@@ -48,6 +50,9 @@ object EpheCatalog {
 
     /** names of all numbered asteroids */
     val names: CatalogFile = files.first { it.name == "seasnam.txt" }
+
+    /** where a file comes from, for the user */
+    fun source(file: CatalogFile) = if (file.url.startsWith(GITHUB)) OFFICIAL else file.host
 
     private val byName = (files + de440).associateBy { it.name }
 
