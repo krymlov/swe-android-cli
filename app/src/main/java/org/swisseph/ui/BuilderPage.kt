@@ -39,6 +39,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
@@ -75,6 +76,8 @@ import swisseph.R
 
 private val TWO_COLUMNS = 600.dp
 private const val HIGHLIGHT_MILLIS = 1_500L
+/** from this font scale on the command panel shows two lines, not four */
+private const val LARGE_FONT = 1.5f
 
 /**
  * Stage 4: the cards of the builder over the line (ARCHITECTURE.md, 4-6). The line stays the truth: a card reads
@@ -436,7 +439,8 @@ private fun CommandPanel(
                 Modifier.testTag("effective"),
                 fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 4,
+                // a large font: two lines, or the panel eats most of a phone; the whole line is in its own card
+                maxLines = if (LocalDensity.current.fontScale >= LARGE_FONT) 2 else 4,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
