@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -84,6 +86,8 @@ import org.swisseph.runner.Engine
 
 private val GAP = 10.dp
 private val MIN_TILE_WIDTH = 150.dp
+/** times the font scale: at 2.0 a 360 dp phone gets one column, not two that break words in half */
+private val MIN_TILE_WIDTH_PER_SCALE = 120.dp
 private const val MAX_COLUMNS = 4
 private const val MAX_COLUMNS_TV = 6
 
@@ -93,8 +97,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
     var renaming by remember { mutableStateOf<CommandRow?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth - GAP * 2
-        val columns = ((width + GAP) / (MIN_TILE_WIDTH + GAP)).toInt()
-            .coerceIn(2, if (isTv) MAX_COLUMNS_TV else MAX_COLUMNS)
+        val tile = maxOf(MIN_TILE_WIDTH, MIN_TILE_WIDTH_PER_SCALE * LocalDensity.current.fontScale)
+        val columns = ((width + GAP) / (tile + GAP)).toInt()
+            .coerceIn(if (tile > MIN_TILE_WIDTH) 1 else 2, if (isTv) MAX_COLUMNS_TV else MAX_COLUMNS)
         LazyVerticalGrid(
             GridCells.Fixed(columns),
             Modifier.testTag("presets"),
@@ -173,13 +178,13 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Kept.entries.forEach {
-                        FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, (if (shown == it) Modifier.focusRequester(filter) else Modifier).testTag("kept_${it.name}"))
-                    }
+            // one flow: with a large font "Clear history" moves to a line of its own instead of squeezing the chips
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Kept.entries.forEach {
+                    FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, (if (shown == it) Modifier.focusRequester(filter) else Modifier).testTag("kept_${it.name}"))
                 }
                 if (history.isNotEmpty() || places.isNotEmpty() || moments.isNotEmpty()) {
+                    Spacer(Modifier.weight(1f))
                     TextButton(onClick = { clearing = true }) { Text(stringResource(R.string.hist_clear)) }
                 }
             }
