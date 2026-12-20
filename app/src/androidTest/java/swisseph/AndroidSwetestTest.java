@@ -351,6 +351,15 @@ public class AndroidSwetestTest {
     }
 
     /** upstream leaves the altitude of the eclipse place unset and then refuses it */
+    /** swetest prints its numbers even beside an error: they must not be those of the command before */
+    @Test
+    public void test_an_error_does_not_print_the_previous_numbers() {
+        String wrong = "swetest -b1.1.2000 -ut12 -p0123456789 -pc -fPl " + ephe;
+        String first = run(wrong);
+        run(chartCommand());
+        assertEquals(first, run(wrong));
+    }
+
     @Test
     public void test_several_solar_eclipses_in_one_run() {
         for (int i = 0; i < 3; i++) {

@@ -28,8 +28,8 @@ int swe_test_main(int argc, char *argv[]);
 void swe_test_init(void);
 
 /*
- * One complete run, argv[0] being the program name: output in SWE_OUT, then swe_test_init()
- * and swe_close(). Everything here is global while the state of the Swiss Ephemeris belongs
+ * One complete run, argv[0] being the program name: swe_test_init(), the command with its output
+ * in SWE_OUT, swe_close(). Everything here is global while the state of the Swiss Ephemeris belongs
  * to the thread: call it from one and the same thread only.
  */
 int swe_cli_run(int argc, char *argv[]);

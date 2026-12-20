@@ -51,6 +51,7 @@ int swe_cli_run(int argc, char *argv[]) {
     int i, ret = 0;
 
     swe_out_reset();
+    swe_test_init();
 
     /* swetest.c keeps its arguments in char[AS_MAXCH] and not every copy there is bounded
      * (-sidudef is a plain strcpy); a longer -edir would be cut without a word */
@@ -66,7 +67,6 @@ int swe_cli_run(int argc, char *argv[]) {
     if (0 == ret) ret = swe_test_main(argc, argv);
 
     /* the early returns of swe_test_main() skip swe_close(); a second call does no harm */
-    swe_test_init();
     swe_close();
 
     return ret;

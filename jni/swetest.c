@@ -813,6 +813,7 @@ static AS_BOOL have_gap_parameter = FALSE;
 static AS_BOOL use_swe_fixstar2 = FALSE; 
 static AS_BOOL output_extra_prec = FALSE;
 static AS_BOOL show_file_limit = FALSE;
+static int lcount = 0, scount = 0;	/* ANDROID PORT: upstream has them inside the eclipse functions */
 
 #define SP_LUNAR_ECLIPSE	1
 #define SP_SOLAR_ECLIPSE	2
@@ -833,6 +834,8 @@ static AS_BOOL show_file_limit = FALSE;
 # define ECL_SOL_TOTAL          6
 
 
+/* ANDROID PORT: upstream is a process per command, here all commands share one. Called before every
+ * command: gives every static variable of this file the value it has when the program starts. */
 void swe_test_init() {
     se_pname[0] = 0;
     star2[0]=0;
@@ -868,10 +871,18 @@ void swe_test_init() {
     with_header = TRUE;
     with_chart_link = FALSE;
 	
-    //static double x[6], x2[6], xequ[6], xcart[6], xcartq[6], xobl[6], xaz[6], xt[6], hpos, hpos2, hposj, armc, xsv[6];
+    /* ANDROID PORT: printed even when nothing was computed, e.g. beside an error */
+    memset(x, 0, sizeof(x)), memset(x2, 0, sizeof(x2)), memset(xequ, 0, sizeof(xequ));
+    memset(xcart, 0, sizeof(xcart)), memset(xcartq, 0, sizeof(xcartq)), memset(xobl, 0, sizeof(xobl));
+    memset(xaz, 0, sizeof(xaz)), memset(xt, 0, sizeof(xt)), memset(xsv, 0, sizeof(xsv));
+    hpos = 0, hpos2 = 0, hposj = 0, armc = 0;
     hpos_meth = 0;
-    //static double geopos[10];
-    //static double attr[20], tret[20], datm[4], dobs[6];
+    memset(geopos, 0, sizeof(geopos)), memset(attr, 0, sizeof(attr)), memset(tret, 0, sizeof(tret));
+    memset(datm, 0, sizeof(datm)), memset(dobs, 0, sizeof(dobs));
+#ifdef USE_DLL
+    strcpy(ephepath_dll, SE_EPHE_PATH);
+#endif
+    lcount = 0, scount = 0;
     iflag = 0, iflag2 = 0;              /* external flag: helio, geo... */
 
     direction = 1;
@@ -3425,7 +3436,6 @@ ERR) {
       char stim[80];
       int iflg = 0; 
       char cal = gregflag ? 'g' : 'j';
-      static int lcount = 0;
       lcount++;
       strcpy(stim, hms(jut,BIT_LZEROES));
       format_lon_lat(slon, slat, geopos_max[0], geopos_max[1]);
@@ -3654,7 +3664,6 @@ attr, direction_flag, serr)) == ERR) {
 	char stim[80];
 	int iflg = 0; // NAT_IFLG_UNKNOWN_TIME;
 	char cal = gregflag ? 'g' : 'j';
-	static int scount = 0;
 	scount++;
 	format_lon_lat(slon, slat, geopos_max[0], geopos_max[1]);
 	strcpy(stim, hms(jut,BIT_LZEROES));
