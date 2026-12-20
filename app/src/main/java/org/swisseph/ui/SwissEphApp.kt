@@ -32,6 +32,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -72,6 +74,10 @@ enum class Screen(@param:StringRes val title: Int) {
 
 private val MEDIUM_WIDTH = 600.dp
 private val EXPANDED_WIDTH = 840.dp
+
+/** what the bars and the keyboard leave: below LOW the title gives way to the tabs, below TIGHT the tabs go too */
+private val LOW_HEIGHT = 320.dp
+private val TIGHT_HEIGHT = 160.dp
 
 /**
  * The layout follows the width of the window (ARCHITECTURE, 7): tabs and swipe below 600 dp, a rail from 600 dp,
@@ -105,6 +111,14 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
         BoxWithConstraints(if (isTv) Modifier.padding(horizontal = 48.dp, vertical = 27.dp) else Modifier) {
             val rail = !isTv && maxWidth >= MEDIUM_WIDTH
             val twoPane = maxWidth >= EXPANDED_WIDTH
+            // a split screen or a phone on its side; not a TV, whose builder has its own rule for the keyboard
+            val density = LocalDensity.current
+            val insets = WindowInsets.safeDrawing
+            val window = maxHeight
+            val free = remember(density, insets, window) { { window - with(density) { (insets.getTop(this) + insets.getBottom(this)).toDp() } } }
+            // derived: the keyboard moves frame by frame, the layout changes only twice
+            val low by remember(free) { derivedStateOf { !isTv && free() < LOW_HEIGHT } }
+            val tight by remember(free) { derivedStateOf { !isTv && free() < TIGHT_HEIGHT } }
 
             NavigationSuiteScaffold(
                 navigationSuiteItems = {
@@ -122,19 +136,28 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
             ) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                     val shown = screen
-                    TopBar(
-                        title = stringResource(shown?.title ?: R.string.app_name),
-                        menuFocus = menuFocus,
-                        onBack = if (shown != null) ({ screen = null }) else null,
-                        onOpen = { screen = it },
-                    )
+                    // the menu moves into the row of the tabs; with the rail there is no such row, the title stays
+                    if (shown != null || (if (rail) !tight else !low)) {
+                        TopBar(
+                            title = stringResource(shown?.title ?: R.string.app_name),
+                            menuFocus = menuFocus,
+                            onBack = if (shown != null) ({ screen = null }) else null,
+                            onOpen = { screen = it },
+                        )
+                    }
                     when (shown) {
                         Screen.Files -> FilesScreen(vm)
                         Screen.Help -> HelpScreen(vm, isTv)
                         Screen.About -> AboutScreen()
                         null -> {
                             EpheBanner(vm)
-                            Sections(vm, isTv, rail, twoPane, section, firstFocus) { section = it }
+                            if (!rail && !tight) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    SectionTabs(section, low, Modifier.weight(1f)) { section = it }
+                                    if (low) MenuButton(menuFocus) { screen = it }
+                                }
+                            }
+                            Sections(vm, isTv, rail, twoPane, low, section, firstFocus) { section = it }
                         }
                     }
                 }
@@ -145,7 +168,6 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
 
 @Composable
 private fun TopBar(title: String, menuFocus: FocusRequester, onBack: (() -> Unit)?, onOpen: (Screen) -> Unit) {
-    var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.action_back)) }
@@ -155,14 +177,52 @@ private fun TopBar(title: String, menuFocus: FocusRequester, onBack: (() -> Unit
             Modifier.weight(1f).padding(start = if (onBack == null) 12.dp else 4.dp).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
-        Box {
-            IconButton(onClick = { menu = true }, Modifier.focusRequester(menuFocus)) {
-                Icon(painterResource(R.drawable.ic_more), stringResource(R.string.action_menu))
+        MenuButton(menuFocus, onOpen)
+    }
+}
+
+@Composable
+private fun MenuButton(focus: FocusRequester, onOpen: (Screen) -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { menu = true }, Modifier.focusRequester(focus)) {
+            Icon(painterResource(R.drawable.ic_more), stringResource(R.string.action_menu))
+        }
+        DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            Screen.entries.forEach {
+                DropdownMenuItem(text = { Text(stringResource(it.title)) }, onClick = { menu = false; onOpen(it) })
             }
-            DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                Screen.entries.forEach {
-                    DropdownMenuItem(text = { Text(stringResource(it.title)) }, onClick = { menu = false; onOpen(it) })
+        }
+    }
+}
+
+/** @param narrow the menu stands beside the tabs: less padding, so that all four still fit 360 dp */
+@Composable
+private fun SectionTabs(section: Section, narrow: Boolean, modifier: Modifier, onSection: (Section) -> Unit) {
+    PrimaryScrollableTabRow(
+        selectedTabIndex = section.ordinal,
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        edgePadding = 0.dp,
+        // the default 90 dp per tab pushes "History" off a 360 dp phone in Ukrainian; a large font still scrolls
+        minTabWidth = 0.dp,
+    ) {
+        Section.entries.forEach {
+            if (narrow) {
+                Tab(selected = it == section, onClick = { onSection(it) }) {
+                    Text(
+                        stringResource(it.title),
+                        Modifier.padding(horizontal = 9.dp, vertical = 14.dp),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                    )
                 }
+            } else {
+                Tab(
+                    selected = it == section,
+                    onClick = { onSection(it) },
+                    text = { Text(stringResource(it.title), maxLines = 1) },
+                )
             }
         }
     }
@@ -174,6 +234,7 @@ private fun Sections(
     isTv: Boolean,
     rail: Boolean,
     twoPane: Boolean,
+    low: Boolean,
     section: Section,
     firstFocus: FocusRequester,
     onSection: (Section) -> Unit,
@@ -199,27 +260,9 @@ private fun Sections(
     val page: @Composable (Section) -> Unit = {
         when (it) {
             Section.Presets -> PresetsPage(vm, isTv, firstFocus, run, edit)
-            Section.Builder -> BuilderPage(vm, isTv, run, builderFocus) { builderFocus = false }
+            Section.Builder -> BuilderPage(vm, isTv, low, run, builderFocus) { builderFocus = false }
             Section.Output -> OutputPage(vm, isTv, run, edit, outputFocus) { outputFocus = false }
             Section.History -> HistoryPage(vm, run, edit) { onSection(Section.Builder) }
-        }
-    }
-
-    if (!rail) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = section.ordinal,
-            containerColor = MaterialTheme.colorScheme.background,
-            edgePadding = 0.dp,
-            // the default 90 dp per tab pushes "History" off a 360 dp phone in Ukrainian; a large font still scrolls
-            minTabWidth = 0.dp,
-        ) {
-            Section.entries.forEach {
-                Tab(
-                    selected = it == section,
-                    onClick = { onSection(it) },
-                    text = { Text(stringResource(it.title), maxLines = 1) },
-                )
-            }
         }
     }
 

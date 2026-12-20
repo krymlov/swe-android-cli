@@ -88,6 +88,7 @@ private const val LARGE_FONT = 1.5f
 fun BuilderPage(
     vm: CliViewModel,
     isTv: Boolean,
+    low: Boolean,
     onRun: (String) -> Unit,
     takeFocus: Boolean = false,
     onFocusTaken: () -> Unit = {},
@@ -165,7 +166,7 @@ fun BuilderPage(
         // a TV keyboard takes half the screen: the panel would leave the field being typed no room at all
         if (!(isTv && WindowInsets.isImeVisible)) {
             HorizontalDivider()
-            CommandPanel(vm, checked, remarks, engine, isTv, show, runNow)
+            CommandPanel(vm, checked, remarks, engine, isTv, low, show, runNow)
         }
     }
 }
@@ -386,7 +387,8 @@ private fun noteText(n: Note): String? {
 
 /**
  * What will run, with the options as links to their cards (not on a TV: a remote cannot reach a link in a
- * text), the first remark and Run. Run on an error opens the card that can settle it.
+ * text), the first remark and Run. Run on an error opens the card that can settle it. In a [low] window (split
+ * screen, a keyboard over a phone on its side) all of it is one row: the remark if there is one, else the line.
  */
 @Composable
 private fun CommandPanel(
@@ -395,6 +397,7 @@ private fun CommandPanel(
     remarks: Map<Card, List<Remark>>,
     engine: Engine?,
     isTv: Boolean,
+    low: Boolean,
     show: (Card) -> Unit,
     onRun: () -> Unit,
 ) {
@@ -432,40 +435,52 @@ private fun CommandPanel(
 
     val all = remarks.values.flatten().sortedBy { !it.error }
     val first = all.firstOrNull()
+    val line: @Composable (Modifier, Int) -> Unit = { modifier, lines ->
+        Text(
+            if (ready) text else AnnotatedString(stringResource(R.string.command_empty)),
+            modifier.testTag("effective"),
+            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = lines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    val status: @Composable (Modifier) -> Unit = { modifier ->
+        Text(
+            when {
+                first == null -> stringResource(R.string.panel_ready)
+                all.size > 1 -> first.text + " · " + stringResource(R.string.panel_more, all.size - 1)
+                else -> first.text
+            },
+            modifier.testTag("status"),
+            color = when {
+                first == null -> colors.onSurfaceVariant
+                first.error -> colors.error
+                else -> warningColor()
+            },
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    val run: @Composable () -> Unit = {
+        Button(onClick = onRun, enabled = ready, modifier = Modifier.padding(start = 8.dp).testTag("run")) {
+            Text(stringResource(R.string.action_run))
+        }
+    }
     Surface(color = colors.surfaceContainer) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                if (ready) text else AnnotatedString(stringResource(R.string.command_empty)),
-                Modifier.testTag("effective"),
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodyMedium,
+        if (low) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (first == null) line(Modifier.weight(1f), 1) else status(Modifier.weight(1f))
+                run()
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // a large font: two lines, or the panel eats most of a phone; the whole line is in its own card
-                maxLines = if (LocalDensity.current.fontScale >= LARGE_FONT) 2 else 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    when {
-                        first == null -> stringResource(R.string.panel_ready)
-                        all.size > 1 -> first.text + " · " + stringResource(R.string.panel_more, all.size - 1)
-                        else -> first.text
-                    },
-                    Modifier.weight(1f).testTag("status"),
-                    color = when {
-                        first == null -> colors.onSurfaceVariant
-                        first.error -> colors.error
-                        else -> warningColor()
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Button(
-                    onClick = onRun,
-                    enabled = ready,
-                    modifier = Modifier.padding(start = 8.dp).testTag("run"),
-                ) {
-                    Text(stringResource(R.string.action_run))
+                line(Modifier, if (LocalDensity.current.fontScale >= LARGE_FONT) 2 else 4)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    status(Modifier.weight(1f))
+                    run()
                 }
             }
         }
