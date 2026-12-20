@@ -73,7 +73,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import org.swisseph.builder.Writer
@@ -153,7 +152,7 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
     }
 }
 
-private enum class Kept(val title: Int) { Runs(R.string.hist_runs), Places(R.string.hist_places), Moments(R.string.hist_moments) }
+enum class Kept(val title: Int) { Runs(R.string.hist_runs), Places(R.string.hist_places), Moments(R.string.hist_moments) }
 
 /** stage 6: the runs, places and moments the app keeps; the pinned and the starred first and kept by "Clear" */
 @Composable
@@ -162,7 +161,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
     val places by vm.places.collectAsStateWithLifecycle()
     val moments by vm.moments.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var shown by rememberSaveable { mutableStateOf(Kept.Runs) }
+    val shown = vm.kept
     var clearing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Any?>(null) }
 
@@ -181,7 +180,7 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
             // one flow: with a large font "Clear history" moves to a line of its own instead of squeezing the chips
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Kept.entries.forEach {
-                    FilterChip(shown == it, { shown = it }, { Text(stringResource(it.title)) }, (if (shown == it) Modifier.focusRequester(filter) else Modifier).testTag("kept_${it.name}"))
+                    FilterChip(shown == it, { vm.showKept(it) }, { Text(stringResource(it.title)) }, (if (shown == it) Modifier.focusRequester(filter) else Modifier).testTag("kept_${it.name}"))
                 }
                 if (history.isNotEmpty() || places.isNotEmpty() || moments.isNotEmpty()) {
                     Spacer(Modifier.weight(1f))

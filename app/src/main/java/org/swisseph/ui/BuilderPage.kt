@@ -109,12 +109,12 @@ fun BuilderPage(
     val parsed = remember(draft) { Parser.parse(draft) }
     val checked = remember(parsed, files, engine) { Rules.check(parsed.state, vm.env()) }
     val state = checked.state
-    var open by rememberSaveable { mutableStateOf<Card?>(null) }
+    val open = vm.openCard
     // the line has its own switch: it stays open beside a card
-    var textOpen by rememberSaveable { mutableStateOf(true) }
+    val textOpen = vm.lineOpen
     val cards = Cards.of(state.task)
     // a card the task does not show sends to the line
-    val show: (Card) -> Unit = { if (it == Card.Text || it !in cards) textOpen = true else open = it }
+    val show: (Card) -> Unit = { if (it == Card.Text || it !in cards) vm.openLine(true) else vm.open(it) }
 
     val remarks = remarks(checked, parsed.issues).entries
         .groupBy({ if (it.key in cards) it.key else Card.Text }, { it.value })
@@ -140,7 +140,7 @@ fun BuilderPage(
             val two = maxWidth >= TWO_COLUMNS
             val card: @Composable (Card) -> Unit = { c ->
                 OneCard(c, state, vm, isTv, engine, remarks[c].orEmpty(), if (c == Card.Text) textOpen else open == c, lineFocus, {
-                    if (c == Card.Text) textOpen = !textOpen else open = if (open == c) null else c
+                    if (c == Card.Text) vm.openLine(!textOpen) else vm.open(if (open == c) null else c)
                 }, parsed.issues, onRun)
             }
             Column(

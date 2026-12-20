@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.swisseph.CliApplication
+import org.swisseph.builder.Card
 import org.swisseph.builder.CommandState
 import org.swisseph.builder.Env
 import org.swisseph.builder.Ephemeris
@@ -152,6 +154,39 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun showIn(zone: String?) {
         this.zone = zone
         saved[ZONE] = zone
+    }
+
+    /**
+     * What is open on the sections. Not `rememberSaveable` in the pages: its key depends on the place in the layout,
+     * and a split screen moves a page between the pair, the rail and the pager, which would close the card.
+     */
+    var openCard by mutableStateOf(saved.get<String>(OPEN_CARD)?.let(Card::valueOf))
+        private set
+    var lineOpen by mutableStateOf(saved.get<Boolean>(LINE_OPEN) ?: true)
+        private set
+    var outputSize by mutableIntStateOf(saved.get<Int>(OUTPUT_SIZE) ?: 12)
+        private set
+    var kept by mutableStateOf(saved.get<String>(KEPT)?.let(Kept::valueOf) ?: Kept.Runs)
+        private set
+
+    fun open(card: Card?) {
+        openCard = card
+        saved[OPEN_CARD] = card?.name
+    }
+
+    fun openLine(open: Boolean) {
+        lineOpen = open
+        saved[LINE_OPEN] = open
+    }
+
+    fun resizeOutput(by: Int) {
+        outputSize = (outputSize + by).coerceIn(6, 28)
+        saved[OUTPUT_SIZE] = outputSize
+    }
+
+    fun showKept(what: Kept) {
+        kept = what
+        saved[KEPT] = what.name
     }
 
     /** what the rules know of this device */
@@ -318,6 +353,10 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     private companion object {
         const val DRAFT = "draft"
         const val ZONE = "zone"
+        const val OPEN_CARD = "open_card"
+        const val LINE_OPEN = "line_open"
+        const val OUTPUT_SIZE = "output_size"
+        const val KEPT = "kept"
         const val BEFORE_TASK = "before_task"
         const val AFTER_TASK = "after_task"
         const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"

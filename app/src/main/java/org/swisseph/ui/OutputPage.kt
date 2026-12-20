@@ -38,10 +38,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +85,7 @@ fun OutputPage(
 ) {
     val state by vm.output.collectAsStateWithLifecycle()
     val done = state.finished
-    var size by rememberSaveable { mutableIntStateOf(12) }
+    val size = vm.outputSize
     // [takeFocus]: a run brought the page; once the result is in, a remote lands on its text
     val linesFocus = remember { FocusRequester() }
     val repeatFocus = remember { FocusRequester() }
@@ -134,7 +132,7 @@ fun OutputPage(
                 repeatFocus,
                 onRepeat = { onRun(done.line) },
                 onEdit = { onEdit(done.line) },
-                onSize = { size = (size + it).coerceIn(6, 28) },
+                onSize = vm::resizeOutput,
             )
             // a new result starts at its beginning
             if (done.output != null) key(done) { Lines(done.output, isTv, size, linesFocus) }
