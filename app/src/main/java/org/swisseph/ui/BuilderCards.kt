@@ -251,7 +251,7 @@ fun MomentCard(s: CommandState, vm: CliViewModel) {
     }
     Choice(scales, if (local) "local" else m.scale.name) { picked ->
         if (picked == "local") {
-            vm.showIn(vm.zone ?: ZoneId.systemDefault().id)
+            vm.showIn(vm.zone ?: vm.region.zone)
             vm.change { it.copy(moment = it.moment.copy(scale = TimeScale.UT)) }
         } else {
             vm.showIn(null)
@@ -594,7 +594,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
     var found by remember { mutableStateOf<List<Address>?>(null) }
-    fun set(how: (Place) -> Place) = vm.change { it.copy(place = how(it.place ?: Place())) }
+    fun set(how: (Place) -> Place) = vm.change { it.copy(place = how(it.place ?: vm.defaultPlace)) }
 
     val located: (Location?) -> Unit = { loc ->
         if (loc == null) {
@@ -641,7 +641,8 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         if (p == null) add(R.string.place_set to { refocus = true; set { it } })
         if (!isTv) add(R.string.place_gps to ::gps)
         if (Geocoder.isPresent()) add(R.string.place_search to { dialog = "search" })
-        if (p != null && s.observer != Observer.Topocentric) {
+        // an event always has a place
+        if (p != null && s.observer != Observer.Topocentric && !Catalog.isEvent(s.task)) {
             add(R.string.place_clear to { refocus = true; vm.change { it.copy(place = null) } })
         }
     }
@@ -719,7 +720,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
             onPick = { a ->
                 found = null
                 val name = a.locality ?: a.featureName ?: a.getAddressLine(0)
-                val place = (p ?: Place()).copy(longitude = Degrees.round(a.longitude, 4), latitude = Degrees.round(a.latitude, 4))
+                val place = (p ?: vm.defaultPlace).copy(longitude = Degrees.round(a.longitude, 4), latitude = Degrees.round(a.latitude, 4))
                 if (name != null) vm.found(place, name) else set { place }
             },
             onDismiss = { found = null },

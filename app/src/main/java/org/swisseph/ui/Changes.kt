@@ -154,7 +154,7 @@ object Changes {
         return order
     }
 
-    /** the events as text: one row each, the moment in [zone] when swetest printed a time (else the UT date) */
+    /** the events as text: one row each, the moment (only its date, when swetest printed no time) in [zone], null = UT */
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         if (change.transit) return Transits.format(text, change, names, zone, threshold)
         val events = events(text, change)
@@ -203,10 +203,11 @@ object Changes {
         }
     }
 
-    internal fun rows(text: String): Sequence<Row> = text.lineSequence().mapNotNull { line ->
-        val f = line.split('\t')
-        if (f.size < 3) return@mapNotNull null
-        val t = TIME.find(f[0].trim()) ?: return@mapNotNull null
+    /** a row a body, or with `-hor` a row a step: then the bodies follow each other in it */
+    internal fun rows(text: String): Sequence<Row> = text.lineSequence().flatMap { line ->
+        val f = line.split('\t').map { it.trim() }.dropLastWhile { it.isEmpty() }
+        if (f.size < 3) return@flatMap emptySequence<Row>()
+        val t = TIME.find(f[0]) ?: return@flatMap emptySequence<Row>()
         val (d, m, y) = Triple(t.groupValues[1].toInt(), t.groupValues[2].toInt(), t.groupValues[3].toInt())
         val timed = t.groupValues[4].isNotEmpty()
         val time = runCatching {
@@ -215,9 +216,12 @@ object Changes {
                 if (timed) t.groupValues[5].toInt() else 0,
                 if (timed) t.groupValues[6].toInt() else 0,
             )
-        }.getOrNull() ?: return@mapNotNull null
-        val v = value(f[2].trim()) ?: return@mapNotNull null
-        Row(time, timed, f[1].trim(), v, f.getOrNull(3)?.trim()?.toDoubleOrNull())
+        }.getOrNull() ?: return@flatMap emptySequence<Row>()
+        // a name, then its values up to the next name
+        val size = ((3 until f.size).firstOrNull { value(f[it]) == null } ?: f.size) - 1
+        (1 until f.size - 1 step size).asSequence().mapNotNull { i ->
+            value(f[i + 1])?.let { Row(time, timed, f[i], it, if (size > 2) f.getOrNull(i + 2)?.toDoubleOrNull() else null) }
+        }
     }
 
     private fun value(s: String): Double? {
@@ -236,13 +240,13 @@ object Changes {
         if (zone == null) t else t.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDateTime()
 
     internal fun at(t: LocalDateTime, timed: Boolean, zone: ZoneId?): String =
-        if (timed) local(t, zone).format(DATE_TIME) else t.format(DATE)
+        local(t, zone).format(if (timed) DATE_TIME else DATE)
 
     /** "21.12.2026 05:10–05:15", "05.01.2026–06.01.2026" */
     private fun between(a: LocalDateTime, b: LocalDateTime, timed: Boolean, zone: ZoneId?): String {
-        if (!timed) return "${a.format(DATE)}–${b.format(DATE)}"
         val x = local(a, zone)
         val y = local(b, zone)
+        if (!timed) return "${x.format(DATE)}–${y.format(DATE)}"
         return if (x.toLocalDate() == y.toLocalDate()) "${x.format(DATE_TIME)}–${y.format(CLOCK)}"
         else "${x.format(DATE_TIME)}–${y.format(DATE_TIME)}"
     }

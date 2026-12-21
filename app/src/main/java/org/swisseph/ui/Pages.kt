@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -79,6 +80,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import org.swisseph.builder.Parser
+import org.swisseph.builder.TimeScale
 import org.swisseph.builder.Writer
 import org.swisseph.data.CommandRow
 import org.swisseph.data.MomentRow
@@ -95,7 +98,7 @@ private const val MAX_COLUMNS = 4
 private const val MAX_COLUMNS_TV = 6
 
 @Composable
-fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onRun: (String) -> Unit, onEdit: (String) -> Unit) {
+fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onRun: (String, ActivePreset?) -> Unit, onEdit: (String, ActivePreset?) -> Unit) {
     val mine by vm.commands.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf<CommandRow?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -103,6 +106,8 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
         val tile = maxOf(MIN_TILE_WIDTH, MIN_TILE_WIDTH_PER_SCALE * LocalDensity.current.fontScale)
         val columns = ((width + GAP) / (tile + GAP)).toInt()
             .coerceIn(if (tile > MIN_TILE_WIDTH) 1 else 2, if (isTv) MAX_COLUMNS_TV else MAX_COLUMNS)
+            // two halves: tropical and sidereal
+            .let { if (it == 1) 1 else it / 2 * 2 }
         LazyVerticalGrid(
             GridCells.Fixed(columns),
             Modifier.testTag("presets"),
@@ -113,18 +118,19 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             // stage 6: the user's own presets first, the pinned ones before them
             if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_mine)) }
             itemsIndexed(mine, key = { _, it -> "mine_${it.id}" }, span = { _, it -> GridItemSpan(it.size.coerceAtMost(maxLineSpan)) }) { index, c ->
+                val preset = ActivePreset(c.id, c.name, c.line)
                 CommandCard(
                     title = c.name,
                     line = c.line,
                     note = if (c.pinned) stringResource(R.string.pinned) else null,
                     // 21.12.2026 (author): a tap runs and shows the output; the editing is a long press or the menu, no pencil
-                    onRun = { vm.runPreset(null); onRun(c.line) },
-                    onEdit = { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
+                    onRun = { onRun(c.line, preset) },
+                    onEdit = { onEdit(c.line, preset) },
                     focus = if (index == 0) firstFocus else null,
                     showLine = false,
                     showEditIcon = false,
                     menu = listOfNotNull(
-                        stringResource(R.string.action_edit) to { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
+                        stringResource(R.string.action_edit) to { onEdit(c.line, preset) },
                         stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
                         // stage 7: the order by menu, so that a remote can change it too
                         (stringResource(R.string.act_earlier) to { vm.move(c, -1) })
@@ -137,32 +143,48 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     ),
                 )
             }
-            // 21.12.2026: three sets made for today and for the place of the device's region
+            // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
             val made = vm.presetsForNow()
             val place = vm.region.name
-            PresetSet.entries.sortedBy { z -> made.indexOfFirst { it.preset.set == z } }.forEach { zodiac ->
-                item(span = { GridItemSpan(maxLineSpan) }, key = "label_$zodiac") {
-                    Label(stringResource(when (zodiac) {
-                        PresetSet.Sidereal -> R.string.presets_sidereal
-                        PresetSet.Tropical -> R.string.presets_tropical
-                        PresetSet.Transits -> R.string.presets_transits
-                    }))
+            val first = made.first { !it.sidereal }
+            val tile: @Composable (MadePreset) -> Unit = { m ->
+                val title = stringResource(m.preset.title)
+                val preset = ActivePreset(null, title, m.line, m.preset.change)
+                val open = { onEdit(m.line, preset) }
+                CommandCard(
+                    title = title,
+                    line = m.line,
+                    note = place.takeIf { "-geopos" in m.line || "-house" in m.line },
+                    onRun = { onRun(m.line, preset) },
+                    onEdit = open,
+                    focus = if (mine.isEmpty() && m === first) firstFocus else null,
+                    menu = listOf(stringResource(R.string.action_edit) to open),
+                    showLine = false,
+                    showEditIcon = false,
+                )
+            }
+            val (transits, plain) = made.partition { it.preset.set == PresetSet.Transits }
+            listOf("plain" to plain, "transits" to transits).forEach { (key, set) ->
+                val sides = set.partition { !it.sidereal }.toList()
+                val label: @Composable (Int) -> Unit = { side ->
+                    val zodiac = stringResource(if (side == 0) R.string.presets_tropical else R.string.presets_sidereal)
+                    Label(if (key == "transits") stringResource(R.string.presets_transits) + " · " + zodiac else zodiac)
                 }
-                val set = made.filter { it.preset.set == zodiac }
-                itemsIndexed(set, key = { _, it -> "${zodiac}_${it.preset.title}" }) { index, m ->
-                    val presetTitle = stringResource(m.preset.title)
-                    val open = { vm.editPreset(presetTitle, m.line, null, m.preset.change); onEdit(m.line) }
-                    CommandCard(
-                        title = presetTitle,
-                        line = m.line,
-                        note = place.takeIf { "-geopos" in m.line || "-house" in m.line },
-                        onRun = { vm.runPreset(m.preset.change); onRun(m.line) },
-                        onEdit = open,
-                        focus = if (index == 0 && mine.isEmpty() && m === made.first()) firstFocus else null,
-                        menu = listOf(stringResource(R.string.action_edit) to open),
-                        showLine = false,
-                        showEditIcon = false,
-                    )
+                if (columns == 1) {
+                    sides.forEachIndexed { side, list ->
+                        item(key = "label_${key}_$side") { label(side) }
+                        items(list, key = { "${key}_${side}_${it.preset.title}" }) { tile(it) }
+                    }
+                } else {
+                    val half = columns / 2
+                    sides.indices.forEach { side -> item(span = { GridItemSpan(half) }, key = "label_${key}_$side") { label(side) } }
+                    val rows = sides.maxOf { (it.size + half - 1) / half }
+                    for (row in 0 until rows) sides.forEachIndexed { side, list ->
+                        for (k in row * half until (row + 1) * half) {
+                            val m = list.getOrNull(k)
+                            item(key = "${key}_${side}_${m?.preset?.title ?: "gap$k"}") { if (m != null) tile(m) else Spacer(Modifier) }
+                        }
+                    }
                 }
             }
         }
@@ -181,7 +203,7 @@ enum class Kept(val title: Int) { Runs(R.string.hist_runs), Places(R.string.hist
 
 /** stage 6: the runs, places and moments the app keeps; the pinned and the starred first and kept by "Clear" */
 @Composable
-fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> Unit, onBuilder: () -> Unit) {
+fun HistoryPage(vm: CliViewModel, onRun: (String, ActivePreset?) -> Unit, onEdit: (String, ActivePreset?) -> Unit, onBuilder: () -> Unit) {
     val history by vm.history.collectAsStateWithLifecycle()
     val places by vm.places.collectAsStateWithLifecycle()
     val moments by vm.moments.collectAsStateWithLifecycle()
@@ -217,18 +239,19 @@ fun HistoryPage(vm: CliViewModel, onRun: (String) -> Unit, onEdit: (String) -> U
             Kept.Runs -> {
                 if (history.isEmpty()) item { Empty(stringResource(R.string.history_empty)) }
                 items(history, key = { "run_${it.id}" }) {
+                    val ran = stringResource(
+                        R.string.history_title,
+                        DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE),
+                        it.millis,
+                        it.exitCode,
+                    ) + if (it.pinned) " · " + stringResource(R.string.pinned) else ""
+                    // 21.12.2026 (author): the name of the preset and the command, no piece of the output
                     CommandCard(
-                        title = stringResource(
-                            R.string.history_title,
-                            DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE),
-                            it.millis,
-                            it.exitCode,
-                        ) + if (it.pinned) " · " + stringResource(R.string.pinned) else "",
+                        title = it.presetName ?: ran,
                         line = it.line,
-                        note = it.preview.ifEmpty { null },
-                        monoNote = true,
-                        onRun = { onRun(it.line) },
-                        onEdit = { onEdit(it.line) },
+                        note = if (it.presetName != null) ran else null,
+                        onRun = { onRun(it.line, vm.presetOf(it)) },
+                        onEdit = { onEdit(it.line, vm.presetOf(it)) },
                         menu = listOf(
                             stringResource(if (it.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(it) },
                             stringResource(R.string.act_delete) to { refocus = true; vm.forget(it) },
@@ -298,7 +321,13 @@ fun placeCoordinates(p: PlaceRow) =
 
 fun placeLabel(p: PlaceRow) = p.name?.let { it + " · " + placeCoordinates(p) } ?: placeCoordinates(p)
 
-fun momentLabel(m: MomentRow) = (m.name?.let { "$it · " } ?: "") + m.args + (m.zone?.let { " · $it" } ?: "")
+/** on the clock of its zone; the options themselves are UT */
+@Composable
+fun momentLabel(m: MomentRow): String {
+    val state = remember(m.args) { Parser.parse(m.args).state }
+    val moment = if (m.zone != null && state.moment.scale == TimeScale.UT) momentSummary(state, m.zone) else m.args
+    return (m.name?.let { "$it · " } ?: "") + moment
+}
 
 /** a remembered place or moment: a tap puts it into the line */
 @Composable
@@ -344,7 +373,6 @@ private fun CommandCard(
     note: String?,
     onRun: () -> Unit,
     onEdit: () -> Unit,
-    monoNote: Boolean = false,
     focus: FocusRequester? = null,
     menu: List<Pair<String, () -> Unit>> = emptyList(),
     showLine: Boolean = true,
@@ -381,8 +409,7 @@ private fun CommandCard(
                     if (!note.isNullOrEmpty()) {
                         Text(
                             note,
-                            color = if (monoNote) colors.onSurfaceVariant else colors.tertiary,
-                            fontFamily = if (monoNote) FontFamily.Monospace else null,
+                            color = colors.tertiary,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -426,8 +453,7 @@ private fun CommandCard(
                 Text(
                     note.orEmpty(),
                     Modifier.weight(1f),
-                    color = if (monoNote) colors.onSurfaceVariant else colors.tertiary,
-                    fontFamily = if (monoNote) FontFamily.Monospace else null,
+                    color = colors.tertiary,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

@@ -12,6 +12,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /*
@@ -27,8 +29,9 @@ data class RunRow(
     val at: Long,
     val millis: Long,
     val exitCode: Int,
-    val preview: String,
     val pinned: Boolean = false,
+    /** the preset the line came from, as it was called then */
+    val presetName: String? = null,
 )
 
 /** the same coordinates are one row: a new use only moves it up */
@@ -160,13 +163,31 @@ interface MemoryDao {
     suspend fun clearMoments()
 }
 
-@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = 1, exportSchema = false)
+@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = 2, exportSchema = false)
 abstract class MemoryDb : RoomDatabase() {
     abstract fun dao(): MemoryDao
 
     companion object {
         const val NAME = "memory.db"
 
-        fun open(context: Context): MemoryDb = Room.databaseBuilder(context, MemoryDb::class.java, NAME).build()
+        /** 21.12.2026: a run keeps the name of its preset, and no longer the first lines of its output */
+        private val NAMES_OF_PRESETS = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE `run_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `line` TEXT NOT NULL, `at` INTEGER NOT NULL, " +
+                        "`millis` INTEGER NOT NULL, `exitCode` INTEGER NOT NULL, `pinned` INTEGER NOT NULL, `presetName` TEXT)",
+                )
+                db.execSQL(
+                    "INSERT INTO `run_new` (`id`, `line`, `at`, `millis`, `exitCode`, `pinned`) " +
+                        "SELECT `id`, `line`, `at`, `millis`, `exitCode`, `pinned` FROM `run`",
+                )
+                db.execSQL("DROP TABLE `run`")
+                db.execSQL("ALTER TABLE `run_new` RENAME TO `run`")
+                db.execSQL("CREATE INDEX `index_run_at` ON `run` (`at`)")
+            }
+        }
+
+        fun open(context: Context, name: String = NAME): MemoryDb =
+            Room.databaseBuilder(context, MemoryDb::class.java, name).addMigrations(NAMES_OF_PRESETS).build()
     }
 }

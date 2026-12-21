@@ -29,6 +29,8 @@ data class Env(
     val files: Set<String> = emptySet(),
     /** the engine of the settings, used when the command names none */
     val engine: Ephemeris = Ephemeris.Swiss,
+    /** the place a command gets when it needs one and names none: that of the region of the device */
+    val place: Place = Place(),
 )
 
 data class Checked(val state: CommandState, val notes: List<Note>) {
@@ -47,12 +49,12 @@ object Rules {
 
     fun check(state: CommandState, env: Env = Env()): Checked {
         val notes = mutableListOf<Note>()
-        val s = normalize(state, notes)
+        val s = normalize(state, notes, env.place)
         judge(s, env, notes)
         return Checked(s, notes)
     }
 
-    fun normalize(input: CommandState, notes: MutableList<Note> = mutableListOf()): CommandState {
+    fun normalize(input: CommandState, notes: MutableList<Note> = mutableListOf(), place: Place = Place()): CommandState {
         val task = input.task
         if (task is Task.Raw) return input
         if (task is Task.Help) return CommandState(task = task)
@@ -81,7 +83,7 @@ object Rules {
         // the topocentric observer needs no place of its own in the model: a place without it is `-geopos`
         // nor do the cusps: `-house` without numbers is the default place (0, 51.5)
         val cusps = (s.task as? Task.Positions)?.houses?.cusps == true
-        if (s.place == null && (s.observer == Observer.Topocentric || cusps)) s = s.copy(place = Place())
+        if (s.place == null && (s.observer == Observer.Topocentric || cusps)) s = s.copy(place = place)
 
         if (task is Task.RiseSet && task.hindu && (!task.center || task.refraction)) {
             notes += Note(Note.Level.Auto, Note.Code.HinduDisc)

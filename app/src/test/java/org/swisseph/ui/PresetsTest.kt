@@ -28,6 +28,30 @@ class PresetsTest {
             .forEach { assertTrue(it.line, "-sid27 -true" in it.line) }
     }
 
+    /** 21.12.2026 (author): the left column has only tropical presets, the right one only sidereal ones */
+    @Test
+    fun twoColumns() {
+        val (right, left) = made.partition { it.sidereal }
+        assertEquals(PresetSet.entries.toSet() - PresetSet.Sidereal, left.map { it.preset.set }.toSet())
+        assertEquals(PresetSet.entries.toSet() - PresetSet.Tropical, right.map { it.preset.set }.toSet())
+        left.forEach { assertTrue(it.line, "-sid" !in it.line && "-ay" !in it.line) }
+        // the same name in both columns: a run of the history finds what it shows first by the name
+        made.groupBy { it.preset.title }.values.forEach { same -> assertEquals(1, same.map { it.preset.change }.toSet().size) }
+    }
+
+    /** few events: from 1900 to 2050 and not further; swetest stops after 36525 rows */
+    @Test
+    fun wideWindows() {
+        val wide = made.filter { "-b1.1.1900 " in it.line }
+        assertEquals(3, wide.size)
+        wide.forEach { m ->
+            fun number(key: String) = m.line.split(' ').first { it.startsWith(key) && it.drop(2).all(Char::isDigit) }.drop(2).toLong()
+            val last = java.time.LocalDate.of(1900, 1, 1).plusDays((number("-n") - 1) * number("-s"))
+            assertEquals(m.line, 2049, last.year)
+            assertTrue(m.line, number("-n") <= 36525)
+        }
+    }
+
     /** the builder reads each line as it is and writes it back unchanged: a button of a card does not reorder it */
     @Test
     fun linesAreCanonical() {
@@ -57,6 +81,11 @@ class PresetsTest {
         assertEquals("Київ, Україна", regionOf("uk", "").name)
         assertEquals(REGIONS.getValue(""), regionOf("xx", "YY"))
         assertEquals(REGIONS.getValue("en-GB"), regionOf("en", "GB"))
+        // no region: the prime meridian
+        assertEquals(0.0, regionOf("xx", "").longitude, 0.0)
+        // the codes Android gives and the resources name otherwise
+        assertEquals(REGIONS.getValue("in"), regionOf("id", "ID"))
+        assertEquals(REGIONS.getValue("no"), regionOf("nb", "NO"))
     }
 
     /**

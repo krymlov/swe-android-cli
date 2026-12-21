@@ -146,6 +146,8 @@ fun BuilderPage(
             play
         },
     ) {
+        // a low window has no room for a fixed row: there it scrolls away with the cards
+        if (!low && !(isTv && WindowInsets.isImeVisible)) PresetBanner(vm, Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp))
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val two = maxWidth >= TWO_COLUMNS
             val card: @Composable (Card) -> Unit = { c ->
@@ -157,6 +159,7 @@ fun BuilderPage(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (low) PresetBanner(vm)
                 card(Card.Text)
                 val options = cards - Card.Text
                 if (two) {
@@ -321,33 +324,6 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
     issues.forEach { Hint(issueText(it), warningColor()) }
 
     val activePreset = vm.activePreset
-    if (activePreset != null) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.editing_preset_title, activePreset.name),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = { vm.clearActivePreset() }, modifier = Modifier.size(24.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(R.string.dialog_cancel)
-                    )
-                }
-            }
-        }
-    }
-
     var saving by rememberSaveable { mutableStateOf(false) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { onRun(vm.draft) }, enabled = ready) { Text(stringResource(R.string.text_run_anyway)) }
@@ -579,6 +555,29 @@ private fun CommandPanel(
                     status(Modifier.weight(1f))
                     run()
                 }
+            }
+        }
+    }
+}
+
+/** the preset the line comes from: at the top of the page, so that one always sees what is being changed */
+@Composable
+private fun PresetBanner(vm: CliViewModel, modifier: Modifier = Modifier) {
+    val preset = vm.activePreset ?: return
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = modifier.fillMaxWidth().testTag("preset_banner"),
+    ) {
+        Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.editing_preset_title, preset.name),
+                Modifier.weight(1f).padding(vertical = 6.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            IconButton(onClick = vm::clearActivePreset, Modifier.size(36.dp)) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dialog_cancel), Modifier.size(20.dp))
             }
         }
     }

@@ -28,8 +28,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
+import java.time.ZoneOffset
 import org.swisseph.CliApplication
 import org.swisseph.builder.Card
+import org.swisseph.builder.Catalog
 import org.swisseph.builder.CommandState
 import org.swisseph.builder.Env
 import org.swisseph.builder.Ephemeris
@@ -37,6 +40,7 @@ import org.swisseph.builder.Parser
 import org.swisseph.builder.Place
 import org.swisseph.builder.Recall
 import org.swisseph.builder.Rules
+import org.swisseph.builder.WallTime
 import org.swisseph.builder.Writer
 import swisseph.R
 import org.swisseph.data.CatalogFile
@@ -57,8 +61,8 @@ import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
 import org.swisseph.runner.SwetestResult
 
-/** a finished run; [error] instead of [output] when swetest could not be called at all */
-class Finished(val line: String, val output: OutputText?, val exitCode: Int, val millis: Long, val error: String? = null)
+/** a finished run; [error] instead of [output] when swetest could not be called at all; [preset] the line came from */
+class Finished(val line: String, val output: OutputText?, val exitCode: Int, val millis: Long, val error: String? = null, val preset: ActivePreset? = null)
 
 /** @param running the lines that are running or waiting, the first one is running */
 data class OutputState(val running: List<String> = emptyList(), val finished: Finished? = null)
@@ -66,10 +70,12 @@ data class OutputState(val running: List<String> = emptyList(), val finished: Fi
 
 data class ImportState(val active: String? = null, val bytes: Long = 0, val messages: List<String> = emptyList())
 
+/** the preset a line comes from. @param change what "only the changes" shows of its output first */
 data class ActivePreset(
     val id: Long? = null,
     val name: String,
     val originalLine: String,
+    val change: Change? = null,
 )
 
 /**
@@ -144,12 +150,6 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     var activePreset: ActivePreset? by mutableStateOf(null)
         private set
 
-    fun editPreset(name: String, line: String, id: Long? = null, change: Change? = null) {
-        activePreset = ActivePreset(id = id, name = name, originalLine = line)
-        presetChange = change
-        edit(line)
-    }
-
     /** the place of the built-in presets: by the language and the country of the device (holidates-regions) */
     val region: RegionPlace
         get() = java.util.Locale.getDefault().let { regionOf(it.language, it.country) }
@@ -157,21 +157,23 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     /** the built-in presets made for now; a new day gives new lines */
     fun presetsForNow(): List<MadePreset> = makePresets(Today(java.time.ZonedDateTime.now(), region))
 
-    /** what "only the changes" shows first: the change of the preset that was opened last */
-    var presetChange: Change? by mutableStateOf(null)
-        private set
+    /** where a command is when it does not say it: the region of the device, the prime meridian without one */
+    val defaultPlace: Place get() = region.let { Place(it.longitude, it.latitude, it.altitude) }
 
-    /** a tile that runs: "only the changes" of its preset comes first in the output, the editing banner stays as it was */
-    fun runPreset(change: Change?) {
-        presetChange = change
+    /** the preset a run of the history came from, by its name; null if it had none */
+    fun presetOf(run: RunRow): ActivePreset? = run.presetName?.let { name ->
+        ActivePreset(
+            commands.value.firstOrNull { it.name == name }?.id, name, run.line,
+            PRESETS.firstOrNull { app.getString(it.title) == name }?.change,
+        )
     }
 
     /**
      * A line brought into the builder from elsewhere (history, output, a tile). The banner of the preset stays only if
-     * the line is that preset's: otherwise "Save" would write a foreign line over it.
+     * the line is that preset's: otherwise "Save" would write a foreign line over it. A tile, or a run made from a [preset], brings its own.
      */
-    fun open(line: String) {
-        if (activePreset?.originalLine != line) activePreset = null
+    fun open(line: String, preset: ActivePreset? = null) {
+        if (preset != null) activePreset = preset else if (activePreset?.originalLine != line) activePreset = null
         edit(line)
     }
 
@@ -196,7 +198,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                     memory.update(existing.copy(line = trimmedLine))
                 } else {
                     val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    activePreset = ActivePreset(id = newId, name = presetName, originalLine = trimmedLine)
+                    activePreset = current.copy(id = newId, originalLine = trimmedLine)
                     return@launch
                 }
             } else {
@@ -205,7 +207,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                     memory.update(existingByName.copy(line = trimmedLine))
                 } else {
                     val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    activePreset = ActivePreset(id = newId, name = presetName, originalLine = trimmedLine)
+                    activePreset = current.copy(id = newId, originalLine = trimmedLine)
                     return@launch
                 }
             }
@@ -249,7 +251,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         val trimmedLine = line.trim()
         viewModelScope.launch {
             val newId = memory.insert(CommandRow(name = trimmedName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-            activePreset = ActivePreset(id = newId, name = trimmedName, originalLine = trimmedLine)
+            activePreset = ActivePreset(newId, trimmedName, trimmedLine, activePreset?.change)
         }
     }
 
@@ -287,15 +289,25 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
 
     /**
      * The time zone the builder shows the time in; null = UT. The command itself always says `-ut`: the zone
-     * belongs to the screen, not to swetest.
+     * belongs to the screen, not to swetest. Until another is picked it is that of the region (21.12.2026, the author).
      */
-    var zone by mutableStateOf(saved.get<String>(ZONE))
-        private set
+    val zone: String? get() = when (val z = pickedZone) {
+        null -> region.zone
+        "" -> null
+        else -> z
+    }
+
+    /** "" = UT, null = nothing picked */
+    private var pickedZone by mutableStateOf(saved.get<String>(ZONE))
 
     fun showIn(zone: String?) {
-        this.zone = zone
-        saved[ZONE] = zone
+        pickedZone = zone.orEmpty()
+        saved[ZONE] = pickedZone
     }
+
+    /** the clock of "only the changes": the zone of the builder, else of the region. The output itself is never rewritten (21.12.2026, the author) */
+    val changesZone: ZoneId get() = WallTime.zone(zone ?: region.zone) ?: ZoneOffset.UTC
+
 
     /**
      * What is open on the sections. Not `rememberSaveable` in the pages: its key depends on the place in the layout,
@@ -338,12 +350,17 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
             Engine.Jpl -> Ephemeris.Jpl()
             else -> Ephemeris.Swiss
         },
+        place = defaultPlace,
     )
 
     /** A card changed something: the line is read, changed and written again, so the line stays the truth. */
     fun change(how: (CommandState) -> CommandState) {
         val now = Parser.parse(draft).state
-        val next = Rules.check(how(now), env()).state
+        val wanted = how(now).let {
+            // without a place swetest would take Greenwich for an event
+            if (it.place == null && Catalog.isEvent(it.task) && Catalog.Part.Place in Catalog.parts(it.task)) it.copy(place = defaultPlace) else it
+        }
+        val next = Rules.check(wanted, env()).state
         edit(CommandLine.display(Writer.write(next)))
     }
 
@@ -377,7 +394,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun retryEphe() = app.prepareEphe()
 
     /** Never blocks: the run waits for the files, then for the earlier runs, on the thread of the runner. */
-    fun run(line: String) {
+    fun run(line: String, preset: ActivePreset? = null) {
         val typed = CommandLine.parse(line)
         val shown = CommandLine.display(typed)
         outputState.update { it.copy(running = it.running + shown) }
@@ -386,8 +403,8 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                 val args = effective(typed)
                 val result = app.runner.run(args)
                 val full = CommandLine.display(args)
-                remember(full, typed, result)
-                Finished(full, splitOutput(result.text), result.exitCode, result.millis)
+                remember(full, typed, result, preset)
+                Finished(full, splitOutput(result.text), result.exitCode, result.millis, preset = preset)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -541,13 +558,11 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         return Finished(line, null, -1, 0, e.toString())
     }
 
-    private fun remember(line: String, typed: List<String>, result: SwetestResult) {
-        // the first line of the output repeats the command
-        val preview = result.text.lineSequence().drop(1).filter { it.isNotBlank() }.take(2).joinToString("\n") { it.take(120) }
+    private fun remember(line: String, typed: List<String>, result: SwetestResult, preset: ActivePreset?) {
         val at = System.currentTimeMillis()
         val zone = zone
         viewModelScope.launch {
-            memory.insert(RunRow(line = line, at = at, millis = result.millis, exitCode = result.exitCode, preview = preview))
+            memory.insert(RunRow(line = line, at = at, millis = result.millis, exitCode = result.exitCode, presetName = preset?.name))
             memory.trimRuns(HISTORY_LIMIT)
             // a place or a moment is kept only when swetest took the line
             if (result.exitCode == 0) {

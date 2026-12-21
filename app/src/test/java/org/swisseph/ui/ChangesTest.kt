@@ -109,4 +109,16 @@ class ChangesTest {
         assertEquals(emptyList<Change>(), Changes.possible("swetest -b1.1.2026 -p1 -fTPZ", "01.01.2026 Moon 12 ta 29'53.1054"))
         assertEquals(emptyList<Change>(), Changes.possible("swetest -b1.1.2026 -solecl -g", "partial solar\t29.03.2025\t10:47"))
     }
+
+    /** `-hor`: a row a step, the bodies one after another in it, with one value or with two */
+    @Test
+    fun horizontalRows() {
+        val one = Changes.rows("01.01.1900\tSun            \t 257.7083218\tMercury        \t 236.5500000\t\n").toList()
+        assertEquals(listOf("Sun", "Mercury"), one.map { it.body })
+        assertEquals(listOf(257.7083218, 236.55), one.map { it.value })
+        val two = Changes.rows("01.01.1900\tSun\t 257.7\t   1.0190\tMercury\t 236.5\t  -0.5000").toList()
+        assertEquals(listOf(1.019, -0.5), two.map { it.more })
+        val flat = Changes.rows("01.01.1900\tSun\t 257.7\t   1.0190").single()
+        assertEquals(1.019, flat.more!!, 0.0)
+    }
 }

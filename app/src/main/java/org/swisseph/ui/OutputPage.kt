@@ -82,8 +82,8 @@ import swisseph.R
 fun OutputPage(
     vm: CliViewModel,
     isTv: Boolean,
-    onRun: (String) -> Unit,
-    onEdit: (String) -> Unit,
+    onRun: (String, ActivePreset?) -> Unit,
+    onEdit: (String, ActivePreset?) -> Unit,
     takeFocus: Boolean = false,
     onFocusTaken: () -> Unit = {},
 ) {
@@ -95,8 +95,26 @@ fun OutputPage(
     val repeatFocus = remember { FocusRequester() }
     val inputMode = LocalInputModeManager.current
     val idle = state.running.isEmpty()
-    LaunchedEffect(takeFocus, done, idle) {
-        if (takeFocus && idle && done != null) {
+    val output = done?.output
+    // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
+    val possible = remember(done) { if (output != null) Changes.possible(done.line, output.text) else emptyList() }
+    var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
+    val zone = vm.changesZone
+    val names = changeNames()
+    val note = stringResource(
+        if (change?.transit == true) R.string.changes_note_transits else R.string.changes_note, zone.id,
+    )
+    // a table of 150 years takes a while to read: not on the main thread
+    var shown by remember(done) { mutableStateOf<Shown?>(null) }
+    LaunchedEffect(done, change, zone) {
+        val what = change
+        if (output != null) shown = withContext(Dispatchers.Default) {
+            Shown(if (what == null) output else OutputText.of(note + "\n\n" + Changes.format(output.text, what, names, zone)), what)
+        }
+    }
+    val ready = output == null || shown != null
+    LaunchedEffect(takeFocus, done, idle, ready) {
+        if (takeFocus && idle && done != null && ready) {
             if (inputMode.inputMode == InputMode.Keyboard) {
                 runCatching { (if (done.output != null) linesFocus else repeatFocus).requestFocus() }
             }
@@ -132,31 +150,23 @@ fun OutputPage(
         } else {
             Summary(done)
             Actions(
-                done,
+                shown?.text?.text.orEmpty(),
                 repeatFocus,
-                onRepeat = { onRun(done.line) },
-                onEdit = { onEdit(done.line) },
+                onRepeat = { onRun(done.line, done.preset) },
+                onEdit = { onEdit(done.line, done.preset) },
                 onSize = vm::resizeOutput,
             )
-            val output = done.output
-            if (output != null) {
-                // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
-                val possible = remember(done) { Changes.possible(done.line, output.text) }
-                var change by remember(done) { mutableStateOf(vm.presetChange?.takeIf { it in possible }) }
+            shown?.let { s ->
                 if (possible.isNotEmpty()) ChangeChips(possible, change) { change = it }
-                val names = changeNames()
-                val zone = remember { runCatching { java.time.ZoneId.of(vm.region.zone) }.getOrNull() }
-                val note = stringResource(R.string.changes_note, zone?.id ?: "UT")
-                val noteTransits = stringResource(R.string.changes_note_transits, zone?.id ?: "UT")
-                val shown = remember(done, change) {
-                    change?.let { OutputText.of((if (it.transit) noteTransits else note) + "\n\n" + Changes.format(output.text, it, names, zone)) } ?: output
-                }
                 // a new result starts at its beginning
-                key(done, change) { Lines(shown, isTv, size, linesFocus) }
+                key(done, s.change) { Lines(s.text, isTv, size, linesFocus) }
             }
         }
     }
 }
+
+/** what the page shows: the output as swetest wrote it, or only its [change]s */
+private class Shown(val text: OutputText, val change: Change?)
 
 @Composable
 private fun ChangeChips(possible: List<Change>, change: Change?, onChange: (Change?) -> Unit) {
@@ -218,6 +228,7 @@ private fun changeNames() = ChangeNames(
 @Composable
 private fun Summary(done: Finished) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        done.preset?.let { Text(it.name, Modifier.testTag("output_preset"), style = MaterialTheme.typography.titleMedium) }
         Text(
             done.line,
             fontFamily = FontFamily.Monospace,
@@ -238,10 +249,9 @@ private fun Summary(done: Finished) {
 }
 
 @Composable
-private fun Actions(done: Finished, first: FocusRequester, onRepeat: () -> Unit, onEdit: () -> Unit, onSize: (Int) -> Unit) {
+private fun Actions(text: String, first: FocusRequester, onRepeat: () -> Unit, onEdit: () -> Unit, onSize: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val text = done.output?.text.orEmpty()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) scope.launch { save(context, uri, text) }
     }

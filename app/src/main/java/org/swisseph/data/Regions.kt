@@ -79,6 +79,11 @@ val REGIONS: Map<String, RegionPlace> = mapOf(
     "zh" to RegionPlace("北京, 中国", "Asia/Shanghai", 39.916668, 116.383331, 44.0, 1010.7, 13.1),
 )
 
-/** "uk-UA" -> "uk-UA", then "uk", then "" */
-fun regionOf(language: String, country: String): RegionPlace =
-    REGIONS["$language-$country"] ?: REGIONS[language] ?: REGIONS.getValue("")
+/** the codes a device may give for the same language */
+private val SAME = mapOf("id" to "in", "nb" to "no", "nn" to "no", "fil" to "tl")
+
+/** "uk-UA" -> "uk-UA", then "uk", then "", the prime meridian */
+fun regionOf(language: String, country: String): RegionPlace {
+    val l = SAME[language] ?: language
+    return REGIONS["$l-$country"] ?: REGIONS[l] ?: REGIONS.getValue("")
+}

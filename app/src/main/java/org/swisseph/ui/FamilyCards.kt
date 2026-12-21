@@ -364,7 +364,7 @@ fun ObserverCard(s: CommandState, vm: CliViewModel) {
         add(Observer.Barycentric to stringResource(R.string.obs_bary))
         add((o as? Observer.Planetocentric ?: Observer.Planetocentric(4)) to stringResource(R.string.obs_planet))
     }
-    Choice(kinds, o) { n -> vm.change { it.copy(observer = n, place = if (n == Observer.Topocentric) it.place ?: org.swisseph.builder.Place() else it.place) } }
+    Choice(kinds, o) { n -> vm.change { it.copy(observer = n, place = if (n == Observer.Topocentric) it.place ?: vm.defaultPlace else it.place) } }
     if (o == Observer.Topocentric) Hint(stringResource(R.string.obs_topo_hint))
     if (o is Observer.Planetocentric) {
         Label(stringResource(R.string.obs_planet))

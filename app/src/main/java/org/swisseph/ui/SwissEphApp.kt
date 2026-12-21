@@ -247,25 +247,25 @@ private fun Sections(
     // a run that switches to the output takes the remote's focus there: the pressed tile is gone with its page
     var outputFocus by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val run: (String) -> Unit = { line ->
+    val run: (String, ActivePreset?) -> Unit = { line, preset ->
         // the output is what is looked at next: in a low window the keyboard would leave it three lines
         keyboard?.hide()
-        vm.run(line)
+        vm.run(line, preset)
         if (!(twoPane && section == Section.Builder) && section != Section.Output) {
             outputFocus = true
             onSection(Section.Output)
         }
     }
     var builderFocus by remember { mutableStateOf(false) }
-    val edit: (String) -> Unit = { line ->
-        vm.open(line)
+    val edit: (String, ActivePreset?) -> Unit = { line, preset ->
+        vm.open(line, preset)
         builderFocus = true
         onSection(Section.Builder)
     }
     val page: @Composable (Section) -> Unit = {
         when (it) {
             Section.Presets -> PresetsPage(vm, isTv, firstFocus, run, edit)
-            Section.Builder -> BuilderPage(vm, isTv, low, run, builderFocus) { builderFocus = false }
+            Section.Builder -> BuilderPage(vm, isTv, low, { line -> run(line, vm.activePreset) }, builderFocus) { builderFocus = false }
             Section.Output -> OutputPage(vm, isTv, run, edit, outputFocus) { outputFocus = false }
             Section.History -> HistoryPage(vm, run, edit) { onSection(Section.Builder) }
         }

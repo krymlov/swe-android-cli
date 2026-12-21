@@ -21,7 +21,9 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,6 +40,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -103,9 +106,17 @@ class CliUiTest {
     @Test
     fun presetShowsItsOutput() {
         rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_chart_now)))
-        rule.onNodeWithText(text(R.string.preset_chart_now)).performClick()
+        // the same name on the left (tropical) and on the right (sidereal)
+        val title = text(R.string.preset_chart_now)
+        rule.onAllNodesWithText(title).assertCountEquals(2)
+        rule.onAllNodesWithText(title).onFirst().performClick()
         shows("Mercury")
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
+        rule.onNodeWithTag("output_preset").assertTextContains(title)
+        // the history names the preset, and a run from there keeps the name
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        rule.waitUntil(5_000) { vm.history.value.firstOrNull()?.presetName == title }
+        assertEquals(title, vm.presetOf(vm.history.value.first())?.name)
     }
 
     /** 21.12.2026 (author): a tile has no pencil; its menu opens the preset in the builder, under its name */
@@ -113,7 +124,7 @@ class CliUiTest {
     fun aPresetMenuEditsIt() {
         val title = text(R.string.preset_chart_now)
         rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.act_more, title)).performClick()
+        rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.act_more, title)).onFirst().performClick()
         rule.onNodeWithText(text(R.string.action_edit)).performClick()
         val banner = rule.activity.getString(R.string.editing_preset_title, title)
         shows(banner)
