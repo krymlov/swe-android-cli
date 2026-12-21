@@ -147,8 +147,23 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun rename(moment: MomentRow, name: String) = remembering { update(moment.copy(name = name.trim().ifEmpty { null })) }
     fun forget(moment: MomentRow) = remembering { deleteMoment(moment.id) }
 
-    var activePreset: ActivePreset? by mutableStateOf(null)
+    var activePreset: ActivePreset? by mutableStateOf(
+        saved.get<String>(ACTIVE_PRESET_NAME)?.let { name ->
+            ActivePreset(
+                id = saved.get<Long>(ACTIVE_PRESET_ID),
+                name = name,
+                originalLine = saved.get<String>(ACTIVE_PRESET_LINE).orEmpty(),
+            )
+        }
+    )
         private set
+
+    private fun updateActivePreset(preset: ActivePreset?) {
+        activePreset = preset
+        saved[ACTIVE_PRESET_NAME] = preset?.name
+        saved[ACTIVE_PRESET_LINE] = preset?.originalLine
+        saved[ACTIVE_PRESET_ID] = preset?.id
+    }
 
     /** the place of the built-in presets: by the language and the country of the device (holidates-regions) */
     val region: RegionPlace
@@ -173,12 +188,12 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
      * the line is that preset's: otherwise "Save" would write a foreign line over it. A tile, or a run made from a [preset], brings its own.
      */
     fun open(line: String, preset: ActivePreset? = null) {
-        if (preset != null) activePreset = preset else if (activePreset?.originalLine != line) activePreset = null
+        if (preset != null) updateActivePreset(preset) else if (activePreset?.originalLine != line) updateActivePreset(null)
         edit(line)
     }
 
     fun clearActivePreset() {
-        activePreset = null
+        updateActivePreset(null)
     }
 
     fun resetActivePreset() {
@@ -198,7 +213,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                     memory.update(existing.copy(line = trimmedLine))
                 } else {
                     val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    activePreset = current.copy(id = newId, originalLine = trimmedLine)
+                    updateActivePreset(current.copy(id = newId, originalLine = trimmedLine))
                     return@launch
                 }
             } else {
@@ -207,11 +222,11 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                     memory.update(existingByName.copy(line = trimmedLine))
                 } else {
                     val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    activePreset = current.copy(id = newId, originalLine = trimmedLine)
+                    updateActivePreset(current.copy(id = newId, originalLine = trimmedLine))
                     return@launch
                 }
             }
-            activePreset = current.copy(originalLine = trimmedLine)
+            updateActivePreset(current.copy(originalLine = trimmedLine))
         }
     }
 
@@ -220,29 +235,14 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         val commandId = activePreset?.id ?: return
         viewModelScope.launch {
             memory.deleteCommand(commandId)
-            activePreset = null
+            updateActivePreset(null)
         }
     }
 
     fun generateSuggestedPresetName(baseName: String, context: android.content.Context): String {
         val builtinNames = PRESETS.map { context.getString(it.title) }.toSet()
         val userNames = commands.value.map { it.name }.toSet()
-        val allNames = builtinNames + userNames
-
-        val cleanBase = baseName.replace(Regex("""\s*\(\d+\)$"""), "").trim()
-
-        if (cleanBase !in allNames) {
-            return cleanBase
-        }
-
-        var index = 1
-        while (true) {
-            val candidate = "$cleanBase ($index)"
-            if (candidate !in allNames) {
-                return candidate
-            }
-            index++
-        }
+        return generateSuggestedPresetName(baseName, builtinNames, userNames)
     }
 
     /** "Save as preset": the line as typed, without the ephemeris the screen adds */
@@ -251,7 +251,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         val trimmedLine = line.trim()
         viewModelScope.launch {
             val newId = memory.insert(CommandRow(name = trimmedName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-            activePreset = ActivePreset(newId, trimmedName, trimmedLine, activePreset?.change)
+            updateActivePreset(ActivePreset(newId, trimmedName, trimmedLine, activePreset?.change))
         }
     }
 
@@ -580,6 +580,9 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         const val BIG_DOWNLOAD = 20L * 1000 * 1000
         private const val DRAFT = "draft"
         private const val ZONE = "zone"
+        private const val ACTIVE_PRESET_ID = "active_preset_id"
+        private const val ACTIVE_PRESET_NAME = "active_preset_name"
+        private const val ACTIVE_PRESET_LINE = "active_preset_line"
         private const val OPEN_CARD = "open_card"
         private const val LINE_OPEN = "line_open"
         private const val OUTPUT_SIZE = "output_size"
@@ -589,5 +592,17 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         private const val DEFAULT_LINE = "swetest -b1.1.2000 -ut12:00:00 -p0123456789t -fPZRS"
         private const val HISTORY_LIMIT = 200
         private const val PROGRESS_STEP = 1L shl 20
+
+        fun generateSuggestedPresetName(baseName: String, builtinNames: Set<String>, userNames: Set<String>): String {
+            val allNames = builtinNames + userNames
+            val cleanBase = baseName.replace(Regex("""\s*\(\d+\)$"""), "").trim()
+            if (cleanBase !in allNames) return cleanBase
+            var index = 1
+            while (true) {
+                val candidate = "$cleanBase ($index)"
+                if (candidate !in allNames) return candidate
+                index++
+            }
+        }
     }
 }

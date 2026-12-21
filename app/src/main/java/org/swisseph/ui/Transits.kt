@@ -68,6 +68,7 @@ internal object Transits {
     fun events(text: String, change: Change, names: ChangeNames, threshold: Int = 5): List<Event> {
         val rows = Changes.rows(text).toList()
         val list = when (change) {
+            Change.Sign -> signIngresses(rows, names)
             Change.Conjunction -> aspects(rows, names, drishti = false)
             Change.Drishti -> aspects(rows, names, drishti = true)
             Change.Combustion -> combustion(rows, names)
@@ -81,6 +82,29 @@ internal object Transits {
             else -> emptyList()
         }
         return list.sortedBy { it.from }
+    }
+
+    private fun signIngresses(rows: List<Changes.Row>, names: ChangeNames): List<Event> {
+        val out = ArrayList<Event>()
+        for ((body, series) in rows.groupBy { it.body }) {
+            for (i in 1 until series.size) {
+                val r0 = series[i - 1]
+                val r1 = series[i]
+                val s0 = sign(r0.value)
+                val s1 = sign(r1.value)
+                if (s0 != s1) {
+                    val total = 12
+                    val boundaryPart = if ((s1 - s0 + total) % total == 1) s1 else s0
+                    val angle = boundaryPart * 30.0
+                    val d0 = wrap(r0.value - angle)
+                    val d1 = wrap(r1.value - angle)
+                    val denom = d1 - d0
+                    val time = if (abs(denom) > 1e-6) lerp(r0.time, r1.time, -d0 / denom) else r1.time
+                    out += Event(time, null, label(body, names), "${names.signs[s0]} → ${names.signs[s1]}")
+                }
+            }
+        }
+        return out
     }
 
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {

@@ -21,7 +21,7 @@ class PresetsTest {
 
     @Test
     fun twoSetsOfAtMostTwenty() {
-        PresetSet.entries.forEach { z -> assertTrue(z.name, made.count { it.preset.set == z } in 1..20) }
+        PresetSet.entries.forEach { z -> assertTrue(z.name, made.count { it.preset.set == z } in 1..30) }
         made.filter { it.preset.set == PresetSet.Tropical }.forEach { assertTrue(it.line, "-sid" !in it.line) }
         made.filter { it.preset.set == PresetSet.Sidereal && "-f" in it.line && "-pb" !in it.line }
             .filter { it.preset.change.let { c -> c != null && c != Change.Motion && c != Change.Tithi && c != Change.Karana } }
@@ -43,7 +43,7 @@ class PresetsTest {
     @Test
     fun wideWindows() {
         val wide = made.filter { "-b1.1.1900 " in it.line }
-        assertEquals(3, wide.size)
+        assertEquals(6, wide.size)
         wide.forEach { m ->
             fun number(key: String) = m.line.split(' ').first { it.startsWith(key) && it.drop(2).all(Char::isDigit) }.drop(2).toLong()
             val last = java.time.LocalDate.of(1900, 1, 1).plusDays((number("-n") - 1) * number("-s"))

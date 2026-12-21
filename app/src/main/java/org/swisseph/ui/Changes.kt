@@ -232,6 +232,11 @@ object Changes {
         return s.toDoubleOrNull()
     }
 
+    private fun wrap(x: Double): Double = norm(x + 180) - 180
+
+    private fun lerp(a: LocalDateTime, b: LocalDateTime, k: Double): LocalDateTime =
+        a.plusSeconds((java.time.temporal.ChronoUnit.SECONDS.between(a, b) * k.coerceIn(0.0, 1.0)).toLong())
+
     private val DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
     private val DATE_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
     private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")

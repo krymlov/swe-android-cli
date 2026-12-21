@@ -84,13 +84,13 @@ private val TROPICAL = listOf(
         "swetest ${it.midnight(LocalDate.of(it.year, 1, 1))} -p1 -d0 -fTPl -n${(it.daysFrom(it.year, it.year + 1) - 1) * 12 + 1} -s120m -g"
     },
     Preset(R.string.preset_sun_signs_year, PresetSet.Tropical, Change.Sign) {
-        "swetest -b1.1.${it.year} -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} -g"
+        "swetest -b1.1.${it.year} -ut0:00 -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} -g"
     },
     Preset(R.string.preset_planet_signs_3y, PresetSet.Tropical, Change.Sign) {
-        "swetest -b1.1.${it.year - 1} -p023456789t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p023456789t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
     Preset(R.string.preset_retrograde_3y, PresetSet.Tropical, Change.Motion) {
-        "swetest -b1.1.${it.year - 1} -p23456789 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456789 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
     Preset(R.string.preset_sun_rise_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
     Preset(R.string.preset_moon_rise_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
@@ -121,24 +121,24 @@ private val SIDEREAL = listOf(
     Preset(R.string.preset_moon_rise_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
     Preset(R.string.preset_noon_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
     Preset(R.string.preset_sankranti_year, PresetSet.Sidereal, Change.Sign) {
-        "swetest -b1.1.${it.year} -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} $SID -g"
+        "swetest -b1.1.${it.year} -ut0:00 -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} $SID -g"
     },
     Preset(R.string.preset_graha_signs_3y, PresetSet.Sidereal, Change.Sign) {
-        "swetest -b1.1.${it.year - 1} -p023456t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p023456t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
     },
     Preset(R.string.preset_retrograde_3y, PresetSet.Sidereal, Change.Motion) {
-        "swetest -b1.1.${it.year - 1} -p23456 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
     Preset(R.string.preset_graha_nakshatras_2y, PresetSet.Sidereal, Change.Nakshatra) {
-        "swetest -b1.1.${it.year} -p023456t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year} -ut0:00 -p023456t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
     },
     Preset(R.string.preset_padas_2y, PresetSet.Sidereal, Change.Pada) {
-        "swetest -b1.1.${it.year} -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year} -ut0:00 -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
     },
     Preset(R.string.preset_solar_eclipses_3y, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
     Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
     Preset(R.string.preset_solar_eclipses_here, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
-    Preset(R.string.preset_ayanamsa_today, PresetSet.Sidereal) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -pb -fPTL -sid27" },
+    Preset(R.string.preset_ayanamsa_today, PresetSet.Sidereal) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )
 
 /**
@@ -146,41 +146,73 @@ private val SIDEREAL = listOf(
  * them (`Transits.kt`). X of an aspect is `-dX` and the birth of sade sati is `-b`: both are edited in the line.
  */
 private val TRANSITS = listOf(
+    // Tropical transits
     Preset(R.string.preset_jupiter_saturn, PresetSet.Transits, Change.Conjunction) {
-        "swetest -b1.1.$FIRST -ut0 -p6 -d5 -fTPls -n${it.century(10)} -s10 -g"
+        "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 -g"
     },
     Preset(R.string.preset_saturn_nodes, PresetSet.Transits, Change.Conjunction) {
-        "swetest -b1.1.$FIRST -ut0 -p6 -dt -fTPls -n${it.century(5)} -s5 $SID -g"
+        "swetest -b1.1.$FIRST -ut0:00 -p6 -dt -fTPls -n${it.century(5)} -s5 -g"
     },
     Preset(R.string.preset_jupiter_nodes, PresetSet.Transits, Change.Conjunction) {
-        "swetest -b1.1.$FIRST -ut0 -p5 -dt -fTPls -n${it.century(3)} -s3 $SID -g"
+        "swetest -b1.1.$FIRST -ut0:00 -p5 -dt -fTPls -n${it.century(3)} -s3 -g"
     },
     Preset(R.string.preset_same_sign, PresetSet.Transits, Change.SameSign) {
-        "swetest -b1.1.${it.past} -ut0 -p56t -fTPZ -n${it.decades(10)} -s10 $SID -g"
+        "swetest -b1.1.${it.past} -ut0:00 -p56t -fTPZ -n${it.decades(10)} -s10 -g"
     },
     Preset(R.string.preset_sun_transits_3y, PresetSet.Transits, Change.Conjunction) {
-        "swetest -b1.1.${it.year - 1} -ut0 -p23456t -d0 -fTPls -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456t -d0 -fTPls -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
     Preset(R.string.preset_saturn_drishti_3y, PresetSet.Transits, Change.Drishti) {
-        "swetest -b1.1.${it.year - 1} -ut0 -p02345t -d6 -fTPl -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p02345t -d6 -fTPl -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
     Preset(R.string.preset_combustion, PresetSet.Transits, Change.Combustion) {
-        "swetest -b1.1.${it.year - 4} -ut0 -p23456 -d0 -fTPls -n${it.daysFrom(it.year - 4, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year - 4} -ut0:00 -p23456 -d0 -fTPls -n${it.daysFrom(it.year - 4, it.year + 2)} -g"
     },
     Preset(R.string.preset_war_3y, PresetSet.Transits, Change.War) {
-        "swetest -b1.1.${it.year - 1} -ut0 -p23456 -fTPlb -n${it.daysFrom(it.year - 1, it.year + 2) * 2 - 1} -s720m $SID -g"
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPlb -n${it.daysFrom(it.year - 1, it.year + 2) * 2 - 1} -s720m -g"
     },
-    // from 1900 it would be some 600 rows, and more than the 1 MiB the app keeps of an output
     Preset(R.string.preset_exchange, PresetSet.Transits, Change.Exchange) {
-        "swetest -b1.1.${it.year - 8} -ut0 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} $SID -g"
+        "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} -g"
+    },
+    Preset(R.string.preset_sade_sati_30y, PresetSet.Transits, Change.SadeSati) {
+        "swetest ${it.current()} -p156t -fTPl -n2192 -s5 -g"
+    },
+    Preset(R.string.preset_stellium, PresetSet.Transits, Change.Stellium) {
+        "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 -g -hor"
+    },
+    // Sidereal transits
+    Preset(R.string.preset_jupiter_saturn, PresetSet.Transits, Change.Conjunction) {
+        "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 $SID -g"
+    },
+    Preset(R.string.preset_saturn_nodes, PresetSet.Transits, Change.Conjunction) {
+        "swetest -b1.1.$FIRST -ut0:00 -p6 -dt -fTPls -n${it.century(5)} -s5 $SID -g"
+    },
+    Preset(R.string.preset_jupiter_nodes, PresetSet.Transits, Change.Conjunction) {
+        "swetest -b1.1.$FIRST -ut0:00 -p5 -dt -fTPls -n${it.century(3)} -s3 $SID -g"
+    },
+    Preset(R.string.preset_same_sign, PresetSet.Transits, Change.SameSign) {
+        "swetest -b1.1.${it.past} -ut0:00 -p56t -fTPZ -n${it.decades(10)} -s10 $SID -g"
+    },
+    Preset(R.string.preset_sun_transits_3y, PresetSet.Transits, Change.Conjunction) {
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456t -d0 -fTPls -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
+    },
+    Preset(R.string.preset_saturn_drishti_3y, PresetSet.Transits, Change.Drishti) {
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p02345t -d6 -fTPl -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
+    },
+    Preset(R.string.preset_combustion, PresetSet.Transits, Change.Combustion) {
+        "swetest -b1.1.${it.year - 4} -ut0:00 -p23456 -d0 -fTPls -n${it.daysFrom(it.year - 4, it.year + 2)} $SID -g"
+    },
+    Preset(R.string.preset_war_3y, PresetSet.Transits, Change.War) {
+        "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPlb -n${it.daysFrom(it.year - 1, it.year + 2) * 2 - 1} -s720m $SID -g"
+    },
+    Preset(R.string.preset_exchange, PresetSet.Transits, Change.Exchange) {
+        "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} $SID -g"
     },
     Preset(R.string.preset_sade_sati_30y, PresetSet.Transits, Change.SadeSati) {
         "swetest ${it.current()} -p156t -fTPl -n2192 -s5 $SID -g"
     },
-    // a row of -hor is a step with all the bodies: 1900–2050 would fit the 36525 rows of swetest, but not the 1 MiB the app keeps
-    // of an output (jni/swetest_jni.h); a step of 2 days finds 76 stelliums of the 78 a step of a day finds, 5 days lose ~15 %
     Preset(R.string.preset_stellium, PresetSet.Transits, Change.Stellium) {
-        "swetest -b1.1.${it.year - 10} -ut0 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 $SID -g -hor"
+        "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 $SID -g -hor"
     },
 )
 

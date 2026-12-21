@@ -99,17 +99,16 @@ fun OutputPage(
     // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
     val possible = remember(done) { if (output != null) Changes.possible(done.line, output.text) else emptyList() }
     var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
-    val zone = vm.changesZone
     val names = changeNames()
     val note = stringResource(
-        if (change?.transit == true) R.string.changes_note_transits else R.string.changes_note, zone.id,
+        if (change?.transit == true) R.string.changes_note_transits else R.string.changes_note, "UT",
     )
     // a table of 150 years takes a while to read: not on the main thread
     var shown by remember(done) { mutableStateOf<Shown?>(null) }
-    LaunchedEffect(done, change, zone) {
+    LaunchedEffect(done, change) {
         val what = change
         if (output != null) shown = withContext(Dispatchers.Default) {
-            Shown(if (what == null) output else OutputText.of(note + "\n\n" + Changes.format(output.text, what, names, zone)), what)
+            Shown(if (what == null) output else OutputText.of(note + "\n\n" + Changes.format(output.text, what, names, null)), what)
         }
     }
     val ready = output == null || shown != null
