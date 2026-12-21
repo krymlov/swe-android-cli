@@ -80,6 +80,18 @@ private val TROPICAL = listOf(
     Preset(R.string.preset_moon_signs_month, PresetSet.Tropical, Change.Sign) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m -g"
     },
+    Preset(R.string.preset_moon_nakshatras_month, PresetSet.Tropical, Change.Nakshatra) {
+        "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m -g"
+    },
+    Preset(R.string.preset_tithis_month, PresetSet.Tropical, Change.Tithi) {
+        "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
+    },
+    Preset(R.string.preset_karanas_month, PresetSet.Tropical, Change.Karana) {
+        "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
+    },
+    Preset(R.string.preset_yogas_month, PresetSet.Tropical, Change.Yoga) {
+        "swetest ${it.midnight(it.monthStart)} -p01 -fTPl -n${it.monthHours} -s60m -g"
+    },
     Preset(R.string.preset_moon_phases_year, PresetSet.Tropical, Change.Phase) {
         "swetest ${it.midnight(LocalDate.of(it.year, 1, 1))} -p1 -d0 -fTPl -n${(it.daysFrom(it.year, it.year + 1) - 1) * 12 + 1} -s120m -g"
     },
@@ -91,6 +103,12 @@ private val TROPICAL = listOf(
     },
     Preset(R.string.preset_retrograde_3y, PresetSet.Tropical, Change.Motion) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456789 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
+    },
+    Preset(R.string.preset_graha_nakshatras_2y, PresetSet.Tropical, Change.Nakshatra) {
+        "swetest -b1.1.${it.year} -ut0:00 -p023456789t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} -g"
+    },
+    Preset(R.string.preset_padas_2y, PresetSet.Tropical, Change.Pada) {
+        "swetest -b1.1.${it.year} -ut0:00 -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} -g"
     },
     Preset(R.string.preset_sun_rise_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
     Preset(R.string.preset_moon_rise_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
@@ -105,6 +123,9 @@ private val SIDEREAL = listOf(
     Preset(R.string.preset_lagnas_today, PresetSet.Sidereal, Change.Lagna) {
         "swetest ${it.midnight(it.date)} -p0 -fTPZ -n289 -s5m -house${it.geo},W $SID -g"
     },
+    Preset(R.string.preset_moon_signs_month, PresetSet.Sidereal, Change.Sign) {
+        "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m $SID -g"
+    },
     Preset(R.string.preset_moon_nakshatras_month, PresetSet.Sidereal, Change.Nakshatra) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m $SID -g"
     },
@@ -117,9 +138,9 @@ private val SIDEREAL = listOf(
     Preset(R.string.preset_yogas_month, PresetSet.Sidereal, Change.Yoga) {
         "swetest ${it.midnight(it.monthStart)} -p01 -fTPl -n${it.monthHours} -s60m $SID -g"
     },
-    Preset(R.string.preset_sun_rise_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_moon_rise_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_noon_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
+    Preset(R.string.preset_moon_phases_year, PresetSet.Sidereal, Change.Phase) {
+        "swetest ${it.midnight(LocalDate.of(it.year, 1, 1))} -p1 -d0 -fTPl -n${(it.daysFrom(it.year, it.year + 1) - 1) * 12 + 1} -s120m $SID -g"
+    },
     Preset(R.string.preset_sankranti_year, PresetSet.Sidereal, Change.Sign) {
         "swetest -b1.1.${it.year} -ut0:00 -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} $SID -g"
     },
@@ -135,6 +156,9 @@ private val SIDEREAL = listOf(
     Preset(R.string.preset_padas_2y, PresetSet.Sidereal, Change.Pada) {
         "swetest -b1.1.${it.year} -ut0:00 -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
     },
+    Preset(R.string.preset_sun_rise_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset(R.string.preset_moon_rise_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset(R.string.preset_noon_month, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
     Preset(R.string.preset_solar_eclipses_3y, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
     Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
     Preset(R.string.preset_solar_eclipses_here, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
