@@ -1,5 +1,7 @@
 package org.swisseph
 
+import org.swisseph.ui.CliViewModel
+import androidx.lifecycle.ViewModelProvider
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
@@ -113,7 +115,13 @@ class CliUiTest {
         rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
         rule.onNodeWithContentDescription(rule.activity.getString(R.string.act_more, title)).performClick()
         rule.onNodeWithText(text(R.string.action_edit)).performClick()
-        shows(rule.activity.getString(R.string.editing_preset_title, title))
+        val banner = rule.activity.getString(R.string.editing_preset_title, title)
+        shows(banner)
+        // a built-in preset is not deleted, and a line from elsewhere (history, output) is not saved over it
+        rule.onAllNodesWithTag("delete_preset").assertCountEquals(0)
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        rule.runOnUiThread { vm.open("-b1.1.2027 -p0") }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(banner)).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun effectiveShows(text: String) = try {
@@ -223,6 +231,8 @@ class CliUiTest {
         rule.onNodeWithTag("save_preset").performScrollTo().performClick()
         write("value", "My Sun")
         rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+        // the user's own preset can be deleted
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("delete_preset").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(text(R.string.section_presets)).performClick()
         shows("My Sun")
         rule.onNodeWithText(text(R.string.presets_mine)).assertExists()

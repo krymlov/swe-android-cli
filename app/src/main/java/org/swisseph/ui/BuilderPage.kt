@@ -361,9 +361,11 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
             OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) {
                 Text(stringResource(R.string.save_preset_as))
             }
-            OutlinedButton(
+            // a built-in preset is made anew each day: only the user's own can be deleted
+            if (activePreset.id != null) OutlinedButton(
                 onClick = { vm.deleteActivePreset() },
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.testTag("delete_preset"),
             ) {
                 Text(stringResource(R.string.act_delete))
             }

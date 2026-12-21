@@ -166,6 +166,15 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         presetChange = change
     }
 
+    /**
+     * A line brought into the builder from elsewhere (history, output, a tile). The banner of the preset stays only if
+     * the line is that preset's: otherwise "Save" would write a foreign line over it.
+     */
+    fun open(line: String) {
+        if (activePreset?.originalLine != line) activePreset = null
+        edit(line)
+    }
+
     fun clearActivePreset() {
         activePreset = null
     }
@@ -204,19 +213,11 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         }
     }
 
+    /** only a preset of the user's own: a built-in one has no id and nothing to delete */
     fun deleteActivePreset() {
-        val current = activePreset ?: return
-        val commandId = current.id
-        val presetName = current.name
+        val commandId = activePreset?.id ?: return
         viewModelScope.launch {
-            if (commandId != null) {
-                memory.deleteCommand(commandId)
-            } else {
-                val existingByName = memory.commands().first().find { it.name.equals(presetName, ignoreCase = true) }
-                if (existingByName != null) {
-                    memory.deleteCommand(existingByName.id)
-                }
-            }
+            memory.deleteCommand(commandId)
             activePreset = null
         }
     }

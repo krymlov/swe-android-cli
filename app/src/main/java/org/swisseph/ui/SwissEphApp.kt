@@ -258,7 +258,7 @@ private fun Sections(
     }
     var builderFocus by remember { mutableStateOf(false) }
     val edit: (String) -> Unit = { line ->
-        vm.edit(line)
+        vm.open(line)
         builderFocus = true
         onSection(Section.Builder)
     }
