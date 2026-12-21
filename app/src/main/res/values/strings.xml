@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">SwissEph CLI</string>
+    <string name="app_name" translatable="false">Swiss Ephemeris CLI</string>
     <string name="section_presets">Presets</string>
     <string name="section_builder">Builder</string>
     <string name="section_output">Output</string>
