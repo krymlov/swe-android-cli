@@ -31,10 +31,10 @@ class ChangesTest {
         assertEquals(listOf(Change.Sign, Change.Nakshatra, Change.Pada), Changes.possible(line, nodes))
         assertEquals(
             """
-            01.01.2026             Jupiter    Ge
-            01.01.2026             true Node  Aq
-            01.01.2026             Ketu       Le
-            06.01.2026–11.01.2026  Jupiter    Ge → Cn
+            01.01.2026        Jupiter    Ge
+            01.01.2026        true Node  Aq
+            01.01.2026        Ketu       Le
+            10.01.2026 20:13  Jupiter    Ge → Cn
             """.trimIndent().lines().map { it.trimEnd() },
             Changes.format(nodes, Change.Sign, names, null).lines().map { it.trimEnd() },
         )

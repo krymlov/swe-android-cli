@@ -141,15 +141,43 @@ object Changes {
     }
 
     fun events(text: String, change: Change): List<Event> {
-        val last = HashMap<String, Pair<LocalDateTime, Int>>()
+        val last = HashMap<String, Row>()
         val order = ArrayList<Event>()
         for (row in series(text, change)) {
             val part = part(change, row.value)
             val before = last[row.body]
-            if (before == null || before.second != part) {
-                order += Event(row.body, before?.first, row.time, row.timed, before?.second, part)
+            if (before == null) {
+                order += Event(row.body, null, row.time, row.timed, null, part)
+            } else {
+                val oldPart = part(change, before.value)
+                if (oldPart != part) {
+                    val time = when {
+                        change == Change.Motion -> {
+                            val s0 = before.value
+                            val s1 = row.value
+                            val denom = s1 - s0
+                            if (kotlin.math.abs(denom) > 1e-6) lerp(before.time, row.time, -s0 / denom) else row.time
+                        }
+                        change.part != null && change != Change.Lagna -> {
+                            val p = change.part!!
+                            val total = (360.0 / p).toInt()
+                            val boundaryPart = if ((part - oldPart + total) % total == 1) part else oldPart
+                            val angle = boundaryPart * p
+                            val d0 = wrap(before.value - angle)
+                            val d1 = wrap(row.value - angle)
+                            val denom = d1 - d0
+                            if (kotlin.math.abs(denom) > 1e-6) lerp(before.time, row.time, -d0 / denom) else row.time
+                        }
+                        else -> null
+                    }
+                    if (time != null) {
+                        order += Event(row.body, null, time, true, oldPart, part)
+                    } else {
+                        order += Event(row.body, before.time, row.time, row.timed, oldPart, part)
+                    }
+                }
             }
-            last[row.body] = row.time to part
+            last[row.body] = row
         }
         return order
     }

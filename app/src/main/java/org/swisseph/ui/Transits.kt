@@ -109,7 +109,7 @@ internal object Transits {
 
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         val events = events(text, change, names, threshold)
-        val timed = Changes.rows(text).firstOrNull()?.timed ?: false
+        val timed = true
         val moments = events.map { e ->
             val a = Changes.at(e.from, timed, zone)
             if (e.to == null) a else "$a–${Changes.at(e.to, timed, zone)}"
