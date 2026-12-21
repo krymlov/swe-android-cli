@@ -48,8 +48,12 @@ class ChangeNames(
     val motion: List<String>,
     val ketu: String,
     val rahu: String = "Rahu",
+    val bodies: Map<String, String> = emptyMap(),
     val conjunction: String = "conjunction",
     val opposition: String = "opposition",
+    val sextile: String = "sextile",
+    val square: String = "square",
+    val trine: String = "trine",
     /** "drishti %d": the house from the one that looks */
     val drishtiOf: String = "drishti %d",
     val combust: String = "combust",
@@ -59,6 +63,12 @@ class ChangeNames(
     val sadeSati: String = "sade sati",
     val returned: String = "return",
 ) {
+    fun body(name: String): String = bodies[name] ?: when (name) {
+        "\u0000Ketu" -> ketu
+        "true Node", "mean Node" -> rahu
+        else -> name
+    }
+
     fun drishti(house: Int) = drishtiOf.format(house)
     fun winner(body: String) = winnerOf.format(body)
 
@@ -196,7 +206,7 @@ object Changes {
         }
     }
 
-    private fun label(body: String, names: ChangeNames) = if (body == KETU) names.ketu else body
+    private fun label(body: String, names: ChangeNames) = names.body(body)
 
     private const val KETU = "\u0000Ketu"
 

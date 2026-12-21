@@ -67,10 +67,11 @@ internal object Transits {
 
     fun events(text: String, change: Change, names: ChangeNames, threshold: Int = 5): List<Event> {
         val rows = Changes.rows(text).toList()
+        val sidereal = "-sid27" in text || "-sid" in text
         val list = when (change) {
             Change.Sign -> signIngresses(rows, names)
-            Change.Conjunction -> aspects(rows, names, drishti = false)
-            Change.Drishti -> aspects(rows, names, drishti = true)
+            Change.Conjunction -> aspects(rows, names, drishti = false, sidereal = sidereal)
+            Change.Drishti -> aspects(rows, names, drishti = true, sidereal = sidereal)
             Change.Combustion -> combustion(rows, names)
             Change.War -> war(rows, names)
             Change.SameSign -> together(rows, names, Change.Sign)
@@ -121,21 +122,36 @@ internal object Transits {
 
     // ------------------------------------------------------------------------------------------------------------------ aspects
 
-    private fun aspects(rows: List<Changes.Row>, names: ChangeNames, drishti: Boolean): List<Event> {
+    private fun aspects(rows: List<Changes.Row>, names: ChangeNames, drishti: Boolean, sidereal: Boolean): List<Event> {
         val out = ArrayList<Event>()
         for ((label, series) in rows.filter { isPair(it.body) }.groupBy { it.body }) {
             val (p, x) = pair(label) ?: continue
-            val angles = if (drishti) drishti(x) else listOf(0.0, 180.0)
-            // the other end of a node is Ketu: λ(Ketu) − λ(X) = λ(Rahu) − λ(X) + 180
-            val sides = if (drishti && isNode(p)) listOf(p to 0.0, names.ketu to 180.0) else listOf(p to 0.0)
+            val angles = if (sidereal && drishti) drishti(x) else if (!sidereal && drishti) westernAspects() else listOf(0.0, 180.0)
+            val sides = if (drishti && sidereal && isNode(p)) listOf(p to 0.0, names.ketu to 180.0) else listOf(p to 0.0)
             for ((who, shift) in sides) for (a in angles) {
                 for (t in crossings(series.map { it.time to it.value + shift }, a)) {
-                    out += if (drishti) Event(t, null, "${label(x, names)} → ${label(who, names)}", names.drishti(house(a)))
-                    else conjunction(t, p, x, a, names)
+                    out += if (drishti) {
+                        if (sidereal) Event(t, null, "${label(x, names)} → ${label(who, names)}", names.drishti(house(a)))
+                        else westernAspectEvent(t, x, who, a, names)
+                    } else conjunction(t, p, x, a, names)
                 }
             }
         }
         return out
+    }
+
+    private fun westernAspects(): List<Double> = listOf(0.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 180.0)
+
+    private fun westernAspectEvent(t: LocalDateTime, x: String, who: String, a: Double, names: ChangeNames): Event {
+        val aspectName = when (((norm(a) + 0.5).toInt()) % 360) {
+            0 -> names.conjunction
+            60, 300 -> names.sextile
+            90, 270 -> names.square
+            120, 240 -> names.trine
+            180 -> names.opposition
+            else -> "aspect ${(a + 360) % 360}°"
+        }
+        return Event(t, null, "${label(x, names)} – ${label(who, names)}", aspectName)
     }
 
     /** a node meets a body at 0 as Rahu and at 180 as Ketu: both are conjunctions */
@@ -344,7 +360,7 @@ internal object Transits {
 
     // ------------------------------------------------------------------------------------------------------------------ arithmetic
 
-    private fun label(body: String, names: ChangeNames) = if (isNode(body)) names.rahu else body
+    private fun label(body: String, names: ChangeNames) = names.body(body)
 
     private fun sign(x: Double) = floor(norm(x) / 30).toInt().coerceIn(0, 11)
 

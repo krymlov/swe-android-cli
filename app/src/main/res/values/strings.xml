@@ -572,6 +572,7 @@
     <string name="preset_graha_signs_3y">Planets through the signs</string>
     <string name="preset_graha_nakshatras_2y">Planets through the 27 constellations</string>
     <string name="preset_padas_2y">Jupiter, Saturn, Lunar Nodes by padas (3°20\')</string>
+    <string name="preset_obliquity_today">Ecliptic obliquity</string>
     <string name="preset_ayanamsa_today">Ayanamsa</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
@@ -606,6 +607,9 @@
     <string name="preset_solar_eclipses_here_sidereal">Surya grahana seen here</string>
     <string name="preset_toggle_tropical">Show Tropical presets</string>
     <string name="preset_toggle_sidereal">Show Sidereal presets</string>
+    <string name="aspect_sextile">Sextile (60°)</string>
+    <string name="aspect_square">Square (90°)</string>
+    <string name="aspect_trine">Trine (120°)</string>
     <string name="changes_only">Only the changes</string>
     <string name="changes_note">The moment lies between the two steps shown. Times and dates: %1$s.</string>
     <string name="change_sign">Signs</string>
@@ -638,6 +642,37 @@
     <string name="event_sade_sati">sade sati</string>
     <string name="event_return">return</string>
     <string name="name_ketu">Ketu</string>
+    <string name="name_sun">Sun</string>
+    <string name="name_moon">Moon</string>
+    <string name="name_mercury">Mercury</string>
+    <string name="name_venus">Venus</string>
+    <string name="name_mars">Mars</string>
+    <string name="name_jupiter">Jupiter</string>
+    <string name="name_saturn">Saturn</string>
+
+    <string name="name_sun_sidereal">Surya</string>
+    <string name="name_moon_sidereal">Chandra</string>
+    <string name="name_mercury_sidereal">Budha</string>
+    <string name="name_venus_sidereal">Shukra</string>
+    <string name="name_mars_sidereal">Mangala</string>
+    <string name="name_jupiter_sidereal">Guru</string>
+    <string name="name_saturn_sidereal">Shani</string>
+    <string name="name_ascendant_sidereal">Lagna</string>
+
+    <string-array name="names_rashis">
+        <item>Mesha</item>
+        <item>Vrishabha</item>
+        <item>Mithuna</item>
+        <item>Karka</item>
+        <item>Simha</item>
+        <item>Kanya</item>
+        <item>Tula</item>
+        <item>Vrischika</item>
+        <item>Dhanu</item>
+        <item>Makara</item>
+        <item>Kumbha</item>
+        <item>Meena</item>
+    </string-array>
     <string-array name="names_signs">
         <item>Aries</item>
         <item>Taurus</item>

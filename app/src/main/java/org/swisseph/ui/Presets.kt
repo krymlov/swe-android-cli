@@ -115,6 +115,8 @@ private val TROPICAL = listOf(
     Preset(R.string.preset_noon_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
     Preset(R.string.preset_solar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
     Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
+    Preset(R.string.preset_solar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
+    Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
     Preset(R.string.preset_solar_eclipses_here, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
 )
 
@@ -162,7 +164,6 @@ private val SIDEREAL = listOf(
     Preset(R.string.preset_solar_eclipses_3y_sidereal, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
     Preset(R.string.preset_lunar_eclipses_3y_sidereal, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
     Preset(R.string.preset_solar_eclipses_here_sidereal, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
-    Preset(R.string.preset_ayanamsa_today, PresetSet.Sidereal) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )
 
 /**
@@ -198,12 +199,10 @@ private val TRANSITS = listOf(
     Preset(R.string.preset_exchange, PresetSet.Transits, Change.Exchange) {
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} -g"
     },
-    Preset(R.string.preset_sade_sati_30y, PresetSet.Transits, Change.SadeSati) {
-        "swetest ${it.current()} -p156t -fTPl -n2192 -s5 -g"
-    },
     Preset(R.string.preset_stellium, PresetSet.Transits, Change.Stellium) {
         "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 -g -hor"
     },
+    Preset(R.string.preset_obliquity_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL" },
     // Sidereal transits
     Preset(R.string.preset_jupiter_saturn_sidereal, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 $SID -g"
@@ -232,12 +231,10 @@ private val TRANSITS = listOf(
     Preset(R.string.preset_exchange_sidereal, PresetSet.Transits, Change.Exchange) {
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_sade_sati_30y_sidereal, PresetSet.Transits, Change.SadeSati) {
-        "swetest ${it.current()} -p156t -fTPl -n2192 -s5 $SID -g"
-    },
     Preset(R.string.preset_stellium_sidereal, PresetSet.Transits, Change.Stellium) {
         "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 $SID -g -hor"
     },
+    Preset(R.string.preset_ayanamsa_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )
 
 /** sidereal first: the app is mostly opened for Jyotisha */

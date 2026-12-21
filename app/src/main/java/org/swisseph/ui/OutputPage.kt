@@ -99,7 +99,8 @@ fun OutputPage(
     // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
     val possible = remember(done) { if (output != null) Changes.possible(done.line, output.text) else emptyList() }
     var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
-    val names = changeNames()
+    val sidereal = done?.line?.let { "-sid" in it } ?: false
+    val names = changeNames(sidereal)
     val note = stringResource(
         if (change?.transit == true) R.string.changes_note_transits else R.string.changes_note, "UT",
     )
@@ -204,8 +205,8 @@ private fun changeName(c: Change) = when (c) {
 }
 
 @Composable
-private fun changeNames() = ChangeNames(
-    signs = stringArrayResource(R.array.names_signs).toList(),
+private fun changeNames(sidereal: Boolean = false) = ChangeNames(
+    signs = stringArrayResource(if (sidereal) R.array.names_rashis else R.array.names_signs).toList(),
     nakshatras = stringArrayResource(R.array.names_nakshatras).toList(),
     tithis = stringArrayResource(R.array.names_tithis).toList(),
     karanas = stringArrayResource(R.array.names_karanas).toList(),
@@ -214,8 +215,31 @@ private fun changeNames() = ChangeNames(
     motion = stringArrayResource(R.array.names_motion).toList(),
     ketu = stringResource(R.string.name_ketu),
     rahu = stringResource(R.string.name_rahu),
+    bodies = if (sidereal) mapOf(
+        "Sun" to stringResource(R.string.name_sun_sidereal),
+        "Moon" to stringResource(R.string.name_moon_sidereal),
+        "Mercury" to stringResource(R.string.name_mercury_sidereal),
+        "Venus" to stringResource(R.string.name_venus_sidereal),
+        "Mars" to stringResource(R.string.name_mars_sidereal),
+        "Jupiter" to stringResource(R.string.name_jupiter_sidereal),
+        "Saturn" to stringResource(R.string.name_saturn_sidereal),
+        "Ascendant" to stringResource(R.string.name_ascendant_sidereal),
+        "true Node" to stringResource(R.string.name_rahu),
+        "mean Node" to stringResource(R.string.name_rahu),
+    ) else mapOf(
+        "Sun" to stringResource(R.string.name_sun),
+        "Moon" to stringResource(R.string.name_moon),
+        "Mercury" to stringResource(R.string.name_mercury),
+        "Venus" to stringResource(R.string.name_venus),
+        "Mars" to stringResource(R.string.name_mars),
+        "Jupiter" to stringResource(R.string.name_jupiter),
+        "Saturn" to stringResource(R.string.name_saturn),
+    ),
     conjunction = stringResource(R.string.event_conjunction),
     opposition = stringResource(R.string.event_opposition),
+    sextile = stringResource(R.string.aspect_sextile),
+    square = stringResource(R.string.aspect_square),
+    trine = stringResource(R.string.aspect_trine),
     drishtiOf = stringResource(R.string.event_drishti),
     combust = stringResource(R.string.event_combust),
     war = stringResource(R.string.event_war),

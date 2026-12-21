@@ -166,33 +166,39 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     showEditIcon = false,
                 )
             }
-            val (transits, plain) = made.partition { it.preset.set == PresetSet.Transits }
-            listOf("plain" to plain, "transits" to transits).forEach { (key, set) ->
-                val showBoth = vm.showTropicalPresets && vm.showSiderealPresets
-                val sides = if (showBoth) {
-                    set.partition { !it.sidereal }.toList()
-                } else {
-                    listOf(set)
-                }
-                if (sides.all { it.isEmpty() }) return@forEach
-                val label: @Composable (Int) -> Unit = { sideIndex ->
-                    val isSidereal = if (showBoth) sideIndex == 1 else vm.showSiderealPresets
-                    val zodiac = stringResource(if (isSidereal) R.string.presets_sidereal else R.string.presets_tropical)
-                    Label(if (key == "transits") stringResource(R.string.presets_transits) + " · " + zodiac else zodiac)
-                }
-                if (columns == 1 || !showBoth) {
-                    sides.forEachIndexed { side, list ->
-                        item(key = "label_${key}_$side") { label(side) }
-                        items(list, key = { "${key}_${side}_${it.preset.title}" }) { tile(it) }
+            val showBoth = vm.showTropicalPresets && vm.showSiderealPresets
+            val sides = if (showBoth) {
+                listOf(
+                    made.filter { !it.sidereal },
+                    made.filter { it.sidereal },
+                )
+            } else {
+                listOf(made)
+            }
+            if (sides.all { it.isEmpty() }) return@LazyVerticalGrid
+
+            val label: @Composable (Int) -> Unit = { sideIndex ->
+                val isSidereal = if (showBoth) sideIndex == 1 else vm.showSiderealPresets
+                val zodiac = stringResource(if (isSidereal) R.string.presets_sidereal else R.string.presets_tropical)
+                Label(zodiac)
+            }
+
+            if (columns == 1 || !showBoth) {
+                sides.forEachIndexed { side, list ->
+                    if (list.isNotEmpty()) {
+                        item(key = "label_$side") { label(side) }
+                        itemsIndexed(list, key = { index, it -> "single_${side}_${index}_${it.preset.title}" }) { _, it -> tile(it) }
                     }
-                } else {
-                    val half = columns / 2
-                    sides.indices.forEach { side -> item(span = { GridItemSpan(half) }, key = "label_${key}_$side") { label(side) } }
-                    val rows = sides.maxOf { (it.size + half - 1) / half }
-                    for (row in 0 until rows) sides.forEachIndexed { side, list ->
-                        for (k in row * half until (row + 1) * half) {
-                            val m = list.getOrNull(k)
-                            item(key = "${key}_${side}_${m?.preset?.title ?: "gap$k"}") { if (m != null) tile(m) else Spacer(Modifier) }
+                }
+            } else {
+                val half = columns / 2
+                sides.indices.forEach { side -> item(span = { GridItemSpan(half) }, key = "label_$side") { label(side) } }
+                val rows = sides.maxOf { (it.size + half - 1) / half }
+                for (row in 0 until rows) sides.forEachIndexed { side, list ->
+                    for (k in row * half until (row + 1) * half) {
+                        val m = list.getOrNull(k)
+                        item(key = if (m != null) "grid_${side}_${row}_${k}_${m.preset.title}" else "gap_${side}_${row}_${k}") {
+                            if (m != null) tile(m) else Spacer(Modifier)
                         }
                     }
                 }

@@ -563,6 +563,7 @@
     <string name="preset_graha_signs_3y">Планети по знаках</string>
     <string name="preset_graha_nakshatras_2y">Планети по 27 сузір\'ям</string>
     <string name="preset_padas_2y">Юпітер, Сатурн, Місячні вузли по падах (3°20\')</string>
+    <string name="preset_obliquity_today">Нахил екліптики</string>
     <string name="preset_ayanamsa_today">Айанамша</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
@@ -570,7 +571,7 @@
     <string name="preset_jupiter_saturn_sidereal">Ґуру й Шані: з\'єднання й опозиції</string>
     <string name="preset_saturn_nodes_sidereal">Шані з Раху й Кету</string>
     <string name="preset_jupiter_nodes_sidereal">Ґуру з Раху й Кету (Ґуру-чандала)</string>
-    <string name="preset_same_sign_sidereal">Ґуру, Шані, Раху, Кету в одному раші</string>
+    <string name="preset_same_sign_sidereal">Ґуру, Шані, Раху, Кету в одному расі</string>
     <string name="preset_sun_transits_3y_sidereal">Сур\'я по ґрахах</string>
     <string name="preset_saturn_drishti_3y_sidereal">Дрішті Шані</string>
     <string name="preset_combustion_sidereal">Асту (спалення ґрах)</string>
@@ -578,25 +579,28 @@
     <string name="preset_exchange_sidereal">Парівартана й спільні накшатри</string>
     <string name="preset_sade_sati_30y_sidereal">Саде-саті й повернення Шані</string>
     <string name="preset_stellium_sidereal">Стеліуми ґрах (5 і більше)</string>
-    <string name="preset_moon_signs_month_sidereal">Чандра по 12 раші</string>
+    <string name="preset_moon_signs_month_sidereal">Чандра по 12 расі</string>
     <string name="preset_moon_nakshatras_month_sidereal">Чандра по 27 накшатрах (13°20\')</string>
     <string name="preset_tithis_month_sidereal">Відстань Чандри від Сур\'ї по 12° (Тітхі)</string>
     <string name="preset_karanas_month_sidereal">Відстань Чандри від Сур\'ї по 6° (Карани)</string>
     <string name="preset_yogas_month_sidereal">Сума Сур\'ї й Чандри по 13°20\' (Нітья-йоги)</string>
     <string name="preset_moon_phases_year_sidereal">Фази Чандри</string>
-    <string name="preset_sankranti_year_sidereal">Санкранті (Сур\'я входить у раші)</string>
-    <string name="preset_graha_signs_3y_sidereal">Ґрахи по раші</string>
+    <string name="preset_sankranti_year_sidereal">Санкранті (Сур\'я входить у расі)</string>
+    <string name="preset_graha_signs_3y_sidereal">Ґрахи по расі</string>
     <string name="preset_retrograde_3y_sidereal">Вакрі Ґрахи (ретроградність)</string>
     <string name="preset_graha_nakshatras_2y_sidereal">Ґрахи по 27 накшатрах</string>
     <string name="preset_padas_2y_sidereal">Ґуру, Шані, Вузли по падах (3°20\')</string>
     <string name="preset_sun_rise_month_sidereal">Схід і захід Сур\'ї</string>
     <string name="preset_moon_rise_month_sidereal">Схід і захід Чандри</string>
     <string name="preset_noon_month_sidereal">Полудень: Сур\'я на меридіані</string>
-    <string name="preset_solar_eclipses_3y_sidereal">Сур\'я-ґрахана (сонячні затемнення)</string>
-    <string name="preset_lunar_eclipses_3y_sidereal">Чандра-ґрахана (місячні затемнення)</string>
+    <string name="preset_solar_eclipses_3y_sidereal">Сур\'я-ґрахана (затемнення)</string>
+    <string name="preset_lunar_eclipses_3y_sidereal">Чандра-ґрахана (затемнення)</string>
     <string name="preset_solar_eclipses_here_sidereal">Сур\'я-ґрахана, видима тут</string>
     <string name="preset_toggle_tropical">Показати Тропічні пресети</string>
     <string name="preset_toggle_sidereal">Показати Сидеричні пресети</string>
+    <string name="aspect_sextile">Секстиль (60°)</string>
+    <string name="aspect_square">Квадратура (90°)</string>
+    <string name="aspect_trine">Тригон (120°)</string>
     <string name="changes_only">Лише зміни</string>
     <string name="changes_note">Момент — між двома показаними кроками. Час і дати: %1$s.</string>
     <string name="change_sign">Знаки</string>
@@ -629,6 +633,37 @@
     <string name="event_sade_sati">саде-саті</string>
     <string name="event_return">повернення</string>
     <string name="name_ketu">Кету</string>
+    <string name="name_sun">Сонце</string>
+    <string name="name_moon">Місяць</string>
+    <string name="name_mercury">Меркурій</string>
+    <string name="name_venus">Венера</string>
+    <string name="name_mars">Марс</string>
+    <string name="name_jupiter">Юпітер</string>
+    <string name="name_saturn">Сатурн</string>
+
+    <string name="name_sun_sidereal">Сур\'я</string>
+    <string name="name_moon_sidereal">Чандра</string>
+    <string name="name_mercury_sidereal">Будха</string>
+    <string name="name_venus_sidereal">Шукра</string>
+    <string name="name_mars_sidereal">Манґала</string>
+    <string name="name_jupiter_sidereal">Ґуру</string>
+    <string name="name_saturn_sidereal">Шані</string>
+    <string name="name_ascendant_sidereal">Лаґна</string>
+
+    <string-array name="names_rashis">
+        <item>Меша</item>
+        <item>Врішабха</item>
+        <item>Мітхуна</item>
+        <item>Карка</item>
+        <item>Сімха</item>
+        <item>Канья</item>
+        <item>Тула</item>
+        <item>Врішчіка</item>
+        <item>Дхану</item>
+        <item>Макара</item>
+        <item>Кумбха</item>
+        <item>Міна</item>
+    </string-array>
     <string-array name="names_signs">
         <item>Овен</item>
         <item>Телець</item>
