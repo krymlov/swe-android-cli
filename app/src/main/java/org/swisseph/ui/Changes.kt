@@ -1,0 +1,249 @@
+package org.swisseph.ui
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import kotlin.math.floor
+
+/**
+ * "Only the changes" of a table that swetest prints with a step: swetest does not look for the moment a body enters a sign or
+ * a nakshatra, so the screen keeps the first row of each body and the rows where its sign, nakshatra, pada, direction,
+ * tithi, karana, yoga or phase is no longer the one of the step before. The moment lies between the two steps.
+ *
+ * Reads only the tab-separated rows of `-g`: the time (`-fT`), the body (`-fP`) and one value — `Z` (sign, degrees,
+ * minutes, seconds), `l` (decimal degrees) or `s` (speed). Nakshatras, tithis and the rest are plain arithmetic on the
+ * longitude; with `-sid…` they are sidereal.
+ */
+enum class Change {
+    Sign, Nakshatra, Pada, Motion, Tithi, Karana, Yoga, Phase, Lagna,
+
+    /** 21.12.2026, the "Transits" presets (`Transits.kt`): events of two or more bodies, not the parts of one */
+    Conjunction, Drishti, Combustion, War, SameSign, SameNakshatra, Exchange, Stellium, SadeSati, Return;
+
+    val transit: Boolean get() = ordinal >= Conjunction.ordinal
+
+    /** the size of one part of the circle, null for [Motion] and the transits */
+    val part: Double?
+        get() = when (this) {
+            Sign, Lagna -> 30.0
+            Nakshatra, Yoga -> 360.0 / 27
+            Pada -> 360.0 / 108
+            Tithi -> 12.0
+            Karana -> 6.0
+            Phase -> 90.0
+            else -> null
+        }
+}
+
+/** the names the screen shows; [tithis] 30, [karanas] 11 (7 movable, then the 4 fixed ones), [motion] direct and retrograde */
+class ChangeNames(
+    val signs: List<String>,
+    val nakshatras: List<String>,
+    val tithis: List<String>,
+    val karanas: List<String>,
+    val yogas: List<String>,
+    val phases: List<String>,
+    val motion: List<String>,
+    val ketu: String,
+    val rahu: String = "Rahu",
+    val conjunction: String = "conjunction",
+    val opposition: String = "opposition",
+    /** "drishti %d": the house from the one that looks */
+    val drishtiOf: String = "drishti %d",
+    val combust: String = "combust",
+    val war: String = "graha yuddha",
+    /** "%s wins" */
+    val winnerOf: String = "%s wins",
+    val sadeSati: String = "sade sati",
+    val returned: String = "return",
+) {
+    fun drishti(house: Int) = drishtiOf.format(house)
+    fun winner(body: String) = winnerOf.format(body)
+
+    fun of(change: Change, part: Int): String = when (change) {
+        Change.Sign, Change.Lagna -> signs[part]
+        Change.Nakshatra -> nakshatras[part]
+        Change.Pada -> "${nakshatras[part / 4]} ${part % 4 + 1}"
+        Change.Motion -> motion[part]
+        Change.Tithi -> tithis[part]
+        Change.Karana -> karanas[karana(part)]
+        Change.Yoga -> yogas[part]
+        Change.Phase -> phases[part]
+        else -> ""
+    }
+
+    /** 60 half-tithis: Kimstughna, then Bava … Vishti eight times, then Shakuni, Chatushpada, Naga */
+    private fun karana(half: Int): Int = when (half) {
+        0 -> 10
+        57 -> 7
+        58 -> 8
+        59 -> 9
+        else -> (half - 1) % 7
+    }
+}
+
+object Changes {
+    private val SIGNS = listOf("ar", "ta", "ge", "cn", "le", "vi", "li", "sc", "sa", "cp", "aq", "pi")
+    private val ZODIAC = Regex("""^(\d+)\s+([a-z]{2})\s+(\d+)'\s*([\d.]+)""")
+    private val TIME = Regex("""^(\d{1,2})\.(\d{1,2})\.(-?\d+)(?:\s+(\d{1,2}):(\d{2}):(\d{2})(?:\.\d+)?)?""")
+    private const val ELONGATION = "Moo-Sun"
+    private const val ASCENDANT = "Ascendant"
+    private const val YOGA = "Sun+Moon"
+
+    /** [more] — the column after [value]: the speed of `-fTPls`, the latitude of `-fTPlb` */
+    internal class Row(val time: LocalDateTime, val timed: Boolean, val body: String, val value: Double, val more: Double?)
+
+    class Event(val body: String, val from: LocalDateTime?, val to: LocalDateTime, val timed: Boolean, val old: Int?, val new: Int)
+
+    /**
+     * What a run of [line] allows: `-g`, and `-f` of exactly a time, a body and one of `Z`, `l`, `s`. Empty otherwise, and
+     * when [text] has no such row.
+     */
+    fun possible(line: String, text: String): List<Change> {
+        val args = line.split(Regex("\\s+"))
+        if (args.none { it.startsWith("-g") }) return emptyList()
+        val format = args.lastOrNull { it.startsWith("-f") }?.removePrefix("-f") ?: return emptyList()
+        if (format.length !in 3..4 || format[0] != 'T' || format[1] != 'P') return emptyList()
+        val columns = format.substring(2)
+        val rows = rows(text).take(400).toList()
+        if (rows.isEmpty()) return emptyList()
+        val bodies = rows.map { it.body }.toSet()
+        val pairs = bodies.all { Transits.isPair(it) }
+        return when {
+            ELONGATION in bodies && columns.length == 1 && columns in "Zl" -> listOf(Change.Tithi, Change.Karana, Change.Phase)
+            // -dX: the differences λ(p) − λ(X)
+            pairs && columns[0] == 'l' ->
+                listOf(Change.Conjunction, Change.Drishti) + listOfNotNull(Change.Combustion.takeIf { columns == "ls" && Transits.canBurn(bodies) })
+            pairs -> emptyList()
+            columns == "s" -> listOf(Change.Motion)
+            columns == "lb" -> listOfNotNull(Change.War.takeIf { Transits.canFight(bodies) }, Change.Sign)
+            columns.length != 1 || columns !in "Zl" -> emptyList()
+            ASCENDANT in bodies -> listOf(Change.Lagna)
+            "Sun" in bodies && "Moon" in bodies && bodies.size == 2 -> listOf(Change.Yoga, Change.Nakshatra)
+            else -> listOf(Change.Sign, Change.Nakshatra, Change.Pada) + several(bodies)
+        }
+    }
+
+    /** what four bodies or more (Ketu counted) allow: two in a sign or a nakshatra, an exchange, a stellium; sade sati with the Moon and Saturn */
+    private fun several(bodies: Set<String>): List<Change> {
+        val n = bodies.count { !it.startsWith("house") } + bodies.count { Transits.isNode(it) }
+        if (n < 4) return emptyList()
+        return listOfNotNull(
+            Change.SadeSati.takeIf { "Moon" in bodies && "Saturn" in bodies },
+            Change.Return.takeIf { "Moon" in bodies && "Saturn" in bodies },
+            Change.SameSign,
+            Change.SameNakshatra,
+            Change.Exchange.takeIf { Transits.hasLords(bodies) },
+            Change.Stellium.takeIf { n >= 5 },
+        )
+    }
+
+    fun events(text: String, change: Change): List<Event> {
+        val last = HashMap<String, Pair<LocalDateTime, Int>>()
+        val order = ArrayList<Event>()
+        for (row in series(text, change)) {
+            val part = part(change, row.value)
+            val before = last[row.body]
+            if (before == null || before.second != part) {
+                order += Event(row.body, before?.first, row.time, row.timed, before?.second, part)
+            }
+            last[row.body] = row.time to part
+        }
+        return order
+    }
+
+    /** the events as text: one row each, the moment in [zone] when swetest printed a time (else the UT date) */
+    fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
+        if (change.transit) return Transits.format(text, change, names, zone, threshold)
+        val events = events(text, change)
+        val moments = events.map { e -> if (e.from == null) at(e.to, e.timed, zone) else between(e.from, e.to, e.timed, zone) }
+        val first = moments.maxOfOrNull { it.length } ?: 0
+        val width = events.maxOfOrNull { label(it.body, names).length } ?: 0
+        return events.indices.joinToString("\n") { i ->
+            val e = events[i]
+            val what = if (e.old == null) names.of(change, e.new) else "${names.of(change, e.old)} → ${names.of(change, e.new)}"
+            "${moments[i].padEnd(first)}  ${label(e.body, names).padEnd(width)}  $what"
+        }
+    }
+
+    private fun label(body: String, names: ChangeNames) = if (body == KETU) names.ketu else body
+
+    private const val KETU = "\u0000Ketu"
+
+    private fun part(change: Change, value: Double): Int = when (change) {
+        Change.Motion -> if (value < 0) 1 else 0
+        else -> {
+            val p = change.part!!
+            val n = (360.0 / p).toInt()
+            (floor(norm(value) / p).toInt()).coerceIn(0, n - 1)
+        }
+    }
+
+    private fun norm(x: Double): Double = ((x % 360.0) + 360.0) % 360.0
+
+    /** the rows the change needs: the Ascendant, the elongation, the sum for a yoga; Ketu next to a node */
+    private fun series(text: String, change: Change): Sequence<Row> {
+        val all = rows(text)
+        return when (change) {
+            Change.Lagna -> all.filter { it.body == ASCENDANT }
+            Change.Tithi, Change.Karana, Change.Phase -> all.filter { it.body == ELONGATION }
+            Change.Yoga -> sequence {
+                var sun: Row? = null
+                for (r in all) when (r.body) {
+                    "Sun" -> sun = r
+                    "Moon" -> sun?.takeIf { it.time == r.time }?.let { yield(Row(r.time, r.timed, YOGA, it.value + r.value, null)) }
+                }
+            }
+            Change.Motion -> all
+            else -> if (change.transit) emptySequence() else all.filter { !it.body.startsWith("house") }.flatMap { r ->
+                if (r.body.endsWith("Node")) sequenceOf(r, Row(r.time, r.timed, KETU, r.value + 180, null)) else sequenceOf(r)
+            }
+        }
+    }
+
+    internal fun rows(text: String): Sequence<Row> = text.lineSequence().mapNotNull { line ->
+        val f = line.split('\t')
+        if (f.size < 3) return@mapNotNull null
+        val t = TIME.find(f[0].trim()) ?: return@mapNotNull null
+        val (d, m, y) = Triple(t.groupValues[1].toInt(), t.groupValues[2].toInt(), t.groupValues[3].toInt())
+        val timed = t.groupValues[4].isNotEmpty()
+        val time = runCatching {
+            LocalDate.of(y, m, d).atTime(
+                if (timed) t.groupValues[4].toInt() else 0,
+                if (timed) t.groupValues[5].toInt() else 0,
+                if (timed) t.groupValues[6].toInt() else 0,
+            )
+        }.getOrNull() ?: return@mapNotNull null
+        val v = value(f[2].trim()) ?: return@mapNotNull null
+        Row(time, timed, f[1].trim(), v, f.getOrNull(3)?.trim()?.toDoubleOrNull())
+    }
+
+    private fun value(s: String): Double? {
+        ZODIAC.find(s)?.let { z ->
+            val sign = SIGNS.indexOf(z.groupValues[2]).takeIf { it >= 0 } ?: return null
+            return sign * 30 + z.groupValues[1].toInt() + z.groupValues[3].toInt() / 60.0 + z.groupValues[4].toDouble() / 3600.0
+        }
+        return s.toDoubleOrNull()
+    }
+
+    private val DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+    private val DATE_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+    private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
+
+    private fun local(t: LocalDateTime, zone: ZoneId?): LocalDateTime =
+        if (zone == null) t else t.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDateTime()
+
+    internal fun at(t: LocalDateTime, timed: Boolean, zone: ZoneId?): String =
+        if (timed) local(t, zone).format(DATE_TIME) else t.format(DATE)
+
+    /** "21.12.2026 05:10–05:15", "05.01.2026–06.01.2026" */
+    private fun between(a: LocalDateTime, b: LocalDateTime, timed: Boolean, zone: ZoneId?): String {
+        if (!timed) return "${a.format(DATE)}–${b.format(DATE)}"
+        val x = local(a, zone)
+        val y = local(b, zone)
+        return if (x.toLocalDate() == y.toLocalDate()) "${x.format(DATE_TIME)}–${y.format(CLOCK)}"
+        else "${x.format(DATE_TIME)}–${y.format(DATE_TIME)}"
+    }
+}

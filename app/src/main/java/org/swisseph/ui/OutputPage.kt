@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -57,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -134,11 +138,82 @@ fun OutputPage(
                 onEdit = { onEdit(done.line) },
                 onSize = vm::resizeOutput,
             )
-            // a new result starts at its beginning
-            if (done.output != null) key(done) { Lines(done.output, isTv, size, linesFocus) }
+            val output = done.output
+            if (output != null) {
+                // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
+                val possible = remember(done) { Changes.possible(done.line, output.text) }
+                var change by remember(done) { mutableStateOf(vm.presetChange?.takeIf { it in possible }) }
+                if (possible.isNotEmpty()) ChangeChips(possible, change) { change = it }
+                val names = changeNames()
+                val zone = remember { runCatching { java.time.ZoneId.of(vm.region.zone) }.getOrNull() }
+                val note = stringResource(R.string.changes_note, zone?.id ?: "UT")
+                val noteTransits = stringResource(R.string.changes_note_transits, zone?.id ?: "UT")
+                val shown = remember(done, change) {
+                    change?.let { OutputText.of((if (it.transit) noteTransits else note) + "\n\n" + Changes.format(output.text, it, names, zone)) } ?: output
+                }
+                // a new result starts at its beginning
+                key(done, change) { Lines(shown, isTv, size, linesFocus) }
+            }
         }
     }
 }
+
+@Composable
+private fun ChangeChips(possible: List<Change>, change: Change?, onChange: (Change?) -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("changes"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.changes_only), style = MaterialTheme.typography.labelMedium)
+        possible.forEach { c ->
+            FilterChip(selected = c == change, onClick = { onChange(if (c == change) null else c) }, label = { Text(stringResource(changeName(c))) })
+        }
+    }
+}
+
+private fun changeName(c: Change) = when (c) {
+    Change.Sign -> R.string.change_sign
+    Change.Nakshatra -> R.string.change_nakshatra
+    Change.Pada -> R.string.change_pada
+    Change.Motion -> R.string.change_motion
+    Change.Tithi -> R.string.change_tithi
+    Change.Karana -> R.string.change_karana
+    Change.Yoga -> R.string.change_yoga
+    Change.Phase -> R.string.change_phase
+    Change.Lagna -> R.string.change_lagna
+    Change.Conjunction -> R.string.change_conjunction
+    Change.Drishti -> R.string.change_drishti
+    Change.Combustion -> R.string.change_combustion
+    Change.War -> R.string.change_war
+    Change.SameSign -> R.string.change_same_sign
+    Change.SameNakshatra -> R.string.change_same_nakshatra
+    Change.Exchange -> R.string.change_exchange
+    Change.Stellium -> R.string.change_stellium
+    Change.SadeSati -> R.string.change_sade_sati
+    Change.Return -> R.string.change_return
+}
+
+@Composable
+private fun changeNames() = ChangeNames(
+    signs = stringArrayResource(R.array.names_signs).toList(),
+    nakshatras = stringArrayResource(R.array.names_nakshatras).toList(),
+    tithis = stringArrayResource(R.array.names_tithis).toList(),
+    karanas = stringArrayResource(R.array.names_karanas).toList(),
+    yogas = stringArrayResource(R.array.names_yogas).toList(),
+    phases = stringArrayResource(R.array.names_phases).toList(),
+    motion = stringArrayResource(R.array.names_motion).toList(),
+    ketu = stringResource(R.string.name_ketu),
+    rahu = stringResource(R.string.name_rahu),
+    conjunction = stringResource(R.string.event_conjunction),
+    opposition = stringResource(R.string.event_opposition),
+    drishtiOf = stringResource(R.string.event_drishti),
+    combust = stringResource(R.string.event_combust),
+    war = stringResource(R.string.event_war),
+    winnerOf = stringResource(R.string.event_winner),
+    sadeSati = stringResource(R.string.event_sade_sati),
+    returned = stringResource(R.string.event_return),
+)
 
 @Composable
 private fun Summary(done: Finished) {

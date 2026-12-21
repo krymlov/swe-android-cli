@@ -45,26 +45,6 @@
     <string name="file_imported">доданий</string>
     <string name="import_done">Імпортовано: %1$s</string>
     <string name="import_failed">Не імпортовано: %1$s (%2$s)</string>
-    <string name="preset_needs">потрібен %1$s</string>
-    <string name="preset_bodies_1900">Планети 1 січня 1900</string>
-    <string name="preset_mercury_15">Меркурій, 15 кроків по 2 дні</string>
-    <string name="preset_mercury_csv">Меркурій, через кому</string>
-    <string name="preset_aldebaran">Зоря Альдебаран</string>
-    <string name="preset_moon_sun">Місяць мінус Сонце, 10 днів</string>
-    <string name="preset_houses_koch">Планети й доми Коха</string>
-    <string name="preset_saturn_chiron">Середні точки Сатурна й Хірона</string>
-    <string name="preset_table_2016">Таблиця на 2016 рік, щодня</string>
-    <string name="preset_sid27">Сидерична карта, True Citra</string>
-    <string name="preset_sid1">Сидерична карта, Лахірі</string>
-    <string name="preset_jh_panchanga">Панчанга на місяць, True Chitra</string>
-    <string name="preset_jh_grahas">Ґрахи та Лаґна, True Chitra</string>
-    <string name="preset_ayanamsa_nonut">Айанамша Лахірі без нутації</string>
-    <string name="preset_ayanamsa">Айанамша Лахірі</string>
-    <string name="preset_eros">Астероїд 433 Ерос</string>
-    <string name="preset_jpl_17000">JPL, рік 17000</string>
-    <string name="preset_testaa95">Тест AA 1995</string>
-    <string name="preset_testaa96">Тест AA 1996</string>
-    <string name="preset_testaa97">Тест AA 1997</string>
     <string name="about_se_title">Про Swiss Ephemeris</string>
     <string name="about_se_text">Swiss Ephemeris (SE) — набір інструментів для розробників астрологічних програм (на GitHub).</string>
     <string name="about_astro_text">SWISS EPHEMERIS — високоточна ефемерида Astrodienst, що здебільшого спирається на ефемериди DExxx лабораторії JPL NASA. Перший випуск 1997 року ґрунтувався на DE405/406; від версії 2.00 (лютий 2014) — на DE431, яку JPL випустила у вересні 2013.</string>
@@ -469,21 +449,8 @@
     <string name="eye_optics">Оптику (-opt) змінюють у рядку.</string>
     <string name="eye_optics_short">оптика</string>
     <!-- stage 5: a preset for each task -->
-    <string name="preset_solecl">Сонячні затемнення з 2027 року</string>
-    <string name="preset_solecl_local">Сонячні затемнення, видимі з Києва</string>
-    <string name="preset_lunecl">Місячні затемнення з 2027 року</string>
-    <string name="preset_occult">Місяць закриває Венеру</string>
-    <string name="preset_rise">Схід і захід Сонця в Києві, тиждень</string>
-    <string name="preset_rise_hindu">Індійський схід Сонця в Делі, тиждень</string>
-    <string name="preset_metr">Сонце на меридіані Києва</string>
-    <string name="preset_hev">Геліакальний схід Венери, Київ</string>
-    <string name="preset_orbel">Орбітальні елементи планет</string>
-    <string name="preset_ay_year">Айанамша Лахірі щомісяця</string>
-    <string name="preset_houses_w">Доми цілими знаками, Київ</string>
-    <string name="preset_helio">Геліоцентричні планети</string>
     <!-- stage 6: memory -->
     <string name="presets_mine">Мої</string>
-    <string name="presets_builtin">Приклади</string>
     <string name="pinned">закріплено</string>
     <string name="hist_runs">Запуски</string>
     <string name="hist_places">Місця</string>
@@ -558,4 +525,202 @@
     <string name="note_MissingYears">Потрібні файли за %1$s; без них swetest рахує за Moshier</string>
     <string name="about_net_title">Мережа й приватність</string>
     <string name="about_net_text">Застосунок звертається до мережі лише тоді, коли ви завантажуєте файли ефемерид (з github.com, ephe.scryr.io чи ssd.jpl.nasa.gov) або шукаєте місце за назвою. Сервери файлів бачать вашу IP-адресу й назву файлу, але не ваші команди.</string>
+
+    <!-- 21.12.2026: two sets of presets made for today, and "only the changes" -->
+    <string name="presets_sidereal">Сидеричні, True Chitra</string>
+    <string name="presets_tropical">Тропічні</string>
+    <string name="presets_transits">Транзити</string>
+    <string name="preset_jupiter_saturn">Юпітер і Сатурн: з\'єднання й опозиції, 10 років тому — 20 наперед</string>
+    <string name="preset_saturn_nodes">Сатурн із Раху й Кету, 10 років тому — 20 наперед</string>
+    <string name="preset_jupiter_nodes">Юпітер із Раху й Кету (Ґуру-чандала), 10 років тому — 20 наперед</string>
+    <string name="preset_same_sign">Юпітер, Сатурн, Раху, Кету в одному знаку, 10 років тому — 20 наперед</string>
+    <string name="preset_sun_transits_3y">Сонце по планетах, минулий–наступний рік</string>
+    <string name="preset_saturn_drishti_3y">Дрішті Сатурна, минулий–наступний рік</string>
+    <string name="preset_combustion_3y">Асту (спалення), минулий–наступний рік</string>
+    <string name="preset_war_3y">Ґраха-юддха, минулий–наступний рік</string>
+    <string name="preset_exchange_3y">Парівартана й спільні накшатри, минулий–наступний рік</string>
+    <string name="preset_sade_sati_30y">Саде-саті й повернення, 30 років від дати в рядку</string>
+    <string name="preset_stellium">Стеліуми з 5 і більше, 4 роки тому — 9 наперед</string>
+    <string name="preset_chart_now">Карта на зараз</string>
+    <string name="preset_ascendants_today">Асценденти на сьогодні</string>
+    <string name="preset_lagnas_today">Лаґни на сьогодні</string>
+    <string name="preset_moon_signs_month">Місяць по знаках, цей місяць</string>
+    <string name="preset_moon_phases_year">Фази Місяця, цей рік</string>
+    <string name="preset_sun_signs_year">Сонце входить у знаки, цей рік</string>
+    <string name="preset_planet_signs_3y">Планети по знаках, минулий–наступний рік</string>
+    <string name="preset_retrograde_3y">Ретроградні планети, минулий–наступний рік</string>
+    <string name="preset_sun_rise_month">Схід і захід Сонця, цей місяць</string>
+    <string name="preset_moon_rise_month">Схід і захід Місяця, цей місяць</string>
+    <string name="preset_noon_month">Полудень: Сонце на меридіані, цей місяць</string>
+    <string name="preset_solar_eclipses_3y">Сонячні затемнення з минулого року</string>
+    <string name="preset_lunar_eclipses_3y">Місячні затемнення з минулого року</string>
+    <string name="preset_solar_eclipses_here">Сонячні затемнення, видимі тут</string>
+    <string name="preset_moon_nakshatras_month">Місяць по накшатрах, цей місяць</string>
+    <string name="preset_tithis_month">Тітхі, цей місяць</string>
+    <string name="preset_karanas_month">Карани, цей місяць</string>
+    <string name="preset_yogas_month">Нітья-йоги, цей місяць</string>
+    <string name="preset_sankranti_year">Санкранті, цей рік</string>
+    <string name="preset_graha_signs_3y">Ґрахи по знаках, минулий–наступний рік</string>
+    <string name="preset_graha_nakshatras_2y">Ґрахи по накшатрах, цей і наступний рік</string>
+    <string name="preset_padas_2y">Юпітер, Сатурн, Раху, Кету по падах, цей і наступний рік</string>
+    <string name="preset_ayanamsa_today">Айанамша True Chitra сьогодні</string>
+    <string name="changes_only">Лише зміни</string>
+    <string name="changes_note">Момент — між двома показаними кроками. Час: %1$s; дати без часу — за UT.</string>
+    <string name="change_sign">Знаки</string>
+    <string name="change_nakshatra">Накшатри</string>
+    <string name="change_pada">Пади</string>
+    <string name="change_motion">Напрям руху</string>
+    <string name="change_tithi">Тітхі</string>
+    <string name="change_karana">Карани</string>
+    <string name="change_yoga">Йоги</string>
+    <string name="change_phase">Фази</string>
+    <string name="change_lagna">Лаґна</string>
+    <string name="changes_note_transits">Моменти аспектів і межі періодів — інтерполяція між двома кроками; періоди без відстані (знак, накшатра) кінчаються на кроці. Час: %1$s; дати без часу — за UT.</string>
+    <string name="change_conjunction">З\'єднання</string>
+    <string name="change_drishti">Дрішті</string>
+    <string name="change_combustion">Асту</string>
+    <string name="change_war">Ґраха-юддха</string>
+    <string name="change_same_sign">Один знак</string>
+    <string name="change_same_nakshatra">Одна накшатра</string>
+    <string name="change_exchange">Парівартана</string>
+    <string name="change_stellium">Стеліум</string>
+    <string name="change_sade_sati">Саде-саті</string>
+    <string name="change_return">Повернення</string>
+    <string name="name_rahu">Раху</string>
+    <string name="event_conjunction">з\'єднання</string>
+    <string name="event_opposition">опозиція</string>
+    <string name="event_drishti">дрішті %1$d</string>
+    <string name="event_combust">асту</string>
+    <string name="event_war">ґраха-юддха</string>
+    <string name="event_winner">перемагає %1$s</string>
+    <string name="event_sade_sati">саде-саті</string>
+    <string name="event_return">повернення</string>
+    <string name="name_ketu">Кету</string>
+    <string-array name="names_signs">
+        <item>Овен</item>
+        <item>Телець</item>
+        <item>Близнята</item>
+        <item>Рак</item>
+        <item>Лев</item>
+        <item>Діва</item>
+        <item>Терези</item>
+        <item>Скорпіон</item>
+        <item>Стрілець</item>
+        <item>Козеріг</item>
+        <item>Водолій</item>
+        <item>Риби</item>
+    </string-array>
+    <string-array name="names_nakshatras">
+        <item>Ашвіні</item>
+        <item>Бхарані</item>
+        <item>Кріттіка</item>
+        <item>Рохіні</item>
+        <item>Мріґашира</item>
+        <item>Ардра</item>
+        <item>Пунарвасу</item>
+        <item>Пушья</item>
+        <item>Ашлеша</item>
+        <item>Маґха</item>
+        <item>Пурва Пхалґуні</item>
+        <item>Уттара Пхалґуні</item>
+        <item>Хаста</item>
+        <item>Чітра</item>
+        <item>Сваті</item>
+        <item>Вішакха</item>
+        <item>Анурадха</item>
+        <item>Джйештха</item>
+        <item>Мула</item>
+        <item>Пурва Ашадха</item>
+        <item>Уттара Ашадха</item>
+        <item>Шравана</item>
+        <item>Дханіштха</item>
+        <item>Шатабхіша</item>
+        <item>Пурва Бхадрапада</item>
+        <item>Уттара Бхадрапада</item>
+        <item>Реваті</item>
+    </string-array>
+    <string-array name="names_karanas">
+        <item>Бава</item>
+        <item>Балава</item>
+        <item>Каулава</item>
+        <item>Тайтіла</item>
+        <item>Ґараджа</item>
+        <item>Ваніджа</item>
+        <item>Вішті</item>
+        <item>Шакуні</item>
+        <item>Чатушпада</item>
+        <item>Наґа</item>
+        <item>Кімстуґхна</item>
+    </string-array>
+    <string-array name="names_yogas">
+        <item>Вішкамбха</item>
+        <item>Пріті</item>
+        <item>Аюшман</item>
+        <item>Саубхаґ\'я</item>
+        <item>Шобхана</item>
+        <item>Атіґанда</item>
+        <item>Сукарма</item>
+        <item>Дхріті</item>
+        <item>Шула</item>
+        <item>Ґанда</item>
+        <item>Вріддхі</item>
+        <item>Дхрува</item>
+        <item>В\'яґхата</item>
+        <item>Харшана</item>
+        <item>Ваджра</item>
+        <item>Сіддхі</item>
+        <item>В\'ятіпата</item>
+        <item>Варіяна</item>
+        <item>Паріґха</item>
+        <item>Шіва</item>
+        <item>Сіддха</item>
+        <item>Садхья</item>
+        <item>Шубха</item>
+        <item>Шукла</item>
+        <item>Брахма</item>
+        <item>Індра</item>
+        <item>Вайдхріті</item>
+    </string-array>
+    <string-array name="names_phases">
+        <item>Молодик</item>
+        <item>Перша чверть</item>
+        <item>Повня</item>
+        <item>Остання чверть</item>
+    </string-array>
+    <string-array name="names_motion">
+        <item>прямий</item>
+        <item>ретроградний</item>
+    </string-array>
+    <string-array name="names_tithis">
+        <item>Шукла Пратіпада</item>
+        <item>Шукла Двітія</item>
+        <item>Шукла Трітія</item>
+        <item>Шукла Чатуртхі</item>
+        <item>Шукла Панчамі</item>
+        <item>Шукла Шаштхі</item>
+        <item>Шукла Саптамі</item>
+        <item>Шукла Аштамі</item>
+        <item>Шукла Навамі</item>
+        <item>Шукла Дашамі</item>
+        <item>Шукла Екадаші</item>
+        <item>Шукла Двадаші</item>
+        <item>Шукла Трайодаші</item>
+        <item>Шукла Чатурдаші</item>
+        <item>Пурніма</item>
+        <item>Крішна Пратіпада</item>
+        <item>Крішна Двітія</item>
+        <item>Крішна Трітія</item>
+        <item>Крішна Чатуртхі</item>
+        <item>Крішна Панчамі</item>
+        <item>Крішна Шаштхі</item>
+        <item>Крішна Саптамі</item>
+        <item>Крішна Аштамі</item>
+        <item>Крішна Навамі</item>
+        <item>Крішна Дашамі</item>
+        <item>Крішна Екадаші</item>
+        <item>Крішна Двадаші</item>
+        <item>Крішна Трайодаші</item>
+        <item>Крішна Чатурдаші</item>
+        <item>Амавасья</item>
+    </string-array>
 </resources>

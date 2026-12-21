@@ -1,0 +1,112 @@
+package org.swisseph.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.ZoneId
+
+/** the rows are swetest 2.10.04 output (`-g`, tab-separated), cut short */
+class ChangesTest {
+    private val names = ChangeNames(
+        signs = "Ar Ta Ge Cn Le Vi Li Sc Sa Cp Aq Pi".split(" "),
+        nakshatras = (1..27).map { "N$it" },
+        tithis = (1..30).map { "T$it" },
+        karanas = "Bava Balava Kaulava Taitila Garaja Vanija Vishti Shakuni Chatushpada Naga Kimstughna".split(" "),
+        yogas = (1..27).map { "Y$it" },
+        phases = listOf("New", "First", "Full", "Last"),
+        motion = listOf("D", "R"),
+        ketu = "Ketu",
+    )
+
+    private val nodes = """
+        01.01.2026	Jupiter        	29 ge 59'55.0293	 -0.1306684
+        01.01.2026	true Node      	16 aq 45'10.5775	 -0.1467726
+        06.01.2026	Jupiter        	29 ge 29' 8.9957	 -0.1340534
+        06.01.2026	true Node      	16 aq  6'43.9711	 -0.0504838
+        11.01.2026	Jupiter        	 0 cn  1' 0.0000	  0.1000000
+    """.trimIndent()
+
+    @Test
+    fun signsWithKetuAndDatesOnly() {
+        val line = "swetest -b1.1.2026 -p5t -fTPZ -g -n3 -s5d"
+        assertEquals(listOf(Change.Sign, Change.Nakshatra, Change.Pada), Changes.possible(line, nodes))
+        assertEquals(
+            """
+            01.01.2026             Jupiter    Ge
+            01.01.2026             true Node  Aq
+            01.01.2026             Ketu       Le
+            06.01.2026–11.01.2026  Jupiter    Ge → Cn
+            """.trimIndent().lines().map { it.trimEnd() },
+            Changes.format(nodes, Change.Sign, names, null).lines().map { it.trimEnd() },
+        )
+    }
+
+    @Test
+    fun padasOfANode() {
+        // 316.75°: Shatabhisha (24th), pada 4 = index 95; Ketu 136.75°: Purva Phalguni (11th), pada 2 = index 41
+        val e = Changes.events(nodes, Change.Pada).filter { it.old == null }.associate { it.body to it.new }
+        assertEquals(95, e["true Node"])
+        assertEquals(41, e["\u0000Ketu"])
+    }
+
+    @Test
+    fun lagnaInLocalTime() {
+        val text = """
+            20.12.2026 22:00:00 UT	Sun            	 4 sa 54' 5.4179
+            20.12.2026 22:00:00 UT	Ascendant      	29 vi 58'39.1536
+            20.12.2026 22:05:00 UT	Sun            	 4 sa 54'18.1410
+            20.12.2026 22:05:00 UT	Ascendant      	 0 li 59'39.1536
+        """.trimIndent()
+        val line = "swetest -b20.12.2026 -ut22:00 -p0 -fTPZ -g -n2 -s5m -house30.516667,50.45,W"
+        assertEquals(listOf(Change.Lagna), Changes.possible(line, text))
+        assertEquals(
+            "21.12.2026 00:00–00:05  Ascendant  Vi → Li",
+            Changes.format(text, Change.Lagna, names, ZoneId.of("Europe/Kiev")).lines()[1],
+        )
+    }
+
+    @Test
+    fun tithiKaranaPhase() {
+        val text = """
+            01.01.2026 0:00:00 UT	Moo-Sun	 179.5
+            01.01.2026 1:00:00 UT	Moo-Sun	 180.2
+            01.01.2026 2:00:00 UT	Moo-Sun	 186.1
+        """.trimIndent()
+        val line = "swetest -b1.1.2026 -ut0:00 -p1 -d0 -fTPl -g -n3 -s60m"
+        assertEquals(listOf(Change.Tithi, Change.Karana, Change.Phase), Changes.possible(line, text))
+        assertEquals(listOf("T15", "T16"), Changes.events(text, Change.Tithi).map { names.of(Change.Tithi, it.new) })
+        // half-tithis 29, 30, 31: the second half of Purnima is Bava, Krishna Pratipada is Balava and Kaulava
+        assertEquals(listOf("Bava", "Balava", "Kaulava"), Changes.events(text, Change.Karana).map { names.of(Change.Karana, it.new) })
+        assertEquals(listOf("First", "Full"), Changes.events(text, Change.Phase).map { names.of(Change.Phase, it.new) })
+    }
+
+    @Test
+    fun fixedKaranas() {
+        assertEquals("Kimstughna", names.of(Change.Karana, 0))
+        assertEquals("Bava", names.of(Change.Karana, 1))
+        assertEquals("Vishti", names.of(Change.Karana, 56))
+        assertEquals("Shakuni", names.of(Change.Karana, 57))
+        assertEquals("Naga", names.of(Change.Karana, 59))
+    }
+
+    @Test
+    fun yogaAndRetrograde() {
+        val yoga = """
+            01.01.2026 0:00:00 UT	Sun            	 256.0
+            01.01.2026 0:00:00 UT	Moon           	 42.0
+            01.01.2026 1:00:00 UT	Sun            	 256.0
+            01.01.2026 1:00:00 UT	Moon           	 44.0
+        """.trimIndent()
+        // 298° and 300°: 298 / 13.333 = 22.35 -> Y23; 300 -> 22.5 -> Y23 too
+        assertEquals(listOf(Change.Yoga, Change.Nakshatra), Changes.possible("swetest -p01 -fTPl -g", yoga))
+        assertEquals(listOf("Y23"), Changes.events(yoga, Change.Yoga).map { names.of(Change.Yoga, it.new) })
+        val speed = "01.01.2026\tMercury\t 1.5\n02.01.2026\tMercury\t -0.1\n03.01.2026\tMercury\t -0.3"
+        assertEquals(listOf(Change.Motion), Changes.possible("swetest -p2 -fTPs -g", speed))
+        assertEquals(listOf("D", "R"), Changes.events(speed, Change.Motion).map { names.of(Change.Motion, it.new) })
+    }
+
+    @Test
+    fun notATable() {
+        assertEquals(emptyList<Change>(), Changes.possible("swetest -b1.1.2026 -p1 -fTPZ", "01.01.2026 Moon 12 ta 29'53.1054"))
+        assertEquals(emptyList<Change>(), Changes.possible("swetest -b1.1.2026 -solecl -g", "partial solar\t29.03.2025\t10:47"))
+    }
+}

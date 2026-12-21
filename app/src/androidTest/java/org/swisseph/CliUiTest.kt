@@ -100,10 +100,20 @@ class CliUiTest {
 
     @Test
     fun presetShowsItsOutput() {
-        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_bodies_1900)))
-        rule.onNodeWithText(text(R.string.preset_bodies_1900)).performClick()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_chart_now)))
+        rule.onNodeWithText(text(R.string.preset_chart_now)).performClick()
         shows("Mercury")
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
+    }
+
+    /** 21.12.2026 (author): a tile has no pencil; its menu opens the preset in the builder, under its name */
+    @Test
+    fun aPresetMenuEditsIt() {
+        val title = text(R.string.preset_chart_now)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.act_more, title)).performClick()
+        rule.onNodeWithText(text(R.string.action_edit)).performClick()
+        shows(rule.activity.getString(R.string.editing_preset_title, title))
     }
 
     private fun effectiveShows(text: String) = try {
@@ -327,8 +337,8 @@ class CliUiTest {
         // in touch mode the first press would only end that mode
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         rule.waitForIdle()
-        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_bodies_1900)))
-        rule.onNodeWithText(text(R.string.preset_bodies_1900)).requestFocus()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_ayanamsa_today)))
+        rule.onNodeWithText(text(R.string.preset_ayanamsa_today)).requestFocus()
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         focused(hasAnyDescendant(hasTestTag("lines")))
 

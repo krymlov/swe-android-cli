@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -113,12 +117,14 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     title = c.name,
                     line = c.line,
                     note = if (c.pinned) stringResource(R.string.pinned) else null,
-                    onRun = { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
+                    // 21.12.2026 (author): a tap runs and shows the output; the editing is a long press or the menu, no pencil
+                    onRun = { vm.runPreset(null); onRun(c.line) },
                     onEdit = { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
                     focus = if (index == 0) firstFocus else null,
                     showLine = false,
                     showEditIcon = false,
                     menu = listOfNotNull(
+                        stringResource(R.string.action_edit) to { vm.editPreset(c.name, c.line, c.id); onEdit(c.line) },
                         stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
                         // stage 7: the order by menu, so that a remote can change it too
                         (stringResource(R.string.act_earlier) to { vm.move(c, -1) })
@@ -131,19 +137,33 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     ),
                 )
             }
-            if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_builtin)) }
-            itemsIndexed(PRESETS, key = { _, it -> it.line }) { index, preset ->
-                val presetTitle = stringResource(preset.title)
-                CommandCard(
-                    title = presetTitle,
-                    line = preset.line,
-                    note = preset.needs?.let { stringResource(R.string.preset_needs, it) },
-                    onRun = { vm.editPreset(presetTitle, preset.line, null); onEdit(preset.line) },
-                    onEdit = { vm.editPreset(presetTitle, preset.line, null); onEdit(preset.line) },
-                    focus = if (index == 0 && mine.isEmpty()) firstFocus else null,
-                    showLine = false,
-                    showEditIcon = false,
-                )
+            // 21.12.2026: three sets made for today and for the place of the device's region
+            val made = vm.presetsForNow()
+            val place = vm.region.name
+            PresetSet.entries.sortedBy { z -> made.indexOfFirst { it.preset.set == z } }.forEach { zodiac ->
+                item(span = { GridItemSpan(maxLineSpan) }, key = "label_$zodiac") {
+                    Label(stringResource(when (zodiac) {
+                        PresetSet.Sidereal -> R.string.presets_sidereal
+                        PresetSet.Tropical -> R.string.presets_tropical
+                        PresetSet.Transits -> R.string.presets_transits
+                    }))
+                }
+                val set = made.filter { it.preset.set == zodiac }
+                itemsIndexed(set, key = { _, it -> "${zodiac}_${it.preset.title}" }) { index, m ->
+                    val presetTitle = stringResource(m.preset.title)
+                    val open = { vm.editPreset(presetTitle, m.line, null, m.preset.change); onEdit(m.line) }
+                    CommandCard(
+                        title = presetTitle,
+                        line = m.line,
+                        note = place.takeIf { "-geopos" in m.line || "-house" in m.line },
+                        onRun = { vm.runPreset(m.preset.change); onRun(m.line) },
+                        onEdit = open,
+                        focus = if (index == 0 && mine.isEmpty() && m === made.first()) firstFocus else null,
+                        menu = listOf(stringResource(R.string.action_edit) to open),
+                        showLine = false,
+                        showEditIcon = false,
+                    )
+                }
             }
         }
     }
@@ -316,7 +336,7 @@ fun MoreMenu(title: String, menu: List<Pair<String, () -> Unit>>) {
     }
 }
 
-/** A tap runs the line; a long press or the pencil opens it in the builder. */
+/** A tap runs the line; a long press, the pencil or the menu opens it in the builder. */
 @Composable
 private fun CommandCard(
     title: String,
@@ -340,21 +360,23 @@ private fun CommandCard(
         border = if (focused) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant),
     ) {
         if (!showLine) {
-            Row(
-                (if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        interactionSource = interaction,
-                        indication = LocalIndication.current,
-                        onClickLabel = stringResource(R.string.action_edit),
-                        onLongClickLabel = stringResource(R.string.action_edit),
-                        onLongClick = onEdit,
-                        onClick = onRun,
-                    )
-                    .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f).padding(end = 4.dp)) {
+            // 21.12.2026: "⋮" stands beside the clickable part, not in it: from inside, right on a remote passes it by
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    (if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .combinedClickable(
+                            interactionSource = interaction,
+                            indication = LocalIndication.current,
+                            onClickLabel = stringResource(R.string.action_run),
+                            onLongClickLabel = stringResource(R.string.action_edit),
+                            onLongClick = onEdit,
+                            onClick = onRun,
+                        )
+                        .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(title, style = MaterialTheme.typography.titleSmall)
                     if (!note.isNullOrEmpty()) {
                         Text(
@@ -373,6 +395,7 @@ private fun CommandCard(
                     }
                 }
                 MoreMenu(title, menu)
+                Spacer(Modifier.width(4.dp))
             }
         } else {
             Column(

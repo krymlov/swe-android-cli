@@ -50,6 +50,8 @@ import org.swisseph.data.EpheFile
 import org.swisseph.data.MemoryDao
 import org.swisseph.data.MomentRow
 import org.swisseph.data.PlaceRow
+import org.swisseph.data.RegionPlace
+import org.swisseph.data.regionOf
 import org.swisseph.data.RunRow
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
@@ -142,9 +144,26 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     var activePreset: ActivePreset? by mutableStateOf(null)
         private set
 
-    fun editPreset(name: String, line: String, id: Long? = null) {
+    fun editPreset(name: String, line: String, id: Long? = null, change: Change? = null) {
         activePreset = ActivePreset(id = id, name = name, originalLine = line)
+        presetChange = change
         edit(line)
+    }
+
+    /** the place of the built-in presets: by the language and the country of the device (holidates-regions) */
+    val region: RegionPlace
+        get() = java.util.Locale.getDefault().let { regionOf(it.language, it.country) }
+
+    /** the built-in presets made for now; a new day gives new lines */
+    fun presetsForNow(): List<MadePreset> = makePresets(Today(java.time.ZonedDateTime.now(), region))
+
+    /** what "only the changes" shows first: the change of the preset that was opened last */
+    var presetChange: Change? by mutableStateOf(null)
+        private set
+
+    /** a tile that runs: "only the changes" of its preset comes first in the output, the editing banner stays as it was */
+    fun runPreset(change: Change?) {
+        presetChange = change
     }
 
     fun clearActivePreset() {
