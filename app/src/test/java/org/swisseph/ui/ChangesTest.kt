@@ -30,13 +30,8 @@ class ChangesTest {
         val line = "swetest -b1.1.2026 -p5t -fTPZ -g -n3 -s5d"
         assertEquals(listOf(Change.Sign, Change.Nakshatra, Change.Pada), Changes.possible(line, nodes))
         assertEquals(
-            """
-            01.01.2026        Jupiter    Ge
-            01.01.2026        true Node  Aq
-            01.01.2026        Ketu       Le
-            10.01.2026 20:13  Jupiter    Ge → Cn
-            """.trimIndent().lines().map { it.trimEnd() },
-            Changes.format(nodes, Change.Sign, names, null).lines().map { it.trimEnd() },
+            "10.01.2026 20:13  Jupiter  Ge → Cn",
+            Changes.format(nodes, Change.Sign, names, null).trimEnd(),
         )
     }
 
@@ -60,7 +55,7 @@ class ChangesTest {
         assertEquals(listOf(Change.Lagna), Changes.possible(line, text))
         assertEquals(
             "21.12.2026 00:00–00:05  Ascendant  Vi → Li",
-            Changes.format(text, Change.Lagna, names, ZoneId.of("Europe/Kiev")).lines()[1],
+            Changes.format(text, Change.Lagna, names, ZoneId.of("Europe/Kiev")).lines()[0],
         )
     }
 

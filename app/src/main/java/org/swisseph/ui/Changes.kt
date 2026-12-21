@@ -185,7 +185,7 @@ object Changes {
     /** the events as text: one row each, the moment (only its date, when swetest printed no time) in [zone], null = UT */
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         if (change.transit) return Transits.format(text, change, names, zone, threshold)
-        val events = events(text, change)
+        val events = events(text, change).filter { it.old != null }
         val moments = events.map { e -> if (e.from == null) at(e.to, e.timed, zone) else between(e.from, e.to, e.timed, zone) }
         val first = moments.maxOfOrNull { it.length } ?: 0
         val width = events.maxOfOrNull { label(it.body, names).length } ?: 0
