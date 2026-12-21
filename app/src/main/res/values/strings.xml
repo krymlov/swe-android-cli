@@ -604,6 +604,8 @@
     <string name="preset_solar_eclipses_3y_sidereal">Surya grahana (solar eclipses)</string>
     <string name="preset_lunar_eclipses_3y_sidereal">Chandra grahana (lunar eclipses)</string>
     <string name="preset_solar_eclipses_here_sidereal">Surya grahana seen here</string>
+    <string name="preset_toggle_tropical">Show Tropical presets</string>
+    <string name="preset_toggle_sidereal">Show Sidereal presets</string>
     <string name="changes_only">Only the changes</string>
     <string name="changes_note">The moment lies between the two steps shown. Times and dates: %1$s.</string>
     <string name="change_sign">Signs</string>

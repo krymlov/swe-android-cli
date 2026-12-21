@@ -102,6 +102,22 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     var draft by mutableStateOf(saved.get<String>(DRAFT) ?: DEFAULT_LINE)
         private set
 
+    var showTropicalPresets by mutableStateOf(saved["showTropicalPresets"] ?: true)
+        private set
+
+    var showSiderealPresets by mutableStateOf(saved["showSiderealPresets"] ?: true)
+        private set
+
+    fun toggleShowTropicalPresets() {
+        showTropicalPresets = !showTropicalPresets
+        saved["showTropicalPresets"] = showTropicalPresets
+    }
+
+    fun toggleShowSiderealPresets() {
+        showSiderealPresets = !showSiderealPresets
+        saved["showSiderealPresets"] = showSiderealPresets
+    }
+
     private val outputState = MutableStateFlow(OutputState())
     val output = outputState.asStateFlow()
 

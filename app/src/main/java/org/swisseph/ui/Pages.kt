@@ -144,9 +144,12 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 )
             }
             // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
-            val made = vm.presetsForNow()
+            val allMade = vm.presetsForNow()
+            val made = allMade.filter { m ->
+                if (m.sidereal) vm.showSiderealPresets else vm.showTropicalPresets
+            }
             val place = vm.region.name
-            val first = made.first { !it.sidereal }
+            val first = made.firstOrNull { !it.sidereal } ?: made.firstOrNull()
             val tile: @Composable (MadePreset) -> Unit = { m ->
                 val title = stringResource(m.preset.title)
                 val preset = ActivePreset(null, title, m.line, m.preset.change)
@@ -165,12 +168,19 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             }
             val (transits, plain) = made.partition { it.preset.set == PresetSet.Transits }
             listOf("plain" to plain, "transits" to transits).forEach { (key, set) ->
-                val sides = set.partition { !it.sidereal }.toList()
-                val label: @Composable (Int) -> Unit = { side ->
-                    val zodiac = stringResource(if (side == 0) R.string.presets_tropical else R.string.presets_sidereal)
+                val showBoth = vm.showTropicalPresets && vm.showSiderealPresets
+                val sides = if (showBoth) {
+                    set.partition { !it.sidereal }.toList()
+                } else {
+                    listOf(set)
+                }
+                if (sides.all { it.isEmpty() }) return@forEach
+                val label: @Composable (Int) -> Unit = { sideIndex ->
+                    val isSidereal = if (showBoth) sideIndex == 1 else vm.showSiderealPresets
+                    val zodiac = stringResource(if (isSidereal) R.string.presets_sidereal else R.string.presets_tropical)
                     Label(if (key == "transits") stringResource(R.string.presets_transits) + " · " + zodiac else zodiac)
                 }
-                if (columns == 1) {
+                if (columns == 1 || !showBoth) {
                     sides.forEachIndexed { side, list ->
                         item(key = "label_${key}_$side") { label(side) }
                         items(list, key = { "${key}_${side}_${it.preset.title}" }) { tile(it) }

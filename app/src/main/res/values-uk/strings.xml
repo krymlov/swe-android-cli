@@ -595,6 +595,8 @@
     <string name="preset_solar_eclipses_3y_sidereal">Сур\'я-ґрахана (сонячні затемнення)</string>
     <string name="preset_lunar_eclipses_3y_sidereal">Чандра-ґрахана (місячні затемнення)</string>
     <string name="preset_solar_eclipses_here_sidereal">Сур\'я-ґрахана, видима тут</string>
+    <string name="preset_toggle_tropical">Показати Тропічні пресети</string>
+    <string name="preset_toggle_sidereal">Показати Сидеричні пресети</string>
     <string name="changes_only">Лише зміни</string>
     <string name="changes_note">Момент — між двома показаними кроками. Час і дати: %1$s.</string>
     <string name="change_sign">Знаки</string>

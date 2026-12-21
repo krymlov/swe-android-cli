@@ -18,6 +18,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,6 +142,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                     if (shown != null || (if (rail) !tight else !low)) {
                         TopBar(
                             title = stringResource(shown?.title ?: R.string.app_name),
+                            vm = vm,
                             menuFocus = menuFocus,
                             onBack = if (shown != null) ({ screen = null }) else null,
                             onOpen = { screen = it },
@@ -155,7 +157,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                             if (!rail && !tight) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     SectionTabs(section, low, Modifier.weight(1f)) { section = it }
-                                    if (low) MenuButton(menuFocus) { screen = it }
+                                    if (low) MenuButton(menuFocus, vm) { screen = it }
                                 }
                             }
                             Sections(vm, isTv, rail, twoPane, low, section, firstFocus) { section = it }
@@ -169,7 +171,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
 }
 
 @Composable
-private fun TopBar(title: String, menuFocus: FocusRequester, onBack: (() -> Unit)?, onOpen: (Screen) -> Unit) {
+private fun TopBar(title: String, vm: CliViewModel, menuFocus: FocusRequester, onBack: (() -> Unit)?, onOpen: (Screen) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.action_back)) }
@@ -179,18 +181,37 @@ private fun TopBar(title: String, menuFocus: FocusRequester, onBack: (() -> Unit
             Modifier.weight(1f).padding(start = if (onBack == null) 12.dp else 4.dp).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
-        MenuButton(menuFocus, onOpen)
+        MenuButton(menuFocus, vm, onOpen)
     }
 }
 
 @Composable
-private fun MenuButton(focus: FocusRequester, onOpen: (Screen) -> Unit) {
+private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { menu = true }, Modifier.focusRequester(focus)) {
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.action_menu))
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        (if (vm.showTropicalPresets) "✓  " else "    ") + stringResource(R.string.preset_toggle_tropical),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                onClick = { vm.toggleShowTropicalPresets() },
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        (if (vm.showSiderealPresets) "✓  " else "    ") + stringResource(R.string.preset_toggle_sidereal),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                onClick = { vm.toggleShowSiderealPresets() },
+            )
+            HorizontalDivider()
             Screen.entries.forEach {
                 DropdownMenuItem(text = { Text(stringResource(it.title)) }, onClick = { menu = false; onOpen(it) })
             }
