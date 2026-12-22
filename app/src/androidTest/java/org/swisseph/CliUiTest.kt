@@ -1,6 +1,7 @@
 package org.swisseph
 
 import org.swisseph.ui.CliViewModel
+import org.swisseph.data.CommandRow
 import androidx.lifecycle.ViewModelProvider
 import android.content.pm.PackageManager
 import android.os.Handler
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
@@ -287,6 +289,32 @@ class CliUiTest {
         rule.onNodeWithText(text(R.string.section_presets)).performClick()
         shows("My Sun")
         rule.onNodeWithText(text(R.string.presets_mine)).assertExists()
+    }
+
+    /** stage 6: by touch a tile of the user's own is dragged by its handle onto the place of another; one write keeps the order */
+    @Test
+    fun aTileIsDraggedByItsHandle() {
+        assumeTrue(!isTv)
+        val ids = runBlocking(Dispatchers.IO) {
+            listOf("Tile A", "Tile B", "Tile C").mapIndexed { i, name ->
+                app.memory.insert(CommandRow(name = name, line = "-b1.1.2027 -p$i", position = i))
+            }
+        }
+        shows("Tile C")
+        fun centre(id: Long) = rule.onNodeWithTag("drag_$id").fetchSemanticsNode().boundsInRoot.center
+        val by = centre(ids[0]) - centre(ids[2])
+        rule.onNodeWithTag("drag_${ids[2]}").performTouchInput {
+            down(center)
+            // in steps, as a finger: the grid places the tiles anew while it moves
+            repeat(20) { moveBy(by / 20f); advanceEventTime(16) }
+            up()
+        }
+        rule.waitUntil(5_000) { runBlocking { app.memory.commands().first().map { it.id } == listOf(ids[2], ids[0], ids[1]) } }
+        // a tap on the handle is no drag and runs nothing
+        rule.onNodeWithTag("drag_${ids[1]}").performClick()
+        rule.waitForIdle()
+        SystemClock.sleep(500)
+        assertTrue(runBlocking { app.memory.runs().first().isEmpty() })
     }
 
     /** the main thread keeps answering while swetest works for seconds */

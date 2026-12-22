@@ -282,13 +282,21 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
      * Stage 7: a tile moves one place earlier (-1) or later (+1) among the tiles of its group (pinned or not), by menu,
      * so that a remote can do it too. The group is numbered anew: old rows may share a position.
      */
-    fun move(command: CommandRow, by: Int) = remembering {
-        val group = commands.value.filter { it.pinned == command.pinned }
-        val from = group.indexOfFirst { it.id == command.id }
-        val to = from + by
-        if (from < 0 || to !in group.indices) return@remembering
-        group.toMutableList().apply { add(to, removeAt(from)) }
-            .forEachIndexed { i, c -> if (c.position != i) update(c.copy(position = i)) }
+    fun move(command: CommandRow, by: Int) {
+        val all = commands.value
+        val from = all.indexOfFirst { it.id == command.id }
+        moved(all, from, from + by) { it.pinned }?.let(::reorder)
+    }
+
+    /**
+     * Stage 6: the tiles in the order shown after a drag by touch (or [move]); each group is numbered anew from 0,
+     * in one write, only the rows whose place changed.
+     */
+    fun reorder(order: List<CommandRow>) = remembering {
+        val changed = order.groupBy { it.pinned }.values.flatMap { group ->
+            group.mapIndexedNotNull { i, c -> c.copy(position = i).takeIf { c.position != i } }
+        }
+        if (changed.isNotEmpty()) update(changed)
     }
 
     private val importState = MutableStateFlow(ImportState())

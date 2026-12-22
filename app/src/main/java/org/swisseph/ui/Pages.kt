@@ -25,6 +25,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -99,8 +107,17 @@ private const val MAX_COLUMNS_TV = 6
 
 @Composable
 fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onRun: (String, ActivePreset?) -> Unit, onEdit: (String, ActivePreset?) -> Unit) {
-    val mine by vm.commands.collectAsStateWithLifecycle()
+    val stored by vm.commands.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf<CommandRow?>(null) }
+    val grid = rememberLazyGridState()
+    val drag = remember(grid) { TileDrag(grid) }
+    // the memory has the order the finger left: the grid shows the memory again
+    LaunchedEffect(stored) { if (drag.key == null) drag.settle() }
+    val mine = drag.order ?: stored
+    val storedNow by rememberUpdatedState(stored)
+    val haptic = LocalHapticFeedback.current
+    val edge = with(LocalDensity.current) { 56.dp.toPx() }
+    val mineKey: (CommandRow) -> Any = { "mine_${it.id}" }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth - GAP * 2
         val tile = maxOf(MIN_TILE_WIDTH, MIN_TILE_WIDTH_PER_SCALE * LocalDensity.current.fontScale)
@@ -111,14 +128,57 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
         LazyVerticalGrid(
             GridCells.Fixed(columns),
             Modifier.testTag("presets"),
+            state = grid,
             contentPadding = PaddingValues(GAP),
             horizontalArrangement = Arrangement.spacedBy(GAP),
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
             // stage 6: the user's own presets first, the pinned ones before them
             if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_mine), heading = true) }
-            itemsIndexed(mine, key = { _, it -> "mine_${it.id}" }, span = { _, it -> GridItemSpan(it.size.coerceAtMost(maxLineSpan)) }) { index, c ->
+            itemsIndexed(mine, key = { _, it -> mineKey(it) }, span = { _, it -> GridItemSpan(it.size.coerceAtMost(maxLineSpan)) }) { index, c ->
                 val preset = ActivePreset(c.id, c.name, c.line)
+                val key = mineKey(c)
+                val dragging = drag.key == key
+                // stage 6: by touch, a handle; a remote (and TalkBack) keeps "Earlier" / "Later" in the menu
+                val handle: (@Composable () -> Unit)? = if (isTv || mine.count { it.pinned == c.pinned } < 2) null else {
+                    {
+                        Box(
+                            Modifier
+                                .width(30.dp)
+                                .fillMaxHeight()
+                                .testTag("drag_${c.id}")
+                                .pointerInput(c.id) {
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            drag.begin(key, storedNow)
+                                        },
+                                        onDrag = { change, by -> change.consume(); drag.drag(by, edge, mineKey) },
+                                        onDragEnd = {
+                                            val order = drag.end()
+                                            if (order == null || order.map { it.id } == storedNow.map { it.id }) drag.settle()
+                                            else vm.reorder(order)
+                                        },
+                                        onDragCancel = { drag.end(); drag.settle() },
+                                    )
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(painterResource(R.drawable.ic_drag), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                Box(
+                    Modifier
+                        .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = if (dragging) null else androidx.compose.animation.core.spring())
+                        .zIndex(if (dragging) 1f else 0f)
+                        .graphicsLayer {
+                            val o = drag.offset(key)
+                            translationX = o.x
+                            translationY = o.y
+                            if (dragging) { shadowElevation = 12.dp.toPx(); shape = RoundedCornerShape(20.dp); clip = false }
+                        },
+                ) {
                 CommandCard(
                     title = c.name,
                     line = c.line,
@@ -141,7 +201,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                         stringResource(if (c.size == 1) R.string.act_wider else R.string.act_narrower) to { vm.resize(c) },
                         stringResource(R.string.act_delete) to { vm.forget(c) },
                     ),
+                    handle = handle,
                 )
+                }
             }
             // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
             val allMade = vm.presetsForNow()
@@ -393,6 +455,7 @@ private fun CommandCard(
     menu: List<Pair<String, () -> Unit>> = emptyList(),
     showLine: Boolean = true,
     showEditIcon: Boolean = true,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -406,6 +469,7 @@ private fun CommandCard(
         if (!showLine) {
             // 21.12.2026: "⋮" stands beside the clickable part, not in it: from inside, right on a remote passes it by
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                handle?.invoke()
                 Column(
                     (if (focus != null) Modifier.focusRequester(focus) else Modifier)
                         .weight(1f)
@@ -418,7 +482,7 @@ private fun CommandCard(
                             onLongClick = onEdit,
                             onClick = onRun,
                         )
-                        .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = if (handle != null) 2.dp else 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(title, style = MaterialTheme.typography.titleSmall)

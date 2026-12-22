@@ -127,6 +127,10 @@ interface MemoryDao {
     @Update
     suspend fun update(command: CommandRow)
 
+    /** a new order in one write: the tiles do not jump through the steps between */
+    @Update
+    suspend fun update(commands: List<CommandRow>)
+
     @Query("DELETE FROM command WHERE id = :id")
     suspend fun deleteCommand(id: Long)
 
