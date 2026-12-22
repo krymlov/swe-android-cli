@@ -54,15 +54,19 @@
     <string name="import_done">Imported: %1$s</string>
     <string name="import_failed">Not imported: %1$s (%2$s)</string>
     <string name="about_se_title">About the Swiss Ephemeris</string>
-    <string name="about_se_text">Swiss Ephemeris (SE) is a software toolbox for programmers of astrological software (on GitHub).</string>
+    <string name="about_app_title">SwissEph CLI on GitHub</string>
+    <string name="about_app_text">The source code of this app (GNU AGPL 3.0), its releases; your issues and suggestions are welcome.</string>
+    <string name="about_se_text">A library for astronomical and astrological calculations by Dieter Koch and Alois Treindl, Astrodienst AG, Zurich: planets, the Moon, asteroids, houses, eclipses, risings and settings, fixed stars. Free under the GNU AGPL or with the Swiss Ephemeris Professional License. The source code is on GitHub.</string>
     <string name="about_astro_title" translatable="false">www.astro.com</string>
-    <string name="about_astro_text">The SWISS EPHEMERIS is the high precision ephemeris developed by Astrodienst, largely based upon the DExxx ephemerides from NASA\'s JPL. The original release in 1997 was based on the DE405/406 ephemeris. Since release 2.00 in February 2014, it is based on the DE431 ephemeris released by JPL in September 2013.</string>
+    <string name="about_astro_text">The high precision ephemeris of Astrodienst is a compression of NASA JPL\'s planetary ephemeris DE441: about 125 MB instead of 2.8 GB, from 13,000 BCE to 17,000 CE. It departs from DE441 by at most 0.3 to 1.2 milliarcseconds for the Sun and the planets and 1.7 for the Moon, far less than the uncertainty of DE441 itself.</string>
     <string name="about_doc_title">Swiss Ephemeris documentation</string>
     <string name="about_doc_text">The official Swiss Ephemeris documentation</string>
     <string name="about_mail_title">Please email to swisseph@groups.io</string>
     <string name="about_mail_text">We welcome any suggestions and comments you may have about the Swiss Ephemeris</string>
     <string name="about_list_title">Please subscribe to swisseph@groups.io</string>
     <string name="about_list_text">If you want your feedback distributed to all members of the swisseph mailing list</string>
+    <string name="about_history_title">Releases and ephemerides</string>
+    <string name="about_history_text">1997, version 1.00 (30 September): based on JPL\'s DE405/406.\n1998, version 1.30: the 6,000 years of DE406 extended to 10,800 (5401 BCE to 5399 CE).\n2014, version 2.00 (11 February): based on DE431, released by JPL in 2013; 13,000 BCE to 17,000 CE.\n2021, version 2.10.01 (5 May): the new JPL file DE441 can be used directly.\nApril 2026: the compressed files are computed anew from DE441.\n2026, version 2.10.04 (23 November): planetary files of 21 November with a finer resolution, a new Delta T.\nThis app has Swiss Ephemeris 2.10.04. The built-in files cover 1800 to 2400 CE; other years, asteroids, planetary moons and JPL\'s DE440 are downloaded when you need them.</string>
     <string name="b_task_positions">Positions and tables</string>
     <string name="b_task_raw">swetest does not know %1$s: the cards cannot read this line.</string>
     <string name="task_orbel">orbital elements</string>

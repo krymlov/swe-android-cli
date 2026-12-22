@@ -22,6 +22,7 @@ import swisseph.R
 private class Link(val title: Int, val text: Int, val uri: String)
 
 private val LINKS = listOf(
+    Link(R.string.about_app_title, R.string.about_app_text, "https://github.com/krymlov/swe-android-cli"),
     Link(R.string.about_se_title, R.string.about_se_text, "https://github.com/aloistr/swisseph"),
     Link(R.string.about_astro_title, R.string.about_astro_text, "https://www.astro.com/swisseph/swephinfo_e.htm"),
     Link(R.string.about_doc_title, R.string.about_doc_text, "https://www.astro.com/ftp/swisseph/doc/"),
@@ -45,6 +46,12 @@ fun AboutScreen() {
                     }
                 },
             ) { Text(stringResource(it.title)) }
+        }
+        item {
+            ListItem(
+                supportingContent = { Text(stringResource(R.string.about_history_text)) },
+                modifier = Modifier.remoteStop(),
+            ) { Text(stringResource(R.string.about_history_title)) }
         }
         item {
             ListItem(
