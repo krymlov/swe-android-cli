@@ -99,7 +99,16 @@ fun OutputPage(
     // 21.12.2026: a table with a step shows, on demand, only the rows where something changes
     val possible = remember(done) { if (output != null) Changes.possible(done.line, output.text) else emptyList() }
     var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
-    val sidereal = done?.line?.let { "-sid" in it } ?: false
+    // 22.12.2026 (the author): what the command does, in words, while it is the one a preset makes
+    val context = LocalContext.current
+    val title = done?.preset?.name
+    val preset = remember(done, context) {
+        if (output == null) null else Explain.presetOf(done.line, vm.region) { context.getString(it.title) == title }
+    }
+    // the tithis have no "-sid" in their line: they are the same in both zodiacs, only the words differ, by the tile they come from
+    val sidereal = remember(done, context) {
+        done != null && ("-sid" in done.line || (preset ?: PRESETS.firstOrNull { context.getString(it.title) == title })?.set == PresetSet.Sidereal)
+    }
     val names = changeNames(sidereal)
     val note = stringResource(
         when {
@@ -110,16 +119,18 @@ fun OutputPage(
         "UT",
     )
     // 22.12.2026 (the author): "lines: 5484" above 36 events needs a word on where the others are and why
-    val hidden = change?.let { stringResource(R.string.changes_hidden, output?.lines?.size ?: 0, stringResource(changeName(it))) }
+    val hidden = change?.let { stringResource(R.string.changes_hidden, output?.lines?.size ?: 0, stringResource(changeName(it, sidereal))) }
+    val explained = if (preset != null && done != null) explanation(preset, done.line, change, names, sidereal) else null
+    val about = listOfNotNull(explained, hidden, note.takeIf { change != null })
     // a table of 150 years takes a while to read: not on the main thread
     var shown by remember(done) { mutableStateOf<Shown?>(null) }
     LaunchedEffect(done, change) {
         val what = change
         if (output != null) shown = withContext(Dispatchers.Default) {
-            if (what == null) Shown(output, null, null) else {
+            if (what == null) Shown(output, output.text, null, null) else {
                 val events = Changes.format(output.text, what, names, null)
-                val head = listOfNotNull(hidden, note).joinToString("\n") { Changes.folded(it) }
-                Shown(OutputText.of("$head\n\n$events"), what, if (events.isEmpty()) 0 else events.lines().size)
+                val head = about.flatMap { it.lines() }.joinToString("\n") { Changes.folded(it) }
+                Shown(OutputText.of(events), "$head\n\n$events", what, if (events.isEmpty()) 0 else events.lines().size)
             }
         }
     }
@@ -161,26 +172,30 @@ fun OutputPage(
         } else {
             Summary(done, shown?.events)
             Actions(
-                shown?.text?.text.orEmpty(),
+                shown?.copy.orEmpty(),
                 repeatFocus,
                 onRepeat = { onRun(done.line, done.preset) },
                 onEdit = { onEdit(done.line, done.preset) },
                 onSize = vm::resizeOutput,
             )
             shown?.let { s ->
-                if (possible.isNotEmpty()) ChangeChips(possible, change) { change = it }
+                if (possible.isNotEmpty()) ChangeChips(possible, change, sidereal) { change = it }
                 // a new result starts at its beginning
-                key(done, s.change) { Lines(s.text, isTv, size, linesFocus) }
+                key(done, s.change) { Lines(s.text, isTv, size, linesFocus, about) }
             }
         }
     }
 }
 
-/** what the page shows: the output as swetest wrote it, or only its [change]s, so many [events] */
-private class Shown(val text: OutputText, val change: Change?, val events: Int?)
+/**
+ * What the page shows: the output as swetest wrote it, or only its [change]s, so many [events].
+ *
+ * @param copy what goes to the clipboard or a file: the events with the notes about them, the output of swetest untouched
+ */
+private class Shown(val text: OutputText, val copy: String, val change: Change?, val events: Int?)
 
 @Composable
-private fun ChangeChips(possible: List<Change>, change: Change?, onChange: (Change?) -> Unit) {
+private fun ChangeChips(possible: List<Change>, change: Change?, sidereal: Boolean, onChange: (Change?) -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("changes"),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -188,31 +203,9 @@ private fun ChangeChips(possible: List<Change>, change: Change?, onChange: (Chan
     ) {
         Text(stringResource(R.string.changes_only), style = MaterialTheme.typography.labelMedium)
         possible.forEach { c ->
-            FilterChip(selected = c == change, onClick = { onChange(if (c == change) null else c) }, label = { Text(stringResource(changeName(c))) })
+            FilterChip(selected = c == change, onClick = { onChange(if (c == change) null else c) }, label = { Text(stringResource(changeName(c, sidereal))) })
         }
     }
-}
-
-private fun changeName(c: Change) = when (c) {
-    Change.Sign -> R.string.change_sign
-    Change.Nakshatra -> R.string.change_nakshatra
-    Change.Pada -> R.string.change_pada
-    Change.Motion -> R.string.change_motion
-    Change.Tithi -> R.string.change_tithi
-    Change.Karana -> R.string.change_karana
-    Change.Yoga -> R.string.change_yoga
-    Change.Phase -> R.string.change_phase
-    Change.Lagna -> R.string.change_lagna
-    Change.Conjunction -> R.string.change_conjunction
-    Change.Drishti -> R.string.change_drishti
-    Change.Combustion -> R.string.change_combustion
-    Change.War -> R.string.change_war
-    Change.SameSign -> R.string.change_same_sign
-    Change.SameNakshatra -> R.string.change_same_nakshatra
-    Change.Exchange -> R.string.change_exchange
-    Change.Stellium -> R.string.change_stellium
-    Change.SadeSati -> R.string.change_sade_sati
-    Change.Return -> R.string.change_return
 }
 
 @Composable
@@ -224,9 +217,34 @@ private fun changeNames(sidereal: Boolean = false) = ChangeNames(
     yogas = stringArrayResource(R.array.names_yogas).toList(),
     phases = stringArrayResource(R.array.names_phases).toList(),
     motion = stringArrayResource(R.array.names_motion).toList(),
-    ketu = stringResource(R.string.name_ketu),
-    rahu = stringResource(R.string.name_rahu),
-    bodies = if (sidereal) mapOf(
+    ketu = stringResource(if (sidereal) R.string.name_ketu else R.string.name_south_node),
+    rahu = stringResource(if (sidereal) R.string.name_rahu else R.string.name_north_node),
+    bodies = bodyWords(sidereal),
+    conjunction = stringResource(R.string.event_conjunction),
+    opposition = stringResource(R.string.event_opposition),
+    sextile = stringResource(R.string.aspect_sextile),
+    square = stringResource(R.string.aspect_square),
+    trine = stringResource(R.string.aspect_trine),
+    drishtiOf = stringResource(R.string.event_drishti),
+    combust = stringResource(if (sidereal) R.string.event_combust_sidereal else R.string.event_combust),
+    war = stringResource(if (sidereal) R.string.event_war_sidereal else R.string.event_war),
+    winnerOf = stringResource(R.string.event_winner),
+    sadeSati = stringResource(R.string.event_sade_sati),
+    returned = stringResource(R.string.event_return),
+)
+
+/** the places of `R.array.body_names` under the names of swetest */
+private val SWETEST_NAMES = mapOf(
+    "Sun" to 0, "Moon" to 1, "Mercury" to 2, "Venus" to 3, "Mars" to 4, "Jupiter" to 5, "Saturn" to 6, "Uranus" to 7, "Neptune" to 8,
+    "Pluto" to 9, "mean Apogee" to 12, "osc. Apogee" to 13, "intp. Apogee" to 14, "intp. Perigee" to 15, "Earth" to 16, "Chiron" to 17,
+    "Pholus" to 18, "Ceres" to 19, "Pallas" to 20, "Juno" to 21, "Vesta" to 22,
+)
+
+/** the grahas have names of their own in the sidereal zodiac; the rest is the same in both */
+@Composable
+private fun bodyWords(sidereal: Boolean): Map<String, String> {
+    val words = stringArrayResource(R.array.body_names)
+    return SWETEST_NAMES.mapValues { words[it.value] } + if (!sidereal) mapOf("Ascendant" to stringResource(R.string.name_ascendant)) else mapOf(
         "Sun" to stringResource(R.string.name_sun_sidereal),
         "Moon" to stringResource(R.string.name_moon_sidereal),
         "Mercury" to stringResource(R.string.name_mercury_sidereal),
@@ -235,29 +253,8 @@ private fun changeNames(sidereal: Boolean = false) = ChangeNames(
         "Jupiter" to stringResource(R.string.name_jupiter_sidereal),
         "Saturn" to stringResource(R.string.name_saturn_sidereal),
         "Ascendant" to stringResource(R.string.name_ascendant_sidereal),
-        "true Node" to stringResource(R.string.name_rahu),
-        "mean Node" to stringResource(R.string.name_rahu),
-    ) else mapOf(
-        "Sun" to stringResource(R.string.name_sun),
-        "Moon" to stringResource(R.string.name_moon),
-        "Mercury" to stringResource(R.string.name_mercury),
-        "Venus" to stringResource(R.string.name_venus),
-        "Mars" to stringResource(R.string.name_mars),
-        "Jupiter" to stringResource(R.string.name_jupiter),
-        "Saturn" to stringResource(R.string.name_saturn),
-    ),
-    conjunction = stringResource(R.string.event_conjunction),
-    opposition = stringResource(R.string.event_opposition),
-    sextile = stringResource(R.string.aspect_sextile),
-    square = stringResource(R.string.aspect_square),
-    trine = stringResource(R.string.aspect_trine),
-    drishtiOf = stringResource(R.string.event_drishti),
-    combust = stringResource(R.string.event_combust),
-    war = stringResource(R.string.event_war),
-    winnerOf = stringResource(R.string.event_winner),
-    sadeSati = stringResource(R.string.event_sade_sati),
-    returned = stringResource(R.string.event_return),
-)
+    )
+}
 
 @Composable
 private fun Summary(done: Finished, events: Int?) {
@@ -313,9 +310,13 @@ private fun Actions(text: String, first: FocusRequester, onRepeat: () -> Unit, o
     }
 }
 
-/** Up to 8 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen. */
+/**
+ * Up to 8 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen.
+ *
+ * @param about words above the text; they wrap and scroll away with it
+ */
 @Composable
-fun Lines(output: OutputText, isTv: Boolean, fontSize: Int, focus: FocusRequester? = null) {
+fun Lines(output: OutputText, isTv: Boolean, fontSize: Int, focus: FocusRequester? = null, about: List<String> = emptyList()) {
     val style = TextStyle(
         fontFamily = FontFamily.Monospace,
         fontSize = fontSize.sp,
@@ -364,9 +365,21 @@ fun Lines(output: OutputText, isTv: Boolean, fontSize: Int, focus: FocusRequeste
             .focusable(interactionSource = interaction)
             .padding(horizontal = 12.dp),
     ) {
+        val page = maxWidth
         val width = max(maxWidth, with(density) { (column * (output.widest + 2)).toDp() })
         val lines = @Composable {
             LazyColumn(Modifier.width(width).testTag("lines"), list) {
+                if (about.isNotEmpty()) item {
+                    Column(Modifier.width(page).padding(bottom = 8.dp).testTag("about"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        about.forEachIndexed { i, text ->
+                            Text(
+                                text,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (i == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 items(output.lines) { Text(it, style = style, softWrap = false, maxLines = 1) }
             }
         }

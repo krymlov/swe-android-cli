@@ -68,7 +68,7 @@ class PresetOutputExportTest {
             R.string.preset_yogas_month_sidereal to "yogas_month_sidereal",
             R.string.preset_moon_phases_year_sidereal to "moon_phases_year_sidereal",
             R.string.preset_sankranti_year_sidereal to "sankranti_year_sidereal",
-            R.string.preset_graha_signs_3y to "graha_signs_3y",
+            R.string.preset_graha_signs_3y_sidereal to "graha_signs_3y",
             R.string.preset_retrograde_3y_sidereal to "retrograde_3y_sidereal",
             R.string.preset_graha_nakshatras_2y_sidereal to "graha_nakshatras_2y_sidereal",
             R.string.preset_padas_2y_sidereal to "padas_2y_sidereal",

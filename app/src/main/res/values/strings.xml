@@ -485,7 +485,7 @@
     <string name="act_use">Put into the line</string>
     <string name="name_hint">Empty = no name</string>
     <string name="save_preset">Save as preset</string>
-    <string name="save_preset_as">Save as...</string>
+    <string name="save_preset_as">Save as…</string>
     <string name="act_save">Save</string>
     <string name="act_reset">Reset</string>
     <string name="editing_preset_title">Preset: %1$s</string>
@@ -567,13 +567,11 @@
     <string name="preset_solar_eclipses_3y">Solar eclipses</string>
     <string name="preset_lunar_eclipses_3y">Lunar eclipses</string>
     <string name="preset_solar_eclipses_here">Solar eclipses seen here</string>
-    <string name="preset_moon_nakshatras_month">The Moon through the 27 constellations (13°20\')</string>
+    <string name="preset_moon_nakshatras_month">The Moon through the 27 lunar mansions (13°20\')</string>
     <string name="preset_tithis_month">Moon–Sun distance by 12°</string>
     <string name="preset_karanas_month">Moon–Sun distance by 6°</string>
     <string name="preset_yogas_month">Sun and Moon sum by 13°20\'</string>
-    <string name="preset_sankranti_year">The Sun enters the zodiac signs</string>
-    <string name="preset_graha_signs_3y">Planets through the signs</string>
-    <string name="preset_graha_nakshatras_2y">Planets through the 27 constellations</string>
+    <string name="preset_graha_nakshatras_2y">Planets through the 27 lunar mansions</string>
     <string name="preset_padas_2y">Jupiter, Saturn, Lunar Nodes by padas (3°20\')</string>
     <string name="preset_obliquity_today">Ecliptic obliquity</string>
     <string name="preset_ayanamsa_today">Ayanamsa</string>
@@ -586,7 +584,7 @@
     <string name="preset_same_sign_sidereal">Guru, Shani, Rahu, Ketu in one rashi</string>
     <string name="preset_sun_transits_3y_sidereal">Surya over the grahas</string>
     <string name="preset_saturn_drishti_3y_sidereal">Drishti of Shani</string>
-    <string name="preset_combustion_sidereal">Astu (combustion of grahas)</string>
+    <string name="preset_combustion_sidereal">Asta (combustion of grahas)</string>
     <string name="preset_war_3y_sidereal">Graha yuddha</string>
     <string name="preset_exchange_sidereal">Parivartana and shared nakshatras</string>
     <string name="preset_sade_sati_30y_sidereal">Sade sati and Shani returns</string>
@@ -608,11 +606,11 @@
     <string name="preset_solar_eclipses_3y_sidereal">Surya grahana (solar eclipses)</string>
     <string name="preset_lunar_eclipses_3y_sidereal">Chandra grahana (lunar eclipses)</string>
     <string name="preset_solar_eclipses_here_sidereal">Surya grahana seen here</string>
-    <string name="preset_toggle_tropical">Show Tropical presets</string>
-    <string name="preset_toggle_sidereal">Show Sidereal presets</string>
-    <string name="aspect_sextile">Sextile (60°)</string>
-    <string name="aspect_square">Square (90°)</string>
-    <string name="aspect_trine">Trine (120°)</string>
+    <string name="preset_toggle_tropical">Show tropical presets</string>
+    <string name="preset_toggle_sidereal">Show sidereal presets</string>
+    <string name="aspect_sextile">sextile (60°)</string>
+    <string name="aspect_square">square (90°)</string>
+    <string name="aspect_trine">trine (120°)</string>
     <string name="changes_only">Only the changes</string>
     <string name="changes_hidden">swetest printed a table with a step (lines: %1$d). Only the moments when something changes are shown, the other lines are hidden. For all of them clear “%2$s”.</string>
     <string name="changes_note">Moments are interpolated between two steps. With a step of a day the time is good to about an hour; with a longer step, and for the lunar nodes, only the date is given, and it may be a day off. Times and dates: %1$s.</string>
@@ -626,15 +624,14 @@
     <string name="change_karana">Karanas</string>
     <string name="change_yoga">Yogas</string>
     <string name="change_phase">Phases</string>
-    <string name="change_lagna">Lagna</string>
     <string name="changes_note_transits">Moments of aspects and the borders of periods are interpolated between two steps; periods without a distance (a sign, a nakshatra) end at a step. With a step of a day the time is good to about an hour; with a longer step only the date is given, and it may be a day off. Times and dates: %1$s.</string>
     <string name="change_conjunction">Conjunctions</string>
-    <string name="change_drishti">Drishti</string>
-    <string name="change_combustion">Asta</string>
-    <string name="change_war">Graha yuddha</string>
+    <string name="change_drishti">Aspects</string>
+    <string name="change_combustion">Combustion</string>
+    <string name="change_war">Planetary war</string>
     <string name="change_same_sign">One sign</string>
     <string name="change_same_nakshatra">One nakshatra</string>
-    <string name="change_exchange">Parivartana</string>
+    <string name="change_exchange">Mutual reception</string>
     <string name="change_stellium">Stellium</string>
     <string name="change_sade_sati">Sade sati</string>
     <string name="change_return">Returns</string>
@@ -642,19 +639,12 @@
     <string name="event_conjunction">conjunction</string>
     <string name="event_opposition">opposition</string>
     <string name="event_drishti">drishti %1$d</string>
-    <string name="event_combust">asta</string>
-    <string name="event_war">graha yuddha</string>
+    <string name="event_combust">combust</string>
+    <string name="event_war">planetary war</string>
     <string name="event_winner">%1$s wins</string>
     <string name="event_sade_sati">sade sati</string>
     <string name="event_return">return</string>
     <string name="name_ketu">Ketu</string>
-    <string name="name_sun">Sun</string>
-    <string name="name_moon">Moon</string>
-    <string name="name_mercury">Mercury</string>
-    <string name="name_venus">Venus</string>
-    <string name="name_mars">Mars</string>
-    <string name="name_jupiter">Jupiter</string>
-    <string name="name_saturn">Saturn</string>
 
     <string name="name_sun_sidereal">Surya</string>
     <string name="name_moon_sidereal">Chandra</string>
@@ -805,5 +795,135 @@
         <item>Krishna Trayodashi</item>
         <item>Krishna Chaturdashi</item>
         <item>Amavasya</item>
+    </string-array>
+
+    <!-- 22.12.2026: what the command of a preset does (about_), what "only the changes" finds (events_), words that were in the code -->
+    <string name="name_ascendant">Ascendant</string>
+    <string name="name_north_node">North Node</string>
+    <string name="name_south_node">South Node</string>
+    <string name="change_sign_sidereal">Rashis</string>
+    <string name="change_drishti_sidereal">Drishti</string>
+    <string name="change_combustion_sidereal">Asta</string>
+    <string name="change_war_sidereal">Graha yuddha</string>
+    <string name="change_same_sign_sidereal">One rashi</string>
+    <string name="change_exchange_sidereal">Parivartana</string>
+    <string name="event_combust_sidereal">asta</string>
+    <string name="event_war_sidereal">graha yuddha</string>
+    <string name="about_chart">A chart for the moment and the place in the command. %1$s: the position in a sign and the speed in degrees a day; then the 12 house cusps (Placidus), the Ascendant, the MC and other points.</string>
+    <string name="about_chart_sidereal">A kundali for the moment and the place in the command. %1$s: the position in a rashi and the speed in degrees a day; then the 12 houses (one rashi, one house), %2$s among the points after them.</string>
+    <string name="about_ascendant">%2$s and the house cusps for the place in the command, every 5 minutes through one day from local midnight.</string>
+    <string name="about_month">%1$s: the longitude every hour through a month, from local midnight of the 1st.</string>
+    <string name="about_difference_month">The difference of the longitudes %1$s – %2$s every hour through a month, from local midnight of the 1st. It is the same in both zodiacs.</string>
+    <string name="about_difference_year">The difference of the longitudes %1$s – %2$s every 2 hours through a year, from local midnight of 1 January.</string>
+    <string name="about_year">%1$s: the longitude once a day (0:00 UT) through a year, from 1 January.</string>
+    <string name="about_years_2">%1$s: the longitude once a day (0:00 UT) through two years, from 1 January.</string>
+    <string name="about_years_3">%1$s: the longitude once a day (0:00 UT) through three years, from 1 January.</string>
+    <string name="about_years_10">%1$s: the longitude once a day (0:00 UT) through ten years, from 1 January.</string>
+    <string name="about_years_30">%1$s: the longitude every 10 days through thirty years, from 1 January.</string>
+    <string name="about_speed">%1$s: the speed in longitude, in degrees a day, once a day (0:00 UT) through three years. A negative speed is retrograde motion.</string>
+    <string name="about_rise">%1$s: rising (rise) and setting (set) on each day of a month, for the place, altitude, air pressure and temperature in the command. The times are UT; dt is the time from rising to setting.</string>
+    <string name="about_meridian">%1$s: the passage over the meridian of the place on each day of a month, UT. mtransit is the upper one, true noon; itransit the lower one, true midnight.</string>
+    <string name="about_solar_eclipses">The first 8 solar eclipses anywhere on Earth from the date in the command. For each: the type, the date and time of the maximum (UT), the diameter of the core shadow, the magnitude and the saros; then the contacts, the longitude and latitude of the place of the maximum and how long the total or annular phase lasts there.</string>
+    <string name="about_lunar_eclipses">The first 8 lunar eclipses from the date in the command. For each: the type, the date and time of the maximum (UT), the umbral and penumbral magnitudes and the saros; then the contacts and the longitude and latitude of the place with the Moon overhead at the maximum.</string>
+    <string name="about_solar_eclipses_here">The first 3 solar eclipses that can be seen from the place in the command, from its date on. For each: the type there, the date and time of the maximum (UT), the magnitude and the saros; then the duration of the total or annular phase and the contacts. A dash is a contact that is not seen there.</string>
+    <string name="about_difference_century">The difference of the longitudes %1$s – %2$s and its speed, from 1900 to 2050. The step in days: %3$s.</string>
+    <string name="about_difference_years_3">The difference of the longitudes once a day (0:00 UT) through three years, from 1 January: %1$s, each minus %2$s.</string>
+    <string name="about_difference_years_6">The difference of the longitudes and its speed once a day (0:00 UT) through six years, from 1 January: %1$s, each minus %2$s.</string>
+    <string name="about_latitudes">%1$s: the longitude and the latitude twice a day (0:00 and 12:00 UT) through three years, from 1 January.</string>
+    <string name="about_century">%1$s: the longitudes, all in one row for each date, every 2 days from 1900 to 2050.</string>
+    <string name="about_obliquity">The true obliquity of the ecliptic, its angle to the equator, at 0:00 UT of the date in the command. The line above it is the nutation in longitude and in obliquity.</string>
+    <string name="about_ayanamsa">The ayanamsa True Chitra, the angle between the beginnings of the tropical and of the sidereal zodiac, at 0:00 UT of the date in the command. Epsilon above it is the mean obliquity of the ecliptic.</string>
+    <string name="about_zodiac_sidereal">The zodiac is sidereal, ayanamsa True Chitra; the positions are true, without light-time and aberration.</string>
+    <string name="about_zodiac_tropical">The zodiac is tropical.</string>
+    <string name="events_sign">Events: a body passes into another sign.</string>
+    <string name="events_sign_sidereal">Events: a graha passes into another rashi.</string>
+    <string name="events_nakshatra">Events: a body passes into another nakshatra, 13°20\' each.</string>
+    <string name="events_pada">Events: a body passes into another pada, a quarter of a nakshatra, 3°20\' each.</string>
+    <string name="events_motion">Events: a body turns retrograde or direct again.</string>
+    <string name="events_tithi">Events: a tithi begins, a lunar day; there is a new one every 12° of this distance.</string>
+    <string name="events_karana">Events: a karana begins, half a tithi; there is a new one every 6° of this distance.</string>
+    <string name="events_yoga">Events: a nitya yoga begins; there is a new one every 13°20\' of the sum of the two longitudes.</string>
+    <string name="events_phase">Events: new moon (0°), first quarter (90°), full moon (180°) and last quarter (270°).</string>
+    <string name="events_lagna">Events: the Ascendant passes into the next sign.</string>
+    <string name="events_lagna_sidereal">Events: the Lagna passes into the next rashi.</string>
+    <string name="events_conjunction">Events: conjunctions (0°) and oppositions (180°). For the lunar nodes both are conjunctions: with one node at 0°, with the other at 180° (%1$s, %2$s).</string>
+    <string name="events_drishti">Events: exact aspects — conjunction 0°, sextile 60°, square 90°, trine 120°, opposition 180°.</string>
+    <string name="events_drishti_sidereal">Events: a drishti is exact to the degree. Every graha looks at the 7th house from itself; Mangala also at the 4th and 8th, Guru at the 5th and 9th, Shani at the 3rd and 10th.</string>
+    <string name="events_combustion">Events: the periods when a planet is too close to the Sun — Mercury within 14° (retrograde 12°), Venus 10° (8°), Mars 17°, Jupiter 11°, Saturn 15°.</string>
+    <string name="events_combustion_sidereal">Events: the periods when a graha is too close to Surya — Budha within 14° (retrograde 12°), Shukra 10° (8°), Mangala 17°, Guru 11°, Shani 15°.</string>
+    <string name="events_war">Events: the periods when two of these bodies are less than 1° of longitude apart. The winner is the one further north.</string>
+    <string name="events_same_sign">Events: the periods when two of these bodies are in one sign.</string>
+    <string name="events_same_sign_sidereal">Events: the periods when two grahas are in one rashi.</string>
+    <string name="events_same_nakshatra">Events: the periods when two of these bodies are in one nakshatra.</string>
+    <string name="events_exchange">Events: the periods when two planets have exchanged signs, each standing in a sign the other rules (the traditional rulers).</string>
+    <string name="events_exchange_sidereal">Events: the periods when two grahas have exchanged rashis, each standing in a rashi the other rules.</string>
+    <string name="events_stellium">Events: five or more bodies gather in one sign, and each change among them while there are so many. Both lunar nodes count.</string>
+    <string name="events_stellium_sidereal">Events: five or more grahas gather in one rashi, and each change among them while there are so many. Rahu and Ketu both count.</string>
+    <string name="events_sade_sati">Events: the periods of Saturn in the 12th, 1st and 2nd sign from the Moon of the first row.</string>
+    <string name="events_return">Events: a body is back at its longitude in the first row.</string>
+    <string name="state_open">open</string>
+    <string name="state_closed">closed</string>
+    <string name="place_meters">%1$s m</string>
+    <string name="place_topo_short">topocentric</string>
+    <string name="moon_centre">%1$s, centre of body</string>
+    <string name="store_BadName">The file name does not fit</string>
+    <string name="store_BuiltIn">The app already has this file built in</string>
+    <string name="store_Empty">The file is empty</string>
+    <string name="store_Cut">The file was not copied whole</string>
+    <string name="store_NotOpened">The file cannot be opened</string>
+    <string name="store_NotWritten">The file cannot be written</string>
+    <string name="store_NotDeleted">The file cannot be deleted</string>
+    <string name="house_whole">whole sign</string>
+    <string name="house_equal">equal</string>
+    <string name="house_equal_mc">equal from the MC</string>
+    <string name="house_equal_aries">equal from 0° Aries</string>
+    <string name="house_equal_vehlow">equal, Vehlow</string>
+    <string name="house_gauquelin">Gauquelin sectors</string>
+    <string name="house_horizon">horizon/azimuth</string>
+    <string name="house_meridian">axial rotation, meridian houses</string>
+    <string name="house_apc">APC houses</string>
+
+    <!-- NumberedBodies: the asteroids, then the moons without the centres of the planets -->
+    <string-array name="numbered_names">
+        <item>Eros</item>
+        <item>Eris</item>
+        <item>Makemake</item>
+        <item>Haumea</item>
+        <item>Sedna</item>
+        <item>Quaoar</item>
+        <item>Orcus</item>
+        <item>Varuna</item>
+        <item>Ixion</item>
+        <item>Hygiea</item>
+        <item>Psyche</item>
+        <item>Lilith</item>
+        <item>Amor</item>
+        <item>Icarus</item>
+        <item>Apollo</item>
+        <item>Hidalgo</item>
+        <item>Nessus</item>
+        <item>Chariklo</item>
+        <item>Phobos</item>
+        <item>Deimos</item>
+        <item>Io</item>
+        <item>Europa</item>
+        <item>Ganymede</item>
+        <item>Callisto</item>
+        <item>Mimas</item>
+        <item>Enceladus</item>
+        <item>Tethys</item>
+        <item>Dione</item>
+        <item>Rhea</item>
+        <item>Titan</item>
+        <item>Hyperion</item>
+        <item>Iapetus</item>
+        <item>Ariel</item>
+        <item>Umbriel</item>
+        <item>Titania</item>
+        <item>Oberon</item>
+        <item>Miranda</item>
+        <item>Triton</item>
+        <item>Nereid</item>
+        <item>Charon</item>
     </string-array>
 </resources>

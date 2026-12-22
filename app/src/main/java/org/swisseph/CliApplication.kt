@@ -17,6 +17,9 @@ import org.swisseph.data.BundledFiles
 import org.swisseph.data.Downloads
 import org.swisseph.data.EpheDownloader
 import org.swisseph.data.EpheStore
+import org.swisseph.data.StoreException
+import org.swisseph.data.StoreProblem
+import swisseph.R
 import org.swisseph.data.MemoryDb
 import org.swisseph.data.Settings
 import org.swisseph.runner.InProcessSwetestRunner
@@ -62,15 +65,29 @@ class CliApplication : Application() {
                 ephe.unpack()
                 downloader.clean(System.currentTimeMillis() - PARTS_LIFE)
                 state.value = EpheState.Ready()
-                val problems = ephe.adopt(getExternalFilesDir(null)?.resolve(EPHE)) { state.value = EpheState.Ready(it) }
+                val problems = ephe.adopt(getExternalFilesDir(null)?.resolve(EPHE), ::describe) { state.value = EpheState.Ready(it) }
                 problems.forEach { Log.w(TAG, "not moved: $it") }
                 state.value = EpheState.Ready(problems = problems)
             } catch (e: IOException) {
                 Log.e(TAG, "ephemeris files", e)
-                state.value = EpheState.Failed(e.message ?: e.toString())
+                state.value = EpheState.Failed(describe(e))
             }
         }
     }
+
+    /** an error in the language of the screen; what the system says itself stays as it is */
+    fun describe(e: Throwable): String = if (e !is StoreException) e.message ?: e.toString() else getString(
+        when (e.problem) {
+            StoreProblem.BadName -> R.string.store_BadName
+            StoreProblem.BuiltIn -> R.string.store_BuiltIn
+            StoreProblem.NoSpace -> R.string.download_NoSpace
+            StoreProblem.Empty -> R.string.store_Empty
+            StoreProblem.Cut -> R.string.store_Cut
+            StoreProblem.NotOpened -> R.string.store_NotOpened
+            StoreProblem.NotWritten -> R.string.store_NotWritten
+            StoreProblem.NotDeleted -> R.string.store_NotDeleted
+        },
+    )
 
     /** waits until the bundled files are in place, or it is known that they are not */
     suspend fun awaitEphe(): EpheState = epheState.first { it != EpheState.Preparing }

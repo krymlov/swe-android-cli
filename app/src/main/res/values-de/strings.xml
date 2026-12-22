@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="section_presets">Presets</string>
-    <string name="section_builder">Ersteller</string>
+    <string name="section_builder">Baukasten</string>
     <string name="section_output">Ausgabe</string>
     <string name="section_history">Verlauf</string>
     <string name="screen_files">Ephemeridendateien</string>
@@ -25,7 +25,7 @@
     <string name="command_empty">Geben Sie mindestens eine Option ein</string>
     <string name="engine_title">Ephemeride</string>
     <string name="engine_hint">Wird verwendet, wenn der Befehl kein eigenes -eswe, -emos oder -ejpl enthält. JPL braucht eine eigene Datei: DE440 kann heruntergeladen, andere können importiert werden.</string>
-    <string name="output_empty">Das Ergebnis eines Befehls erscheint hier. Wählen Sie ein Preset oder schreiben Sie einen Befehl im Tab »Ersteller«.</string>
+    <string name="output_empty">Das Ergebnis eines Befehls erscheint hier. Wählen Sie ein Preset oder schreiben Sie einen Befehl im Baukasten.</string>
     <string name="output_running">Läuft: %1$s</string>
     <string name="output_queue">Wartet: %1$d</string>
     <string name="output_summary">%1$d ms · Exit-Code %2$d · Zeilen: %3$d</string>
@@ -36,7 +36,7 @@
     <string name="copy_too_large">Die Ausgabe ist zu groß für die Zwischenablage: Speichern Sie sie in einer Datei</string>
     <string name="saved">Gespeichert</string>
     <string name="save_failed">Speichern fehlgeschlagen</string>
-    <string name="no_app">Keine Anwendung für diese Aktion vorhanden</string>
+    <string name="no_app">Auf dem Gerät gibt es keine App für diese Aktion</string>
     <string name="ephe_preparing">Ephemeridendateien werden entpackt…</string>
     <string name="ephe_failed">Die Ephemeridendateien konnten nicht entpackt werden: %1$s. Bis das gelöst ist, verwendet swetest die weniger genaue Moshier-Ephemeride.</string>
     <string name="ephe_moving">Importierte Datei wird verschoben: %1$s</string>
@@ -109,7 +109,7 @@
     <string name="moment_in_ut">Im Befehl (UT): %1$s</string>
     <string name="moment_scale_hint">UT: Weltzeit. TT: Terrestrische Zeit, der Standard von swetest. UTC: mit Schaltsekunden. LMT, LAT: mittlere oder wahre Ortszeit.</string>
     <string name="moment_calendar_choice">Kalender</string>
-    <string name="calendar_auto">Auto (Julianisch vor dem 15.10.1582)</string>
+    <string name="calendar_auto">Auto (julianisch vor dem 15.10.1582)</string>
     <string name="calendar_julian">Julianisch</string>
     <string name="calendar_gregorian">Gregorianisch</string>
     <string name="julian_short">jul.</string>
@@ -117,7 +117,7 @@
     <string name="steps_events">Anzahl der Ereignisse</string>
     <string name="steps_days">Anzahl der Tage</string>
     <string name="steps_size">Schrittweite</string>
-    <string name="steps_summary">%1$d × %2$s %3$s, to %4$s</string>
+    <string name="steps_summary">%1$d × %2$s %3$s, bis %4$s</string>
     <string name="steps_one">ein Schritt</string>
     <string name="unit_days">T</string>
     <string name="unit_minutes">Min</string>
@@ -136,7 +136,7 @@
     <string name="group_numbered">Nach Nummer oder Name</string>
     <string name="group_service">Werte von swetest</string>
     <string name="bodies_relation">Relativ zu einem anderen Körper</string>
-    <string name="relation_none">No</string>
+    <string name="relation_none">Nein</string>
     <string name="relation_d">Differenz</string>
     <string name="relation_dh">Zur heliozentrischen Position</string>
     <string name="relation_D">Mittelpunkt</string>
@@ -190,7 +190,7 @@
     <string name="sep_blank">Leerzeichen</string>
     <string name="sep_tab">Tabulator</string>
     <string name="layout_rounding">Rundung</string>
-    <string name="round_none">No</string>
+    <string name="round_none">Nein</string>
     <string name="round_sec">Auf Sekunden</string>
     <string name="round_min">Auf Minuten</string>
     <string name="layout_hor">Alle Körper in einer Zeile</string>
@@ -477,7 +477,7 @@
     <string name="act_use">In die Zeile übernehmen</string>
     <string name="name_hint">Leer = kein Name</string>
     <string name="save_preset">Als Preset speichern</string>
-    <string name="save_preset_as">Speichern unter...</string>
+    <string name="save_preset_as">Speichern unter…</string>
     <string name="act_save">Speichern</string>
     <string name="act_reset">Zurücksetzen</string>
     <string name="editing_preset_title">Preset: %1$s</string>
@@ -562,8 +562,6 @@
     <string name="preset_tithis_month">Abstand Mond–Sonne in 12°-Schritten</string>
     <string name="preset_karanas_month">Abstand Mond–Sonne in 6°-Schritten</string>
     <string name="preset_yogas_month">Summe Sonne–Mond in 13°20\'-Schritten</string>
-    <string name="preset_sankranti_year">Sonne tritt in Tierkreiszeichen ein</string>
-    <string name="preset_graha_signs_3y">Planeten durch die Zeichen</string>
     <string name="preset_graha_nakshatras_2y">Planeten durch die 27 Nakshatras</string>
     <string name="preset_padas_2y">Jupiter, Saturn, Mondknoten nach Padas (3°20\')</string>
     <string name="preset_obliquity_today">Schiefe der Ekliptik</string>
@@ -577,7 +575,7 @@
     <string name="preset_same_sign_sidereal">Guru, Shani, Rahu, Ketu in einem Rashi</string>
     <string name="preset_sun_transits_3y_sidereal">Surya über den Grahas</string>
     <string name="preset_saturn_drishti_3y_sidereal">Drishti von Shani</string>
-    <string name="preset_combustion_sidereal">Astu (Verbrennung der Grahas)</string>
+    <string name="preset_combustion_sidereal">Asta (Verbrennung der Grahas)</string>
     <string name="preset_war_3y_sidereal">Graha Yuddha</string>
     <string name="preset_exchange_sidereal">Parivartana und gemeinsame Nakshatras</string>
     <string name="preset_sade_sati_30y_sidereal">Sade Sati und Wiederkehr Shanis</string>
@@ -616,15 +614,14 @@
     <string name="change_karana">Karanas</string>
     <string name="change_yoga">Yogas</string>
     <string name="change_phase">Phasen</string>
-    <string name="change_lagna">Lagna</string>
     <string name="changes_note_transits">Momente der Aspekte und Grenzen der Zeiträume sind zwischen zwei Schritten interpoliert; Zeiträume ohne Abstand (ein Zeichen, ein Nakshatra) enden an einem Schritt. Bei einem Schritt von einem Tag ist die Uhrzeit auf etwa eine Stunde genau; bei längeren Schritten steht nur das Datum, es kann um einen Tag abweichen. Zeiten und Daten: %1$s.</string>
     <string name="change_conjunction">Konjunktionen</string>
-    <string name="change_drishti">Drishti</string>
+    <string name="change_drishti">Aspekte</string>
     <string name="change_combustion">Verbrennung</string>
     <string name="change_war">Planetenkrieg</string>
     <string name="change_same_sign">Gleiches Zeichen</string>
     <string name="change_same_nakshatra">Gleiches Nakshatra</string>
-    <string name="change_exchange">Rezeption / Wechsel</string>
+    <string name="change_exchange">Gegenseitige Rezeption</string>
     <string name="change_stellium">Stellium</string>
     <string name="change_sade_sati">Sade Sati</string>
     <string name="change_return">Wiederkehr</string>
@@ -638,13 +635,6 @@
     <string name="event_sade_sati">Sade Sati</string>
     <string name="event_return">Wiederkehr</string>
     <string name="name_ketu">Ketu</string>
-    <string name="name_sun">Sonne</string>
-    <string name="name_moon">Mond</string>
-    <string name="name_mercury">Merkur</string>
-    <string name="name_venus">Venus</string>
-    <string name="name_mars">Mars</string>
-    <string name="name_jupiter">Jupiter</string>
-    <string name="name_saturn">Saturn</string>
 
     <string name="name_sun_sidereal">Surya</string>
     <string name="name_moon_sidereal">Chandra</string>
@@ -795,5 +785,131 @@
         <item>Krishna Trayodashi</item>
         <item>Krishna Chaturdashi</item>
         <item>Amavasya</item>
+    </string-array>
+    <string name="name_ascendant">Aszendent</string>
+    <string name="name_north_node">Nordknoten</string>
+    <string name="name_south_node">Südknoten</string>
+    <string name="change_sign_sidereal">Rashis</string>
+    <string name="change_drishti_sidereal">Drishti</string>
+    <string name="change_combustion_sidereal">Asta</string>
+    <string name="change_war_sidereal">Graha Yuddha</string>
+    <string name="change_same_sign_sidereal">Gleiches Rashi</string>
+    <string name="change_exchange_sidereal">Parivartana</string>
+    <string name="event_combust_sidereal">Asta</string>
+    <string name="event_war_sidereal">Graha Yuddha</string>
+    <string name="about_chart">Ein Horoskop für den Zeitpunkt und den Ort im Befehl. %1$s: Stand im Zeichen und Geschwindigkeit in Grad pro Tag; danach die 12 Häuserspitzen (Placidus), Aszendent, MC und weitere Punkte.</string>
+    <string name="about_chart_sidereal">Ein Kundali für den Zeitpunkt und den Ort im Befehl. %1$s: Stand im Rashi und Geschwindigkeit in Grad pro Tag; danach die 12 Häuser (ein Rashi, ein Haus), unter den Punkten danach %2$s (Ascendant).</string>
+    <string name="about_ascendant">%2$s und Häuserspitzen für den Ort im Befehl, alle 5 Minuten einen Tag lang ab Mitternacht Ortszeit.</string>
+    <string name="about_month">%1$s: die Länge stündlich einen Monat lang, ab Mitternacht Ortszeit des 1.</string>
+    <string name="about_difference_month">Die Längendifferenz %1$s – %2$s stündlich einen Monat lang, ab Mitternacht Ortszeit des 1. Sie ist in beiden Tierkreisen gleich.</string>
+    <string name="about_difference_year">Die Längendifferenz %1$s – %2$s alle 2 Stunden ein Jahr lang, ab Mitternacht Ortszeit des 1. Januar.</string>
+    <string name="about_year">%1$s: die Länge einmal täglich (0:00 UT) ein Jahr lang, ab 1. Januar.</string>
+    <string name="about_years_2">%1$s: die Länge einmal täglich (0:00 UT) zwei Jahre lang, ab 1. Januar.</string>
+    <string name="about_years_3">%1$s: die Länge einmal täglich (0:00 UT) drei Jahre lang, ab 1. Januar.</string>
+    <string name="about_years_10">%1$s: die Länge einmal täglich (0:00 UT) zehn Jahre lang, ab 1. Januar.</string>
+    <string name="about_years_30">%1$s: die Länge alle 10 Tage dreißig Jahre lang, ab 1. Januar.</string>
+    <string name="about_speed">%1$s: die Geschwindigkeit in Länge in Grad pro Tag, einmal täglich (0:00 UT) drei Jahre lang. Eine negative Geschwindigkeit bedeutet Rückläufigkeit.</string>
+    <string name="about_rise">%1$s: Aufgang (rise) und Untergang (set) an jedem Tag eines Monats, für Ort, Höhe, Luftdruck und Temperatur im Befehl. Die Zeiten sind UT; dt ist die Zeit vom Aufgang bis zum Untergang.</string>
+    <string name="about_meridian">%1$s: der Durchgang durch den Meridian des Ortes an jedem Tag eines Monats, in UT. mtransit ist der obere, der wahre Mittag; itransit der untere, die wahre Mitternacht.</string>
+    <string name="about_solar_eclipses">Die ersten 8 Sonnenfinsternisse irgendwo auf der Erde ab dem Datum im Befehl. Jeweils: Art, Datum und Zeit des Maximums (UT), Durchmesser des Kernschattens, Größe und Saros; danach die Kontakte, Länge und Breite des Ortes des Maximums und die Dauer der totalen oder ringförmigen Phase dort.</string>
+    <string name="about_lunar_eclipses">Die ersten 8 Mondfinsternisse ab dem Datum im Befehl. Jeweils: Art, Datum und Zeit des Maximums (UT), Größe im Kern- und im Halbschatten und Saros; danach die Kontakte sowie Länge und Breite des Ortes, über dem der Mond beim Maximum im Zenit steht.</string>
+    <string name="about_solar_eclipses_here">Die ersten 3 Sonnenfinsternisse, die vom Ort im Befehl aus zu sehen sind, ab dessen Datum. Jeweils: Art an diesem Ort, Datum und Zeit des Maximums (UT), Größe und Saros; danach die Dauer der totalen oder ringförmigen Phase und die Kontakte. Ein Strich steht für einen dort nicht sichtbaren Kontakt.</string>
+    <string name="about_difference_century">Die Längendifferenz %1$s – %2$s und ihre Geschwindigkeit, von 1900 bis 2050. Schrittweite in Tagen: %3$s.</string>
+    <string name="about_difference_years_3">Die Längendifferenz einmal täglich (0:00 UT) drei Jahre lang, ab 1. Januar: %1$s, jeweils minus %2$s.</string>
+    <string name="about_difference_years_6">Die Längendifferenz und ihre Geschwindigkeit einmal täglich (0:00 UT) sechs Jahre lang, ab 1. Januar: %1$s, jeweils minus %2$s.</string>
+    <string name="about_latitudes">%1$s: Länge und Breite zweimal täglich (0:00 und 12:00 UT) drei Jahre lang, ab 1. Januar.</string>
+    <string name="about_century">%1$s: die Längen, alle in einer Zeile je Datum, alle 2 Tage von 1900 bis 2050.</string>
+    <string name="about_obliquity">Die wahre Schiefe der Ekliptik, ihr Winkel zum Äquator, um 0:00 UT des Datums im Befehl. Die Zeile darüber ist die Nutation in Länge und in Schiefe.</string>
+    <string name="about_ayanamsa">Die Ayanamsa True Chitra, der Winkel zwischen den Anfängen des tropischen und des siderischen Tierkreises, um 0:00 UT des Datums im Befehl. Epsilon darüber ist die mittlere Schiefe der Ekliptik.</string>
+    <string name="about_zodiac_sidereal">Der Tierkreis ist siderisch, Ayanamsa True Chitra; die Positionen sind wahre, ohne Lichtlaufzeit und Aberration.</string>
+    <string name="about_zodiac_tropical">Der Tierkreis ist tropisch.</string>
+    <string name="events_sign">Ereignisse: Ein Körper wechselt in ein anderes Zeichen.</string>
+    <string name="events_sign_sidereal">Ereignisse: Ein Graha wechselt in ein anderes Rashi.</string>
+    <string name="events_nakshatra">Ereignisse: Ein Körper wechselt in ein anderes Nakshatra zu je 13°20\'.</string>
+    <string name="events_pada">Ereignisse: Ein Körper wechselt in ein anderes Pada, ein Viertel eines Nakshatras zu 3°20\'.</string>
+    <string name="events_motion">Ereignisse: Ein Körper wird rückläufig oder wieder direktläufig.</string>
+    <string name="events_tithi">Ereignisse: Ein Tithi beginnt, ein Mondtag; alle 12° dieses Abstands kommt ein neuer.</string>
+    <string name="events_karana">Ereignisse: Ein Karana beginnt, ein halber Tithi; alle 6° dieses Abstands kommt ein neuer.</string>
+    <string name="events_yoga">Ereignisse: Ein Nitya Yoga beginnt; alle 13°20\' der Summe der beiden Längen kommt ein neuer.</string>
+    <string name="events_phase">Ereignisse: Neumond (0°), erstes Viertel (90°), Vollmond (180°) und letztes Viertel (270°).</string>
+    <string name="events_lagna">Ereignisse: Der Aszendent wechselt in das nächste Zeichen.</string>
+    <string name="events_lagna_sidereal">Ereignisse: Das Lagna wechselt in das nächste Rashi.</string>
+    <string name="events_conjunction">Ereignisse: Konjunktionen (0°) und Oppositionen (180°). Bei den Mondknoten sind beide Konjunktionen: bei 0° mit dem einen, bei 180° mit dem anderen (%1$s, %2$s).</string>
+    <string name="events_drishti">Ereignisse: exakte Aspekte – Konjunktion 0°, Sextil 60°, Quadrat 90°, Trigon 120°, Opposition 180°.</string>
+    <string name="events_drishti_sidereal">Ereignisse: Ein Drishti ist gradgenau. Jeder Graha blickt auf das 7. Haus von sich aus; Mangala auch auf das 4. und 8., Guru auf das 5. und 9., Shani auf das 3. und 10.</string>
+    <string name="events_combustion">Ereignisse: die Zeiträume, in denen ein Planet der Sonne zu nahe ist – Merkur bis 14° (rückläufig 12°), Venus 10° (8°), Mars 17°, Jupiter 11°, Saturn 15°.</string>
+    <string name="events_combustion_sidereal">Ereignisse: die Zeiträume, in denen ein Graha Surya zu nahe ist – Budha bis 14° (rückläufig 12°), Shukra 10° (8°), Mangala 17°, Guru 11°, Shani 15°.</string>
+    <string name="events_war">Ereignisse: die Zeiträume, in denen zwei dieser Körper weniger als 1° Länge auseinanderstehen. Es gewinnt der nördlichere.</string>
+    <string name="events_same_sign">Ereignisse: die Zeiträume, in denen zwei dieser Körper im selben Zeichen stehen.</string>
+    <string name="events_same_sign_sidereal">Ereignisse: die Zeiträume, in denen zwei Grahas im selben Rashi stehen.</string>
+    <string name="events_same_nakshatra">Ereignisse: die Zeiträume, in denen zwei dieser Körper im selben Nakshatra stehen.</string>
+    <string name="events_exchange">Ereignisse: die Zeiträume, in denen zwei Planeten die Zeichen getauscht haben: Jeder steht in einem Zeichen, das der andere beherrscht (klassische Herrscher).</string>
+    <string name="events_exchange_sidereal">Ereignisse: die Zeiträume, in denen zwei Grahas die Rashis getauscht haben: Jeder steht in einem Rashi, das der andere beherrscht.</string>
+    <string name="events_stellium">Ereignisse: Fünf oder mehr Körper versammeln sich in einem Zeichen, und jede Änderung unter ihnen, solange es so viele sind. Beide Mondknoten zählen mit.</string>
+    <string name="events_stellium_sidereal">Ereignisse: Fünf oder mehr Grahas versammeln sich in einem Rashi, und jede Änderung unter ihnen, solange es so viele sind. Rahu und Ketu zählen beide mit.</string>
+    <string name="events_sade_sati">Ereignisse: die Zeiträume Saturns im 12., 1. und 2. Zeichen vom Mond der ersten Zeile.</string>
+    <string name="events_return">Ereignisse: Ein Körper kehrt zu seiner Länge in der ersten Zeile zurück.</string>
+    <string name="state_open">aufgeklappt</string>
+    <string name="state_closed">zugeklappt</string>
+    <string name="place_meters">%1$s m</string>
+    <string name="place_topo_short">topozentrisch</string>
+    <string name="moon_centre">%1$s, Zentrum des Körpers</string>
+    <string name="store_BadName">Ungeeigneter Dateiname</string>
+    <string name="store_BuiltIn">Diese Datei ist bereits in der App enthalten</string>
+    <string name="store_Empty">Die Datei ist leer</string>
+    <string name="store_Cut">Die Datei wurde nicht vollständig kopiert</string>
+    <string name="store_NotOpened">Die Datei lässt sich nicht öffnen</string>
+    <string name="store_NotWritten">Die Datei lässt sich nicht schreiben</string>
+    <string name="store_NotDeleted">Die Datei lässt sich nicht löschen</string>
+    <string name="house_whole">ganze Zeichen</string>
+    <string name="house_equal">äqual</string>
+    <string name="house_equal_mc">äqual ab MC</string>
+    <string name="house_equal_aries">äqual ab 0° Widder</string>
+    <string name="house_equal_vehlow">äqual nach Vehlow</string>
+    <string name="house_gauquelin">Gauquelin-Sektoren</string>
+    <string name="house_horizon">Horizont/Azimut</string>
+    <string name="house_meridian">Achsenrotation, Meridianhäuser</string>
+    <string name="house_apc">APC-Häuser</string>
+    <string-array name="numbered_names">
+        <item>Eros</item>
+        <item>Eris</item>
+        <item>Makemake</item>
+        <item>Haumea</item>
+        <item>Sedna</item>
+        <item>Quaoar</item>
+        <item>Orcus</item>
+        <item>Varuna</item>
+        <item>Ixion</item>
+        <item>Hygiea</item>
+        <item>Psyche</item>
+        <item>Lilith</item>
+        <item>Amor</item>
+        <item>Ikarus</item>
+        <item>Apollo</item>
+        <item>Hidalgo</item>
+        <item>Nessus</item>
+        <item>Chariklo</item>
+        <item>Phobos</item>
+        <item>Deimos</item>
+        <item>Io</item>
+        <item>Europa</item>
+        <item>Ganymed</item>
+        <item>Kallisto</item>
+        <item>Mimas</item>
+        <item>Enceladus</item>
+        <item>Tethys</item>
+        <item>Dione</item>
+        <item>Rhea</item>
+        <item>Titan</item>
+        <item>Hyperion</item>
+        <item>Iapetus</item>
+        <item>Ariel</item>
+        <item>Umbriel</item>
+        <item>Titania</item>
+        <item>Oberon</item>
+        <item>Miranda</item>
+        <item>Triton</item>
+        <item>Nereid</item>
+        <item>Charon</item>
     </string-array>
 </resources>

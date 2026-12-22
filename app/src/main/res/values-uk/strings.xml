@@ -109,7 +109,7 @@
     <string name="moment_in_ut">У команді (UT): %1$s</string>
     <string name="moment_scale_hint">UT — всесвітній час. TT — земний час, типовий для swetest. UTC — з високосними секундами. LMT, LAT — місцевий середній чи істинний час місця.</string>
     <string name="moment_calendar_choice">Календар</string>
-    <string name="calendar_auto">Сам (юліанський до 15.10.1582)</string>
+    <string name="calendar_auto">Авто (юліанський до 15.10.1582)</string>
     <string name="calendar_julian">Юліанський</string>
     <string name="calendar_gregorian">Григоріанський</string>
     <string name="julian_short">ст. ст.</string>
@@ -475,7 +475,7 @@
     <string name="act_use">Підставити в рядок</string>
     <string name="name_hint">Порожньо — без назви</string>
     <string name="save_preset">Зберегти як пресет</string>
-    <string name="save_preset_as">Зберегти як...</string>
+    <string name="save_preset_as">Зберегти як…</string>
     <string name="act_save">Зберегти</string>
     <string name="act_reset">Відновити</string>
     <string name="editing_preset_title">Пресет: %1$s</string>
@@ -556,13 +556,11 @@
     <string name="preset_solar_eclipses_3y">Сонячні затемнення</string>
     <string name="preset_lunar_eclipses_3y">Місячні затемнення</string>
     <string name="preset_solar_eclipses_here">Сонячні затемнення, видимі тут</string>
-    <string name="preset_moon_nakshatras_month">Місяць по 27 сузір\'ям (13°20\')</string>
+    <string name="preset_moon_nakshatras_month">Місяць по 27 сузір\'ях (13°20\')</string>
     <string name="preset_tithis_month">Відстань Місяця від Сонця по 12°</string>
     <string name="preset_karanas_month">Відстань Місяця від Сонця по 6°</string>
     <string name="preset_yogas_month">Сума Сонця й Місяця по 13°20\'</string>
-    <string name="preset_sankranti_year">Сонце входить у знаки зодіаку</string>
-    <string name="preset_graha_signs_3y">Планети по знаках</string>
-    <string name="preset_graha_nakshatras_2y">Планети по 27 сузір\'ям</string>
+    <string name="preset_graha_nakshatras_2y">Планети по 27 сузір\'ях</string>
     <string name="preset_padas_2y">Юпітер, Сатурн, Місячні вузли по падах (3°20\')</string>
     <string name="preset_obliquity_today">Нахил екліптики</string>
     <string name="preset_ayanamsa_today">Айанамша</string>
@@ -597,11 +595,11 @@
     <string name="preset_solar_eclipses_3y_sidereal">Сур\'я-ґрахана (затемнення)</string>
     <string name="preset_lunar_eclipses_3y_sidereal">Чандра-ґрахана (затемнення)</string>
     <string name="preset_solar_eclipses_here_sidereal">Сур\'я-ґрахана, видима тут</string>
-    <string name="preset_toggle_tropical">Показати Тропічні пресети</string>
-    <string name="preset_toggle_sidereal">Показати Сидеричні пресети</string>
-    <string name="aspect_sextile">Секстиль (60°)</string>
-    <string name="aspect_square">Квадратура (90°)</string>
-    <string name="aspect_trine">Тригон (120°)</string>
+    <string name="preset_toggle_tropical">Показати тропічні пресети</string>
+    <string name="preset_toggle_sidereal">Показати сидеричні пресети</string>
+    <string name="aspect_sextile">секстиль (60°)</string>
+    <string name="aspect_square">квадратура (90°)</string>
+    <string name="aspect_trine">тригон (120°)</string>
     <string name="changes_only">Лише зміни</string>
     <string name="changes_hidden">swetest вивів таблицю з кроком (рядків: %1$d). Показано лише моменти, коли щось змінюється, решту рядків сховано. Щоб побачити всі, зніміть «%2$s».</string>
     <string name="changes_note">Моменти — інтерполяція між двома кроками. З кроком у добу час точний приблизно до години; з довшим кроком і для вузлів Місяця показано лише дату, і вона може різнитися на день. Час і дати: %1$s.</string>
@@ -614,15 +612,14 @@
     <string name="change_karana">Карани</string>
     <string name="change_yoga">Йоги</string>
     <string name="change_phase">Фази</string>
-    <string name="change_lagna">Лаґна</string>
     <string name="changes_note_transits">Моменти аспектів і межі періодів — інтерполяція між двома кроками; періоди без відстані (знак, накшатра) кінчаються на кроці. З кроком у добу час точний приблизно до години; з довшим показано лише дату, і вона може різнитися на день. Час і дати: %1$s.</string>
     <string name="change_conjunction">З\'єднання</string>
-    <string name="change_drishti">Дрішті</string>
-    <string name="change_combustion">Асту</string>
-    <string name="change_war">Ґраха-юддха</string>
+    <string name="change_drishti">Аспекти</string>
+    <string name="change_combustion">Спалення</string>
+    <string name="change_war">Планетна війна</string>
     <string name="change_same_sign">Один знак</string>
     <string name="change_same_nakshatra">Одна накшатра</string>
-    <string name="change_exchange">Парівартана</string>
+    <string name="change_exchange">Взаємна рецепція</string>
     <string name="change_stellium">Стеліум</string>
     <string name="change_sade_sati">Саде-саті</string>
     <string name="change_return">Повернення</string>
@@ -630,19 +627,12 @@
     <string name="event_conjunction">з\'єднання</string>
     <string name="event_opposition">опозиція</string>
     <string name="event_drishti">дрішті %1$d</string>
-    <string name="event_combust">асту</string>
-    <string name="event_war">ґраха-юддха</string>
+    <string name="event_combust">спалення</string>
+    <string name="event_war">планетна війна</string>
     <string name="event_winner">перемагає %1$s</string>
     <string name="event_sade_sati">саде-саті</string>
     <string name="event_return">повернення</string>
     <string name="name_ketu">Кету</string>
-    <string name="name_sun">Сонце</string>
-    <string name="name_moon">Місяць</string>
-    <string name="name_mercury">Меркурій</string>
-    <string name="name_venus">Венера</string>
-    <string name="name_mars">Марс</string>
-    <string name="name_jupiter">Юпітер</string>
-    <string name="name_saturn">Сатурн</string>
 
     <string name="name_sun_sidereal">Сур\'я</string>
     <string name="name_moon_sidereal">Чандра</string>
@@ -793,5 +783,131 @@
         <item>Крішна Трайодаші</item>
         <item>Крішна Чатурдаші</item>
         <item>Амавасья</item>
+    </string-array>
+    <string name="name_ascendant">Асцендент</string>
+    <string name="name_north_node">Північний вузол</string>
+    <string name="name_south_node">Південний вузол</string>
+    <string name="change_sign_sidereal">Расі</string>
+    <string name="change_drishti_sidereal">Дрішті</string>
+    <string name="change_combustion_sidereal">Асту</string>
+    <string name="change_war_sidereal">Ґраха-юддха</string>
+    <string name="change_same_sign_sidereal">Одне расі</string>
+    <string name="change_exchange_sidereal">Парівартана</string>
+    <string name="event_combust_sidereal">асту</string>
+    <string name="event_war_sidereal">ґраха-юддха</string>
+    <string name="about_chart">Карта на момент і для місця, що в команді. %1$s: положення в знаку й швидкість у градусах за добу; далі 12 куспідів домів (Плацидус), Асцендент, MC та інші точки.</string>
+    <string name="about_chart_sidereal">Кундалі на момент і для місця, що в команді. %1$s: положення в расі й швидкість у градусах за добу; далі 12 домів (одне расі — один дім), а серед точок після них — %2$s (Ascendant).</string>
+    <string name="about_ascendant">%2$s і куспіди домів для місця, що в команді, кожні 5 хвилин протягом доби від місцевої півночі.</string>
+    <string name="about_month">%1$s: довгота щогодини протягом місяця, від місцевої півночі 1-го числа.</string>
+    <string name="about_difference_month">Різниця довгот %1$s – %2$s щогодини протягом місяця, від місцевої півночі 1-го числа. В обох зодіаках вона однакова.</string>
+    <string name="about_difference_year">Різниця довгот %1$s – %2$s кожні 2 години протягом року, від місцевої півночі 1 січня.</string>
+    <string name="about_year">%1$s: довгота раз на добу (0:00 UT) протягом року, від 1 січня.</string>
+    <string name="about_years_2">%1$s: довгота раз на добу (0:00 UT) протягом двох років, від 1 січня.</string>
+    <string name="about_years_3">%1$s: довгота раз на добу (0:00 UT) протягом трьох років, від 1 січня.</string>
+    <string name="about_years_10">%1$s: довгота раз на добу (0:00 UT) протягом десяти років, від 1 січня.</string>
+    <string name="about_years_30">%1$s: довгота кожні 10 діб протягом тридцяти років, від 1 січня.</string>
+    <string name="about_speed">%1$s: швидкість за довготою в градусах за добу, раз на добу (0:00 UT) протягом трьох років. Від\'ємна швидкість — ретроградний рух.</string>
+    <string name="about_rise">%1$s: схід (rise) і захід (set) щодня протягом місяця — для місця, висоти, тиску й температури повітря, що в команді. Час — UT; dt — скільки минає від сходу до заходу.</string>
+    <string name="about_meridian">%1$s: проходження через меридіан місця щодня протягом місяця, час UT. mtransit — верхнє, істинний полудень; itransit — нижнє, істинна північ.</string>
+    <string name="about_solar_eclipses">Перші 8 сонячних затемнень будь-де на Землі від дати, що в команді. Для кожного: тип, дата й час максимуму (UT), діаметр повної тіні, величина й сарос; далі контакти, довгота й широта місця максимуму та тривалість повної чи кільцеподібної фази там.</string>
+    <string name="about_lunar_eclipses">Перші 8 місячних затемнень від дати, що в команді. Для кожного: тип, дата й час максимуму (UT), величина в тіні й у півтіні та сарос; далі контакти, довгота й широта місця, де в мить максимуму Місяць у зеніті.</string>
+    <string name="about_solar_eclipses_here">Перші 3 сонячні затемнення, які видно з місця, що в команді, від її дати. Для кожного: тип для цього місця, дата й час максимуму (UT), величина й сарос; далі тривалість повної чи кільцеподібної фази й контакти. Риска — контакт, якого там не видно.</string>
+    <string name="about_difference_century">Різниця довгот %1$s – %2$s і її швидкість, від 1900 до 2050 року. Крок у добах: %3$s.</string>
+    <string name="about_difference_years_3">Різниця довгот раз на добу (0:00 UT) протягом трьох років, від 1 січня: %1$s, кожне мінус %2$s.</string>
+    <string name="about_difference_years_6">Різниця довгот і її швидкість раз на добу (0:00 UT) протягом шести років, від 1 січня: %1$s, кожне мінус %2$s.</string>
+    <string name="about_latitudes">%1$s: довгота й широта двічі на добу (0:00 і 12:00 UT) протягом трьох років, від 1 січня.</string>
+    <string name="about_century">%1$s: довготи, усі в одному рядку на кожну дату, кожні 2 доби від 1900 до 2050 року.</string>
+    <string name="about_obliquity">Істинний нахил екліптики — її кут до екватора — на 0:00 UT дати, що в команді. Рядок над ним — нутація за довготою й за нахилом.</string>
+    <string name="about_ayanamsa">Айанамша True Chitra — кут між початками тропічного й сидеричного зодіаків — на 0:00 UT дати, що в команді. Epsilon над нею — середній нахил екліптики.</string>
+    <string name="about_zodiac_sidereal">Зодіак сидеричний, айанамша True Chitra; положення істинні — без часу світла й аберації.</string>
+    <string name="about_zodiac_tropical">Зодіак тропічний.</string>
+    <string name="events_sign">Події: тіло переходить в інший знак.</string>
+    <string name="events_sign_sidereal">Події: ґраха переходить в інше расі.</string>
+    <string name="events_nakshatra">Події: тіло переходить в іншу накшатру, кожна по 13°20\'.</string>
+    <string name="events_pada">Події: тіло переходить в іншу паду — чверть накшатри, 3°20\'.</string>
+    <string name="events_motion">Події: тіло стає ретроградним або знову прямим.</string>
+    <string name="events_tithi">Події: починається тітхі — місячна доба; нова настає кожні 12° цієї відстані.</string>
+    <string name="events_karana">Події: починається карана — половина тітхі; нова настає кожні 6° цієї відстані.</string>
+    <string name="events_yoga">Події: починається нітья-йога; нова настає кожні 13°20\' суми цих двох довгот.</string>
+    <string name="events_phase">Події: новий Місяць (0°), перша чверть (90°), повний Місяць (180°) й остання чверть (270°).</string>
+    <string name="events_lagna">Події: Асцендент переходить у наступний знак.</string>
+    <string name="events_lagna_sidereal">Події: Лаґна переходить у наступне расі.</string>
+    <string name="events_conjunction">Події: з\'єднання (0°) й опозиції (180°). Для місячних вузлів і те, і те — з\'єднання: на 0° з одним вузлом, на 180° з другим (%1$s, %2$s).</string>
+    <string name="events_drishti">Події: точні аспекти — з\'єднання 0°, секстиль 60°, квадратура 90°, тригон 120°, опозиція 180°.</string>
+    <string name="events_drishti_sidereal">Події: дрішті точна до градуса. Кожна ґраха дивиться на 7-й дім від себе; Манґала ще на 4-й і 8-й, Ґуру — на 5-й і 9-й, Шані — на 3-й і 10-й.</string>
+    <string name="events_combustion">Події: періоди, коли планета надто близько до Сонця: Меркурій — до 14° (ретроградний — 12°), Венера — 10° (8°), Марс — 17°, Юпітер — 11°, Сатурн — 15°.</string>
+    <string name="events_combustion_sidereal">Події: періоди, коли ґраха надто близько до Сур\'ї: Будха — до 14° (ретроградний — 12°), Шукра — 10° (8°), Манґала — 17°, Ґуру — 11°, Шані — 15°.</string>
+    <string name="events_war">Події: періоди, коли два з цих тіл ближче ніж за 1° довготи одне від одного. Перемагає те, що північніше.</string>
+    <string name="events_same_sign">Події: періоди, коли два з цих тіл в одному знаку.</string>
+    <string name="events_same_sign_sidereal">Події: періоди, коли дві ґрахи в одному расі.</string>
+    <string name="events_same_nakshatra">Події: періоди, коли два з цих тіл в одній накшатрі.</string>
+    <string name="events_exchange">Події: періоди, коли дві планети обмінялися знаками: кожна стоїть у знаку, яким керує друга (за традиційними управителями).</string>
+    <string name="events_exchange_sidereal">Події: періоди, коли дві ґрахи обмінялися расі: кожна стоїть у расі, яким керує друга.</string>
+    <string name="events_stellium">Події: п\'ять чи більше тіл сходяться в одному знаку, і кожна зміна їхнього складу, доки їх стільки. Рахуються обидва місячні вузли.</string>
+    <string name="events_stellium_sidereal">Події: п\'ять чи більше ґрах сходяться в одному расі, і кожна зміна їхнього складу, доки їх стільки. Раху й Кету рахуються обидва.</string>
+    <string name="events_sade_sati">Події: періоди Сатурна в 12-му, 1-му й 2-му знаку від Місяця першого рядка.</string>
+    <string name="events_return">Події: тіло повертається до своєї довготи з першого рядка.</string>
+    <string name="state_open">розгорнуто</string>
+    <string name="state_closed">згорнуто</string>
+    <string name="place_meters">%1$s м</string>
+    <string name="place_topo_short">топоцентрично</string>
+    <string name="moon_centre">%1$s, центр планети</string>
+    <string name="store_BadName">Непридатна назва файлу</string>
+    <string name="store_BuiltIn">Цей файл уже вбудовано в застосунок</string>
+    <string name="store_Empty">Файл порожній</string>
+    <string name="store_Cut">Файл скопійовано не повністю</string>
+    <string name="store_NotOpened">Файл не вдалося відкрити</string>
+    <string name="store_NotWritten">Файл не вдалося записати</string>
+    <string name="store_NotDeleted">Файл не вдалося видалити</string>
+    <string name="house_whole">знак — дім</string>
+    <string name="house_equal">рівні</string>
+    <string name="house_equal_mc">рівні від MC</string>
+    <string name="house_equal_aries">рівні від 0° Овна</string>
+    <string name="house_equal_vehlow">рівні, Велов</string>
+    <string name="house_gauquelin">сектори Ґоклена</string>
+    <string name="house_horizon">горизонт/азимут</string>
+    <string name="house_meridian">осьове обертання, меридіанні доми</string>
+    <string name="house_apc">доми APC</string>
+    <string-array name="numbered_names">
+        <item>Ерос</item>
+        <item>Ерида</item>
+        <item>Макемаке</item>
+        <item>Гаумеа</item>
+        <item>Седна</item>
+        <item>Квавар</item>
+        <item>Орк</item>
+        <item>Варуна</item>
+        <item>Іксіон</item>
+        <item>Гігія</item>
+        <item>Психея</item>
+        <item>Ліліт</item>
+        <item>Амур</item>
+        <item>Ікар</item>
+        <item>Аполлон</item>
+        <item>Ідальго</item>
+        <item>Несс</item>
+        <item>Харікло</item>
+        <item>Фобос</item>
+        <item>Деймос</item>
+        <item>Іо</item>
+        <item>Європа</item>
+        <item>Ганімед</item>
+        <item>Каллісто</item>
+        <item>Мімас</item>
+        <item>Енцелад</item>
+        <item>Тефія</item>
+        <item>Діона</item>
+        <item>Рея</item>
+        <item>Титан</item>
+        <item>Гіперіон</item>
+        <item>Япет</item>
+        <item>Аріель</item>
+        <item>Умбріель</item>
+        <item>Титанія</item>
+        <item>Оберон</item>
+        <item>Міранда</item>
+        <item>Тритон</item>
+        <item>Нереїда</item>
+        <item>Харон</item>
     </string-array>
 </resources>

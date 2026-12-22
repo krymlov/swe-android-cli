@@ -10,6 +10,7 @@ import org.swisseph.builder.Writer
 import org.swisseph.data.REGIONS
 import org.swisseph.data.regionOf
 import org.swisseph.runner.CommandLine
+import org.swisseph.runner.Engine
 import java.io.File
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -37,6 +38,48 @@ class PresetsTest {
         left.forEach { assertTrue(it.line, "-sid" !in it.line && "-ay" !in it.line) }
         // the same name in both columns: a run of the history finds what it shows first by the name
         made.groupBy { it.preset.title }.values.forEach { same -> assertEquals(1, same.map { it.preset.change }.toSet().size) }
+    }
+
+    /** 22.12.2026 (author): the output is explained while the line is what the preset makes, on any day, and not after an edit */
+    @Test
+    fun explainedUntilEdited() {
+        val days = listOf(
+            today.now, ZonedDateTime.of(2028, 2, 29, 23, 30, 0, 0, ZoneOffset.UTC), ZonedDateTime.of(2026, 12, 31, 23, 0, 0, 0, ZoneOffset.UTC),
+            ZonedDateTime.of(2027, 1, 1, 3, 0, 0, 0, ZoneOffset.UTC), ZonedDateTime.of(2027, 3, 28, 12, 0, 0, 0, ZoneOffset.UTC),
+        )
+        for (place in listOf(kyiv, regionOf("en", "US"), regionOf("ja", "JP"), regionOf("xx", ""))) for (day in days) {
+            for (m in makePresets(Today(day, place))) {
+                val run = CommandLine.display(CommandLine.effective(CommandLine.parse(m.line), Engine.Swiss, "/data/ephe"))
+                assertTrue("$day ${m.line}", m.preset.makes(m.line, place) && m.preset.makes(run, place))
+                assertEquals(m.line, m.preset, Explain.presetOf(run, place) { it == m.preset })
+            }
+        }
+        for (m in made) {
+            val edits = listOf("${m.line} -true2", "${m.line} -head", m.line.substringBeforeLast(' '), m.line.replace("-p", "-px"))
+            edits.filter { it != m.line }.forEach { assertEquals(it, null, Explain.presetOf(it, kyiv) { p -> p == m.preset }) }
+        }
+        // another day is still the same command; a table that would begin on another day of the year is not
+        assertEquals(swisseph.R.string.preset_chart_now, Explain.presetOf(made.first { it.preset.title == swisseph.R.string.preset_chart_now }.line.replace("-b21.12.", "-b2.12."), kyiv) { true }?.title)
+        assertEquals(null, Explain.presetOf(made.first { it.preset.title == swisseph.R.string.preset_padas_2y }.line.replace("-b1.1.", "-b2.1."), kyiv) { true })
+        assertEquals(null, Explain.presetOf("swetest -h", kyiv) { true })
+    }
+
+    @Test
+    fun wordsOfTheExplanation() {
+        fun line(title: Int) = made.first { it.preset.title == title }.line
+        val war = line(swisseph.R.string.preset_war_3y)
+        assertEquals(listOf("Mercury", "Venus", "Mars", "Jupiter", "Saturn"), Explain.bodies(war))
+        assertEquals(null, Explain.other(war))
+        val pair = line(swisseph.R.string.preset_jupiter_nodes_sidereal)
+        assertEquals(listOf("Jupiter") to "true Node", Explain.bodies(pair) to Explain.other(pair))
+        assertEquals("3", Explain.step(pair))
+        // each preset names its bodies; the zodiac is named where longitudes are printed
+        made.filter { "-p" in it.line && "-po" !in it.line && "-pb" !in it.line }.forEach { assertTrue(it.line, Explain.bodies(it.line).isNotEmpty()) }
+        assertTrue(Explain.zodiacal(line(swisseph.R.string.preset_chart_now)))
+        listOf(pair, line(swisseph.R.string.preset_obliquity_today), line(swisseph.R.string.preset_retrograde_3y), line(swisseph.R.string.preset_solar_eclipses_3y))
+            .forEach { assertTrue(it, !Explain.zodiacal(it)) }
+        assertEquals(60, made.size)
+        assertEquals(60, made.map { it.preset.title }.toSet().size)
     }
 
     /** few events: from 1900 to 2050 and not further; swetest stops after 36525 rows */

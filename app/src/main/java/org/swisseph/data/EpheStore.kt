@@ -5,6 +5,11 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 
+/** why a file was not taken, for the words of the screen */
+enum class StoreProblem { BadName, BuiltIn, NoSpace, Empty, Cut, NotOpened, NotWritten, NotDeleted }
+
+class StoreException(val problem: StoreProblem, message: String) : IOException(message)
+
 /** the files that come with the app */
 interface BundledFiles {
     fun names(): List<String>
@@ -31,7 +36,7 @@ class EpheStore(
     /** Puts the bundled files in place. @return true if they had to be written */
     @Throws(IOException::class)
     suspend fun unpack(): Boolean {
-        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) throw IOException("Cannot create $dir")
+        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) throw StoreException(StoreProblem.NotWritten, "Cannot create $dir")
         dir.walkTopDown().filter { it.isFile && it.name.endsWith(PART) }.forEach { it.delete() }
         if (bundledNames.isEmpty()) throw IOException("No ephemeris files in the app")
         if (marker.isFile && marker.readText() == manifest()) return false
@@ -53,7 +58,7 @@ class EpheStore(
      *
      * @return what could not be moved, as messages; it stays where it was
      */
-    suspend fun adopt(legacy: File?, onFile: (String) -> Unit = {}): List<String> {
+    suspend fun adopt(legacy: File?, describe: (IOException) -> String = { it.message ?: it.toString() }, onFile: (String) -> Unit = {}): List<String> {
         val files = legacy?.takeIf { it.isDirectory }?.walkTopDown()?.filter { it.isFile }?.toList().orEmpty()
         val problems = mutableListOf<String>()
         for (file in files) {
@@ -71,7 +76,7 @@ class EpheStore(
                     }
                 }
             } catch (e: IOException) {
-                problems += "$path: ${e.message}"
+                problems += "$path: ${describe(e)}"
             }
         }
         return problems
@@ -80,8 +85,8 @@ class EpheStore(
     /** Adds a file of the user, replacing an imported one of the same name. @param size -1 if unknown */
     @Throws(IOException::class)
     suspend fun import(displayName: String, size: Long, input: InputStream, onBytes: (Long) -> Unit = {}): String {
-        val name = safeName(displayName) ?: throw IOException("Bad file name: $displayName")
-        if (name in bundledNames) throw IOException("$name is built into the app")
+        val name = safeName(displayName) ?: throw StoreException(StoreProblem.BadName, "Bad file name: $displayName")
+        if (name in bundledNames) throw StoreException(StoreProblem.BuiltIn, "$name is built into the app")
         if (size > 0) requireSpace(size)
         write(name, input, size, onBytes)
         return name
@@ -90,17 +95,17 @@ class EpheStore(
     /** Takes a finished, checked file of the same file system into the folder. */
     @Throws(IOException::class)
     suspend fun place(file: File, path: String) {
-        if (path in bundledNames) throw IOException("$path is built into the app")
+        if (path in bundledNames) throw StoreException(StoreProblem.BuiltIn, "$path is built into the app")
         val target = File(dir, path)
         target.parentFile?.mkdirs()
-        swap { if (!file.renameTo(target)) throw IOException("Cannot write $target") }
+        swap { if (!file.renameTo(target)) throw StoreException(StoreProblem.NotWritten, "Cannot write $target") }
     }
 
     /** Only what the user has added can go. */
     @Throws(IOException::class)
     suspend fun delete(path: String) {
-        if (list().none { it.path == path && !it.bundled }) throw IOException("Cannot delete $path")
-        swap { if (!File(dir, path).delete()) throw IOException("Cannot delete $path") }
+        if (list().none { it.path == path && !it.bundled }) throw StoreException(StoreProblem.NotDeleted, "Cannot delete $path")
+        swap { if (!File(dir, path).delete()) throw StoreException(StoreProblem.NotDeleted, "Cannot delete $path") }
     }
 
     /** a folder that does not exist yet has no space of its own */
@@ -118,7 +123,7 @@ class EpheStore(
         .toList()
 
     private fun requireSpace(bytes: Long) {
-        if (!fits(bytes)) throw IOException("Not enough free space")
+        if (!fits(bytes)) throw StoreException(StoreProblem.NoSpace, "Not enough free space")
     }
 
     private suspend fun write(path: String, input: InputStream, size: Long = -1, onBytes: (Long) -> Unit) {
@@ -138,9 +143,9 @@ class EpheStore(
                 }
                 out.fd.sync()
             }
-            if (total == 0L) throw IOException("$path is empty")
-            if (size > 0 && total != size) throw IOException("$path: $total of $size bytes")
-            swap { if (!part.renameTo(target)) throw IOException("Cannot write $target") }
+            if (total == 0L) throw StoreException(StoreProblem.Empty, "$path is empty")
+            if (size > 0 && total != size) throw StoreException(StoreProblem.Cut, "$path: $total of $size bytes")
+            swap { if (!part.renameTo(target)) throw StoreException(StoreProblem.NotWritten, "Cannot write $target") }
         } finally {
             part.delete()
         }

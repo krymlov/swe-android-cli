@@ -134,6 +134,14 @@ class CliUiTest {
         val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
         rule.waitUntil(5_000) { vm.history.value.firstOrNull()?.presetName == title }
         assertEquals(title, vm.presetOf(vm.history.value.first())?.name)
+        // 22.12.2026 (author): what the command does is said in words, but not of a line edited by hand
+        rule.onNodeWithTag("about").assertExists()
+        val run = vm.history.value.first()
+        val preset = vm.presetOf(run)
+        rule.runOnUiThread { vm.run(run.line.replace("-fPZs", "-fPZ"), preset) }
+        rule.waitUntil(30_000) { vm.output.value.let { it.running.isEmpty() && it.finished?.line?.contains("-fPZ ") == true } }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("about").fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithTag("output_preset").assertTextContains(title)
     }
 
     /** 22.12.2026 (author): "lines: 6077" above a dozen events — the page says how many are shown and why; without the filter it does not */
@@ -143,7 +151,7 @@ class CliUiTest {
         rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
         rule.onNodeWithText(title).performClick()
         val events = rule.activity.getString(R.string.output_events, 0).removeSuffix("0")
-        val lagna = text(R.string.change_lagna)
+        val lagna = text(R.string.name_ascendant)
         fun summary() = rule.onAllNodes(hasTestTag("summary") and hasText(events, substring = true)).fetchSemanticsNodes().size
         rule.waitUntil(60_000) { summary() == 1 }
         shows(rule.activity.getString(R.string.changes_hidden, 0, lagna).substringBefore(" ("))
@@ -184,11 +192,11 @@ class CliUiTest {
     private fun openCard(title: Int) {
         val header = hasText(text(title)) and hasClickAction()
         repeat(3) {
-            if (rule.onAllNodes(header and hasStateDescription("open")).fetchSemanticsNodes().isNotEmpty()) return
+            if (rule.onAllNodes(header and hasStateDescription(text(R.string.state_open))).fetchSemanticsNodes().isNotEmpty()) return
             rule.onNode(header).performScrollTo().performClick()
             rule.waitForIdle()
         }
-        rule.onNode(header and hasStateDescription("open")).assertExists()
+        rule.onNode(header and hasStateDescription(text(R.string.state_open))).assertExists()
     }
 
     @Test

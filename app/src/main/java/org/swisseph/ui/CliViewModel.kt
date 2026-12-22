@@ -57,6 +57,8 @@ import org.swisseph.data.PlaceRow
 import org.swisseph.data.RegionPlace
 import org.swisseph.data.regionOf
 import org.swisseph.data.RunRow
+import org.swisseph.data.StoreException
+import org.swisseph.data.StoreProblem
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
 import org.swisseph.runner.SwetestResult
@@ -545,7 +547,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                 }
             }
             importState.update { it.copy(active = name, bytes = 0) }
-            val input = app.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $name")
+            val input = app.contentResolver.openInputStream(uri) ?: throw StoreException(StoreProblem.NotOpened, "Cannot open $name")
             var shownBytes = 0L
             val stored = input.use {
                 app.ephe.import(name, size, it) { bytes ->
@@ -560,7 +562,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
             throw e
         } catch (e: Exception) { // the document belongs to another app: it may throw anything
             Log.w(CliApplication.TAG, "import of $name", e)
-            app.getString(R.string.import_failed, name, e.message ?: e.toString())
+            app.getString(R.string.import_failed, name, app.describe(e))
         }
     }
 

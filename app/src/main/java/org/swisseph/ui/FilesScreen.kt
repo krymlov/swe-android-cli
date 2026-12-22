@@ -46,10 +46,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.swisseph.builder.NumberedBodies
 import org.swisseph.data.CatalogFile
 import org.swisseph.data.Download
 import org.swisseph.data.DownloadProblem
+import org.swisseph.builder.NumberedBodies
 import org.swisseph.data.EpheCatalog
 import org.swisseph.data.EpheFile
 import swisseph.R
@@ -107,6 +107,7 @@ fun FilesScreen(vm: CliViewModel) {
 
     val names = files.orEmpty().map { it.path.substringAfterLast('/') }.toSet()
     val active = downloads.active.filter { it.problem == null }.map { it.path }.toSet()
+    val numbered = numberedNames()
 
     LazyColumn(Modifier.fillMaxSize().testTag("files"), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
@@ -172,7 +173,7 @@ fun FilesScreen(vm: CliViewModel) {
         }
         if (moons) items(EpheCatalog.moons, key = { "m:" + it.path }) { f ->
             val n = f.name.substringBefore('.').filter { it.isDigit() }.toInt()
-            val name = NumberedBodies.MOONS.firstOrNull { it.number == n }?.let { "$n  ${it.name}" } ?: "$n"
+            val name = numbered[n]?.let { "$n  $it" } ?: "$n"
             CatalogRow(name, f.name, listOf(f), names, active) { vm.ask(it) }
         }
 
@@ -188,7 +189,7 @@ fun FilesScreen(vm: CliViewModel) {
     }
 
     if (asteroid) ListDialog(
-        stringResource(R.string.files_asteroid), NumberedBodies.ASTEROIDS, { "${it.number}  ${it.name}" },
+        stringResource(R.string.files_asteroid), NumberedBodies.ASTEROIDS, { "${it.number}  ${numbered[it.number]}" },
         onPick = { asteroid = false; vm.askAsteroid(it.number) },
         onDismiss = { asteroid = false },
         extra = stringResource(R.string.files_number) to { asteroid = false; number = true },

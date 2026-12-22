@@ -166,6 +166,7 @@ fun BuilderCard(
     // an offer goes away when it is done; the focus of a remote that was on it stays in the card
     val remote = LocalRemote.current
     val header = focus ?: remember { FocusRequester() }
+    val unfolded = stringResource(if (open) R.string.state_open else R.string.state_closed)
     val offers by rememberUpdatedState(remarks.any { it.action != null })
     var held by remember { mutableStateOf(false) }
     LaunchedEffect(offers) {
@@ -186,7 +187,7 @@ fun BuilderCard(
                 .fillMaxWidth()
                 .focusRequester(header)
                 .clickable(interaction, null, role = Role.Button, onClick = onToggle)
-                .semantics { stateDescription = if (open) "open" else "closed" }
+                .semantics { stateDescription = unfolded }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

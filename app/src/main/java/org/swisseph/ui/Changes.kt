@@ -67,10 +67,12 @@ class ChangeNames(
     val sadeSati: String = "sade sati",
     val returned: String = "return",
 ) {
+    /** the name swetest prints as the screen shows it; of a difference (`Moo-Sun`) and of a sum, both names */
     fun body(name: String): String = bodies[name] ?: when (name) {
         "\u0000Ketu" -> ketu
         "true Node", "mean Node" -> rahu
-        else -> name
+        "Sun+Moon" -> "${body("Sun")} + ${body("Moon")}"
+        else -> Transits.pair(name)?.let { (p, x) -> "${body(p)} – ${body(x)}" } ?: name
     }
 
     fun drishti(house: Int) = drishtiOf.format(house)

@@ -152,7 +152,7 @@ internal object Transits {
             90, 270 -> names.square
             120, 240 -> names.trine
             180 -> names.opposition
-            else -> "aspect ${(a + 360) % 360}°"
+            else -> "${norm(a)}°"
         }
         return Event(t, null, "${label(x, names)} – ${label(who, names)}", aspectName)
     }
@@ -160,9 +160,9 @@ internal object Transits {
     /** a node meets a body at 0 as Rahu and at 180 as Ketu: both are conjunctions */
     private fun conjunction(t: LocalDateTime, p: String, x: String, a: Double, names: ChangeNames): Event {
         val opposite = a != 0.0
-        fun side(b: String) = if (isNode(b)) (if (opposite) names.ketu else names.rahu) else b
+        fun side(b: String) = if (isNode(b)) (if (opposite) names.ketu else names.rahu) else label(b, names)
         return if (isNode(p) || isNode(x)) Event(t, null, "${side(p)} – ${side(x)}", names.conjunction)
-        else Event(t, null, "$p – $x", if (opposite) names.opposition else names.conjunction)
+        else Event(t, null, "${label(p, names)} – ${label(x, names)}", if (opposite) names.opposition else names.conjunction)
     }
 
     /** the house from X where p stands when λ(p) − λ(X) = [a] */
@@ -219,7 +219,7 @@ internal object Transits {
             val (p, x) = pair(label) ?: continue
             if (x != "Sun" || orb(p, 0.0) == null) continue
             val f = series.map { abs(it.value) - orb(p, it.more)!! }
-            periods(series.map { it.time }, f, smooth = true).forEach { (a, b) -> out += Event(a, b, p, names.combust) }
+            periods(series.map { it.time }, f, smooth = true).forEach { (a, b) -> out += Event(a, b, label(p, names), names.combust) }
         }
         return out
     }
@@ -251,7 +251,7 @@ internal object Transits {
                 val k = times.indices.filter { times[it] in from..to }.minByOrNull { gap[it] ?: 999.0 }
                 val m = k?.let { steps[it].second }
                 val winner = m?.let { if ((it[a]?.more ?: 0.0) >= (it[b]?.more ?: 0.0)) a else b }
-                out += Event(from, to, "$a – $b", if (winner == null) names.war else names.winner(winner))
+                out += Event(from, to, "${label(a, names)} – ${label(b, names)}", if (winner == null) names.war else names.winner(label(winner, names)))
             }
         }
         return out
@@ -302,7 +302,7 @@ internal object Transits {
                 if (s == null) { k++; continue }
                 var e = k
                 while (e + 1 < signs.size && signs[e + 1] == s) e++
-                out += Event(times[k], times[e], "$a ↔ $b", "${names.signs[s.first]} ↔ ${names.signs[s.second]}")
+                out += Event(times[k], times[e], "${label(a, names)} ↔ ${label(b, names)}", "${names.signs[s.first]} ↔ ${names.signs[s.second]}")
                 k = e + 1
             }
         }
@@ -345,7 +345,7 @@ internal object Transits {
             if (p == 0) { k++; continue }
             var e = k
             while (e + 1 < phase.size && phase[e + 1] == p) e++
-            out += Event(saturn[k].time, saturn[e].time, "Saturn", "${names.sadeSati} $p/3, ${names.signs[sign(saturn[k].value)]}")
+            out += Event(saturn[k].time, saturn[e].time, label("Saturn", names), "${names.sadeSati} $p/3, ${names.signs[sign(saturn[k].value)]}")
             k = e + 1
         }
         return out

@@ -514,6 +514,8 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
 @Composable
 fun NumberedDialog(letter: Char, title: String, vm: CliViewModel, onClose: () -> Unit) {
     val context = LocalContext.current
+    val names = bodyNames()
+    val numbered = numberedNames()
     var typed by rememberSaveable { mutableStateOf(false) }
     fun put(value: String) {
         onClose()
@@ -557,12 +559,12 @@ fun NumberedDialog(letter: Char, title: String, vm: CliViewModel, onClose: () ->
                     runCatching { context.assets.open("ephe/seorbel.txt").bufferedReader().use { NumberedBodies.fictitious(it.readText()) } }.getOrDefault(emptyList())
                 }
             }
-            ListDialog(title, list.orEmpty(), { "${it.number}  ${it.name}" }, { put(it.number.toString()) }, onClose, other)
+            ListDialog(title, list.orEmpty(), { "${it.number}  ${fictitious(it, names)}" }, { put(it.number.toString()) }, onClose, other)
         }
         else -> ListDialog(
             title,
             if (letter == 's') NumberedBodies.ASTEROIDS else NumberedBodies.MOONS,
-            { "${it.number}  ${it.name}" }, { put(it.number.toString()) }, onClose, other,
+            { "${it.number}  ${numbered[it.number]}" }, { put(it.number.toString()) }, onClose, other,
         )
     }
 }
@@ -575,8 +577,8 @@ private fun deg(v: Double, plus: Char, minus: Char) =
 @Composable
 fun placeSummary(s: CommandState): String {
     val p = s.place ?: return stringResource(R.string.place_none)
-    return "${deg(p.longitude, 'E', 'W')} ${deg(p.latitude, 'N', 'S')} ${Writer.num(p.altitude)} m" +
-        if (s.observer == Observer.Topocentric) " · topo" else ""
+    return "${deg(p.longitude, 'E', 'W')} ${deg(p.latitude, 'N', 'S')} ${stringResource(R.string.place_meters, Writer.num(p.altitude))}" +
+        if (s.observer == Observer.Topocentric) " · " + stringResource(R.string.place_topo_short) else ""
 }
 
 /** the place has no effect: no topocentric view, no cusps, no columns of the horizon */
@@ -813,7 +815,7 @@ fun layoutSummary(s: CommandState): String {
     val o = s.output
     val parts = buildList {
         if (o.header != Header.First) add(stringResource(R.string.layout_header) + ": " + stringResource(headerName(o.header)))
-        o.separator?.let { add(stringResource(R.string.layout_separator) + ": " + if (it == "\t") "tab" else it) }
+        o.separator?.let { add(stringResource(R.string.layout_separator) + ": " + if (it == "\t") stringResource(R.string.sep_tab) else it) }
         if (o.horizontal) add("-hor")
         o.rounding.option?.let(::add)
         if (o.extraPrecision) add("-ep")

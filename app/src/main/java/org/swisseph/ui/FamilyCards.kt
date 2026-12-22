@@ -312,7 +312,7 @@ private fun AyanamsaChoice(mode: Int?, onPick: (Int) -> Unit) {
 @Composable
 fun housesSummary(s: CommandState): String {
     val h = (s.task as? Task.Positions)?.houses ?: return stringResource(R.string.houses_none)
-    return "${HouseSystems.name(h.system)} (${h.system})"
+    return "${houseName(h.system)} (${h.system})"
 }
 
 @Composable
@@ -324,14 +324,15 @@ fun HousesCard(s: CommandState, vm: CliViewModel) {
     Toggle(stringResource(R.string.houses_show), h != null) { on -> set(if (on) Houses() else null) }
     if (h == null) return
     val systems = Catalog.HOUSE_SYSTEMS
+    val names = systems.toList().associateWith { houseName(it) }
     val chips = (HouseSystems.FREQUENT.toList() + listOfNotNull(h.system.takeIf { it !in HouseSystems.FREQUENT })).distinct()
-    Choice(chips.map { it to "${HouseSystems.name(it)} ($it)" }, h.system) { c -> set(h.copy(system = c)) }
+    Choice(chips.map { it to "${houseName(it)} ($it)" }, h.system) { c -> set(h.copy(system = c)) }
     TextButton(onClick = { all = true }) { Text(stringResource(R.string.houses_all)) }
     Toggle(stringResource(R.string.houses_cusps), h.cusps) { b -> set(h.copy(cusps = b)) }
     Hint(stringResource(if (h.cusps) R.string.houses_cusps_hint else R.string.houses_hsy_hint))
     if (all) {
         ListDialog(
-            stringResource(R.string.card_houses), systems.toList(), { "$it  ${HouseSystems.name(it)}" },
+            stringResource(R.string.card_houses), systems.toList(), { "$it  ${names[it]}" },
             { all = false; set(h.copy(system = it)) }, { all = false },
         )
     }

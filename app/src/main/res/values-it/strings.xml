@@ -109,7 +109,7 @@
     <string name="moment_in_ut">Nel comando (UT): %1$s</string>
     <string name="moment_scale_hint">UT: tempo universale. TT: tempo terrestre, il valore predefinito di swetest. UTC: con secondi intercalari. LMT, LAT: tempo locale medio o apparente del luogo.</string>
     <string name="moment_calendar_choice">Calendario</string>
-    <string name="calendar_auto">Auto (Giuliano prima del 15.10.1582)</string>
+    <string name="calendar_auto">Auto (giuliano prima del 15.10.1582)</string>
     <string name="calendar_julian">Giuliano</string>
     <string name="calendar_gregorian">Gregoriano</string>
     <string name="julian_short">jul.</string>
@@ -117,7 +117,7 @@
     <string name="steps_events">Numero di eventi</string>
     <string name="steps_days">Numero di giorni</string>
     <string name="steps_size">Passo</string>
-    <string name="steps_summary">%1$d × %2$s %3$s, to %4$s</string>
+    <string name="steps_summary">%1$d × %2$s %3$s, fino al %4$s</string>
     <string name="steps_one">un passaggio</string>
     <string name="unit_days">g</string>
     <string name="unit_minutes">min</string>
@@ -477,7 +477,7 @@
     <string name="act_use">Inserisci nella riga</string>
     <string name="name_hint">Vuoto = nessun nome</string>
     <string name="save_preset">Salva come preset</string>
-    <string name="save_preset_as">Salva con nome...</string>
+    <string name="save_preset_as">Salva con nome…</string>
     <string name="act_save">Salva</string>
     <string name="act_reset">Ripristina</string>
     <string name="editing_preset_title">Preset: %1$s</string>
@@ -536,7 +536,7 @@
     <string name="preset_jupiter_saturn">Giove e Saturno: congiunzioni e opposizioni</string>
     <string name="preset_saturn_nodes">Saturno con i nodi lunari</string>
     <string name="preset_jupiter_nodes">Giove con i nodi lunari</string>
-    <string name="preset_same_sign">Giove, Saturno, nodi lunari in un segno</string>
+    <string name="preset_same_sign">Giove, Saturno, nodi lunari nello stesso segno</string>
     <string name="preset_sun_transits_3y">Il Sole sui pianeti</string>
     <string name="preset_saturn_drishti_3y">Aspetti di Saturno</string>
     <string name="preset_combustion">Combustione dei pianeti</string>
@@ -562,8 +562,6 @@
     <string name="preset_tithis_month">Distanza Luna–Sole a passi di 12°</string>
     <string name="preset_karanas_month">Distanza Luna–Sole a passi di 6°</string>
     <string name="preset_yogas_month">Somma Sole–Luna a passi di 13°20\'</string>
-    <string name="preset_sankranti_year">Il Sole entra nei segni dello zodiaco</string>
-    <string name="preset_graha_signs_3y">Pianeti attraverso i segni</string>
     <string name="preset_graha_nakshatras_2y">Pianeti attraverso le 27 nakshatra</string>
     <string name="preset_padas_2y">Giove, Saturno, Nodi per pada (3°20\')</string>
     <string name="preset_obliquity_today">Obliquità dell\'eclittica</string>
@@ -574,10 +572,10 @@
     <string name="preset_jupiter_saturn_sidereal">Guru e Shani: congiunzioni e opposizioni</string>
     <string name="preset_saturn_nodes_sidereal">Shani con Rahu e Ketu</string>
     <string name="preset_jupiter_nodes_sidereal">Guru con Rahu e Ketu (Guru Chandala)</string>
-    <string name="preset_same_sign_sidereal">Guru, Shani, Rahu, Ketu in un rashi</string>
+    <string name="preset_same_sign_sidereal">Guru, Shani, Rahu, Ketu nello stesso rashi</string>
     <string name="preset_sun_transits_3y_sidereal">Surya sui graha</string>
     <string name="preset_saturn_drishti_3y_sidereal">Drishti di Shani</string>
-    <string name="preset_combustion_sidereal">Astu (combustione dei graha)</string>
+    <string name="preset_combustion_sidereal">Asta (combustione dei graha)</string>
     <string name="preset_war_3y_sidereal">Graha yuddha</string>
     <string name="preset_exchange_sidereal">Parivartana e nakshatra condivise</string>
     <string name="preset_sade_sati_30y_sidereal">Sade sati e ritorni di Shani</string>
@@ -599,11 +597,11 @@
     <string name="preset_solar_eclipses_3y_sidereal">Surya grahana (eclissi solari)</string>
     <string name="preset_lunar_eclipses_3y_sidereal">Chandra grahana (eclissi lunari)</string>
     <string name="preset_solar_eclipses_here_sidereal">Surya grahana visibile qui</string>
-    <string name="preset_toggle_tropical">Mostra preset tropicali</string>
-    <string name="preset_toggle_sidereal">Mostra preset siderali</string>
-    <string name="aspect_sextile">Sestile (60°)</string>
-    <string name="aspect_square">Quadrato (90°)</string>
-    <string name="aspect_trine">Trigono (120°)</string>
+    <string name="preset_toggle_tropical">Mostra i preset tropicali</string>
+    <string name="preset_toggle_sidereal">Mostra i preset siderali</string>
+    <string name="aspect_sextile">sestile (60°)</string>
+    <string name="aspect_square">quadrato (90°)</string>
+    <string name="aspect_trine">trigono (120°)</string>
     <string name="changes_only">Solo i cambiamenti</string>
     <string name="changes_hidden">swetest ha prodotto una tabella a passi regolari (righe: %1$d). Sono mostrati solo i momenti in cui qualcosa cambia, le altre righe sono nascoste. Per vederle tutte, deseleziona «%2$s».</string>
     <string name="changes_note">I momenti sono interpolati tra due passaggi. Con un passo di un giorno l\'ora è esatta a circa un\'ora; con un passo più lungo, e per i nodi lunari, è data solo la data, che può differire di un giorno. Ore e date: %1$s.</string>
@@ -616,10 +614,9 @@
     <string name="change_karana">Karana</string>
     <string name="change_yoga">Yoga</string>
     <string name="change_phase">Fasi</string>
-    <string name="change_lagna">Lagna</string>
     <string name="changes_note_transits">I momenti degli aspetti e i confini dei periodi sono interpolati tra due passaggi; i periodi senza distanza (un segno, una nakshatra) finiscono a un passaggio. Con un passo di un giorno l\'ora è esatta a circa un\'ora; con un passo più lungo è data solo la data, che può differire di un giorno. Ore e date: %1$s.</string>
     <string name="change_conjunction">Congiunzioni</string>
-    <string name="change_drishti">Drishti</string>
+    <string name="change_drishti">Aspetti</string>
     <string name="change_combustion">Combustione</string>
     <string name="change_war">Guerra planetaria</string>
     <string name="change_same_sign">Stesso segno</string>
@@ -638,13 +635,6 @@
     <string name="event_sade_sati">sade sati</string>
     <string name="event_return">ritorno</string>
     <string name="name_ketu">Ketu</string>
-    <string name="name_sun">Sole</string>
-    <string name="name_moon">Luna</string>
-    <string name="name_mercury">Mercurio</string>
-    <string name="name_venus">Venere</string>
-    <string name="name_mars">Marte</string>
-    <string name="name_jupiter">Giove</string>
-    <string name="name_saturn">Saturno</string>
 
     <string name="name_sun_sidereal">Surya</string>
     <string name="name_moon_sidereal">Chandra</string>
@@ -795,5 +785,131 @@
         <item>Krishna Trayodashi</item>
         <item>Krishna Chaturdashi</item>
         <item>Amavasya</item>
+    </string-array>
+    <string name="name_ascendant">Ascendente</string>
+    <string name="name_north_node">Nodo Nord</string>
+    <string name="name_south_node">Nodo Sud</string>
+    <string name="change_sign_sidereal">Rashi</string>
+    <string name="change_drishti_sidereal">Drishti</string>
+    <string name="change_combustion_sidereal">Asta</string>
+    <string name="change_war_sidereal">Graha yuddha</string>
+    <string name="change_same_sign_sidereal">Stesso rashi</string>
+    <string name="change_exchange_sidereal">Parivartana</string>
+    <string name="event_combust_sidereal">asta</string>
+    <string name="event_war_sidereal">graha yuddha</string>
+    <string name="about_chart">Un tema per il momento e il luogo del comando. %1$s: posizione nel segno e velocità in gradi al giorno; poi le 12 cuspidi delle case (Placido), l\'Ascendente, il MC e altri punti.</string>
+    <string name="about_chart_sidereal">Un kundali per il momento e il luogo del comando. %1$s: posizione nel rashi e velocità in gradi al giorno; poi le 12 case (un rashi, una casa) e, tra i punti che seguono, %2$s (Ascendant).</string>
+    <string name="about_ascendant">%2$s e cuspidi delle case per il luogo del comando, ogni 5 minuti per un giorno dalla mezzanotte locale.</string>
+    <string name="about_month">%1$s: longitudine ogni ora per un mese, dalla mezzanotte locale del giorno 1.</string>
+    <string name="about_difference_month">La differenza delle longitudini %1$s – %2$s ogni ora per un mese, dalla mezzanotte locale del giorno 1. È la stessa in entrambi gli zodiaci.</string>
+    <string name="about_difference_year">La differenza delle longitudini %1$s – %2$s ogni 2 ore per un anno, dalla mezzanotte locale del 1° gennaio.</string>
+    <string name="about_year">%1$s: longitudine una volta al giorno (0:00 UT) per un anno, dal 1° gennaio.</string>
+    <string name="about_years_2">%1$s: longitudine una volta al giorno (0:00 UT) per due anni, dal 1° gennaio.</string>
+    <string name="about_years_3">%1$s: longitudine una volta al giorno (0:00 UT) per tre anni, dal 1° gennaio.</string>
+    <string name="about_years_10">%1$s: longitudine una volta al giorno (0:00 UT) per dieci anni, dal 1° gennaio.</string>
+    <string name="about_years_30">%1$s: longitudine ogni 10 giorni per trent\'anni, dal 1° gennaio.</string>
+    <string name="about_speed">%1$s: velocità in longitudine, in gradi al giorno, una volta al giorno (0:00 UT) per tre anni. Una velocità negativa indica moto retrogrado.</string>
+    <string name="about_rise">%1$s: sorgere (rise) e tramonto (set) per ogni giorno di un mese, per il luogo, l\'altitudine, la pressione dell\'aria e la temperatura del comando. Le ore sono in UT; dt è il tempo dal sorgere al tramonto.</string>
+    <string name="about_meridian">%1$s: passaggio al meridiano del luogo per ogni giorno di un mese, in UT. mtransit è quello superiore, il mezzogiorno vero; itransit quello inferiore, la mezzanotte vera.</string>
+    <string name="about_solar_eclipses">Le prime 8 eclissi solari ovunque sulla Terra dalla data del comando. Per ciascuna: tipo, data e ora del massimo (UT), diametro del cono d\'ombra, magnitudine e saros; poi i contatti, la longitudine e la latitudine del luogo del massimo e la durata della fase totale o anulare in quel punto.</string>
+    <string name="about_lunar_eclipses">Le prime 8 eclissi lunari dalla data del comando. Per ciascuna: tipo, data e ora del massimo (UT), magnitudine nell\'ombra e nella penombra e saros; poi i contatti, e la longitudine e la latitudine del luogo in cui la Luna è allo zenit al massimo.</string>
+    <string name="about_solar_eclipses_here">Le prime 3 eclissi solari visibili dal luogo del comando, dalla sua data in poi. Per ciascuna: tipo in quel luogo, data e ora del massimo (UT), magnitudine e saros; poi la durata della fase totale o anulare e i contatti. Un trattino indica un contatto che lì non è visibile.</string>
+    <string name="about_difference_century">La differenza delle longitudini %1$s – %2$s e la sua velocità, dal 1900 al 2050. Passo in giorni: %3$s.</string>
+    <string name="about_difference_years_3">La differenza delle longitudini una volta al giorno (0:00 UT) per tre anni, dal 1° gennaio: %1$s, ciascuno meno %2$s.</string>
+    <string name="about_difference_years_6">La differenza delle longitudini e la sua velocità una volta al giorno (0:00 UT) per sei anni, dal 1° gennaio: %1$s, ciascuno meno %2$s.</string>
+    <string name="about_latitudes">%1$s: longitudine e latitudine due volte al giorno (0:00 e 12:00 UT) per tre anni, dal 1° gennaio.</string>
+    <string name="about_century">%1$s: longitudini, tutte in una riga per ogni data, ogni 2 giorni dal 1900 al 2050.</string>
+    <string name="about_obliquity">L\'obliquità vera dell\'eclittica, il suo angolo con l\'equatore, alle 0:00 UT della data del comando. La riga sopra è la nutazione in longitudine e in obliquità.</string>
+    <string name="about_ayanamsa">L\'ayanamsa True Chitra, l\'angolo tra gli inizi dello zodiaco tropicale e di quello siderale, alle 0:00 UT della data del comando. Epsilon sopra è l\'obliquità media dell\'eclittica.</string>
+    <string name="about_zodiac_sidereal">Lo zodiaco è siderale, ayanamsa True Chitra; le posizioni sono vere, senza tempo luce né aberrazione.</string>
+    <string name="about_zodiac_tropical">Lo zodiaco è tropicale.</string>
+    <string name="events_sign">Eventi: un corpo passa in un altro segno.</string>
+    <string name="events_sign_sidereal">Eventi: un graha passa in un altro rashi.</string>
+    <string name="events_nakshatra">Eventi: un corpo passa in un\'altra nakshatra, di 13°20\' ciascuna.</string>
+    <string name="events_pada">Eventi: un corpo passa in un altro pada, un quarto di nakshatra, 3°20\'.</string>
+    <string name="events_motion">Eventi: un corpo diventa retrogrado o torna diretto.</string>
+    <string name="events_tithi">Eventi: inizia una tithi, un giorno lunare; ce n\'è una nuova ogni 12° di questa distanza.</string>
+    <string name="events_karana">Eventi: inizia un karana, mezza tithi; ce n\'è uno nuovo ogni 6° di questa distanza.</string>
+    <string name="events_yoga">Eventi: inizia un nitya yoga; ce n\'è uno nuovo ogni 13°20\' della somma delle due longitudini.</string>
+    <string name="events_phase">Eventi: luna nuova (0°), primo quarto (90°), luna piena (180°) e ultimo quarto (270°).</string>
+    <string name="events_lagna">Eventi: l\'Ascendente passa nel segno successivo.</string>
+    <string name="events_lagna_sidereal">Eventi: il Lagna passa nel rashi successivo.</string>
+    <string name="events_conjunction">Eventi: congiunzioni (0°) e opposizioni (180°). Per i nodi lunari entrambe sono congiunzioni: a 0° con l\'uno, a 180° con l\'altro (%1$s, %2$s).</string>
+    <string name="events_drishti">Eventi: aspetti esatti – congiunzione 0°, sestile 60°, quadrato 90°, trigono 120°, opposizione 180°.</string>
+    <string name="events_drishti_sidereal">Eventi: una drishti è esatta al grado. Ogni graha guarda la 7ª casa da sé stesso; Mangala anche la 4ª e l\'8ª, Guru la 5ª e la 9ª, Shani la 3ª e la 10ª.</string>
+    <string name="events_combustion">Eventi: i periodi in cui un pianeta è troppo vicino al Sole – Mercurio entro 14° (retrogrado 12°), Venere 10° (8°), Marte 17°, Giove 11°, Saturno 15°.</string>
+    <string name="events_combustion_sidereal">Eventi: i periodi in cui un graha è troppo vicino a Surya – Budha entro 14° (retrogrado 12°), Shukra 10° (8°), Mangala 17°, Guru 11°, Shani 15°.</string>
+    <string name="events_war">Eventi: i periodi in cui due di questi corpi distano meno di 1° di longitudine. Vince quello più a nord.</string>
+    <string name="events_same_sign">Eventi: i periodi in cui due di questi corpi sono nello stesso segno.</string>
+    <string name="events_same_sign_sidereal">Eventi: i periodi in cui due graha sono nello stesso rashi.</string>
+    <string name="events_same_nakshatra">Eventi: i periodi in cui due di questi corpi sono nella stessa nakshatra.</string>
+    <string name="events_exchange">Eventi: i periodi in cui due pianeti si sono scambiati i segni: ciascuno è in un segno governato dall\'altro (governatori tradizionali).</string>
+    <string name="events_exchange_sidereal">Eventi: i periodi in cui due graha si sono scambiati i rashi: ciascuno è in un rashi governato dall\'altro.</string>
+    <string name="events_stellium">Eventi: cinque o più corpi si riuniscono in un segno, e ogni cambiamento tra loro finché sono così tanti. Contano entrambi i nodi lunari.</string>
+    <string name="events_stellium_sidereal">Eventi: cinque o più graha si riuniscono in un rashi, e ogni cambiamento tra loro finché sono così tanti. Contano sia Rahu sia Ketu.</string>
+    <string name="events_sade_sati">Eventi: i periodi di Saturno nel 12º, 1º e 2º segno dalla Luna della prima riga.</string>
+    <string name="events_return">Eventi: un corpo torna alla sua longitudine della prima riga.</string>
+    <string name="state_open">aperto</string>
+    <string name="state_closed">chiuso</string>
+    <string name="place_meters">%1$s m</string>
+    <string name="place_topo_short">topocentrico</string>
+    <string name="moon_centre">%1$s, centro del corpo</string>
+    <string name="store_BadName">Nome di file non valido</string>
+    <string name="store_BuiltIn">Questo file è già incluso nell\'app</string>
+    <string name="store_Empty">Il file è vuoto</string>
+    <string name="store_Cut">Il file non è stato copiato per intero</string>
+    <string name="store_NotOpened">Impossibile aprire il file</string>
+    <string name="store_NotWritten">Impossibile scrivere il file</string>
+    <string name="store_NotDeleted">Impossibile eliminare il file</string>
+    <string name="house_whole">segni interi</string>
+    <string name="house_equal">uguali</string>
+    <string name="house_equal_mc">uguali dal MC</string>
+    <string name="house_equal_aries">uguali da 0° Ariete</string>
+    <string name="house_equal_vehlow">uguali, Vehlow</string>
+    <string name="house_gauquelin">settori di Gauquelin</string>
+    <string name="house_horizon">orizzonte/azimut</string>
+    <string name="house_meridian">rotazione assiale, case del meridiano</string>
+    <string name="house_apc">case APC</string>
+    <string-array name="numbered_names">
+        <item>Eros</item>
+        <item>Eris</item>
+        <item>Makemake</item>
+        <item>Haumea</item>
+        <item>Sedna</item>
+        <item>Quaoar</item>
+        <item>Orcus</item>
+        <item>Varuna</item>
+        <item>Issione</item>
+        <item>Igea</item>
+        <item>Psiche</item>
+        <item>Lilith</item>
+        <item>Amor</item>
+        <item>Icaro</item>
+        <item>Apollo</item>
+        <item>Hidalgo</item>
+        <item>Nesso</item>
+        <item>Cariclo</item>
+        <item>Fobos</item>
+        <item>Deimos</item>
+        <item>Io</item>
+        <item>Europa</item>
+        <item>Ganimede</item>
+        <item>Callisto</item>
+        <item>Mimas</item>
+        <item>Encelado</item>
+        <item>Teti</item>
+        <item>Dione</item>
+        <item>Rea</item>
+        <item>Titano</item>
+        <item>Iperione</item>
+        <item>Giapeto</item>
+        <item>Ariel</item>
+        <item>Umbriel</item>
+        <item>Titania</item>
+        <item>Oberon</item>
+        <item>Miranda</item>
+        <item>Tritone</item>
+        <item>Nereide</item>
+        <item>Caronte</item>
     </string-array>
 </resources>

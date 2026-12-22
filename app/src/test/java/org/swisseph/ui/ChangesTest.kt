@@ -90,6 +90,34 @@ class ChangesTest {
         assertEquals(listOf("First", "Full"), Changes.events(text, Change.Phase).map { names.of(Change.Phase, it.new) })
     }
 
+    /** 22.12.2026 (author): the names of the planets are translated in every event */
+    @Test
+    fun namesOfBodies() {
+        val uk = ChangeNames(
+            names.signs, names.nakshatras, names.tithis, names.karanas, names.yogas, names.phases, names.motion,
+            ketu = "Кету", rahu = "Раху", bodies = mapOf("Sun" to "Сур'я", "Moon" to "Чандра", "Saturn" to "Шані", "Jupiter" to "Ґуру", "Mars" to "Манґала"),
+        )
+        assertEquals("Чандра – Сур'я", uk.body("Moo-Sun"))
+        assertEquals("Сур'я + Чандра", uk.body("Sun+Moon"))
+        assertEquals("Шані – Раху", uk.body("Sat-tru"))
+        assertEquals("house  1", uk.body("house  1"))
+        fun who(text: String, change: Change) = Transits.events(text.trimIndent(), change, uk).map { it.who to it.what }
+        assertEquals(listOf("Шані – Ґуру" to uk.conjunction), who("""
+            01.01.2026 0:00:00 UT	Sat-Jup	 -1.0	 0.1
+            02.01.2026 0:00:00 UT	Sat-Jup	 1.0	 0.1
+        """, Change.Conjunction))
+        assertEquals(listOf("Шані" to uk.combust), who("""
+            01.01.2026 0:00:00 UT	Sat-Sun	 10.0	 -1.0
+            02.01.2026 0:00:00 UT	Sat-Sun	 9.0	 -1.0
+        """, Change.Combustion))
+        assertEquals(listOf("Манґала – Шані" to uk.winner("Шані")), who("""
+            01.01.2026 0:00:00 UT	Mars	 10.0	 0.1
+            01.01.2026 0:00:00 UT	Saturn	 10.5	 0.9
+            02.01.2026 0:00:00 UT	Mars	 10.2	 0.1
+            02.01.2026 0:00:00 UT	Saturn	 10.5	 0.9
+        """, Change.War))
+    }
+
     @Test
     fun fixedKaranas() {
         assertEquals("Kimstughna", names.of(Change.Karana, 0))
