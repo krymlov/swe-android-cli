@@ -118,6 +118,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
     val haptic = LocalHapticFeedback.current
     val edge = with(LocalDensity.current) { 56.dp.toPx() }
     val mineKey: (CommandRow) -> Any = { "mine_${it.id}" }
+    // at the top the top stays in view: the memory answers after the first frame, and the grid would otherwise keep the
+    // first tile it saw there and hide the tiles of the user's own above it
+    if (grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset == 0) grid.requestScrollToItem(0)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth - GAP * 2
         val tile = maxOf(MIN_TILE_WIDTH, MIN_TILE_WIDTH_PER_SCALE * LocalDensity.current.fontScale)
@@ -205,6 +208,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 )
                 }
             }
+            // the halves start on a line of their own: after an odd row of the user's tiles they would change sides
+            val left = mineRowRest(mine.map { it.size }, columns)
+            if (left > 0) item(span = { GridItemSpan(left) }, key = "mine_rest") { Spacer(Modifier) }
             // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
             val allMade = vm.presetsForNow()
             val made = allMade.filter { m ->
@@ -275,6 +281,18 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             onDismiss = { renaming = null },
         )
     }
+}
+
+/** the cells left free in the last line of tiles of [sizes] columns each in a grid of [columns]; 0 if it is full */
+internal fun mineRowRest(sizes: List<Int>, columns: Int): Int {
+    var at = 0
+    for (size in sizes) {
+        val s = size.coerceIn(1, columns)
+        // a tile that does not fit goes to the next line, as in LazyVerticalGrid
+        if (at + s > columns) at = 0
+        at = (at + s) % columns
+    }
+    return if (at == 0) 0 else columns - at
 }
 
 enum class Kept(val title: Int) { Runs(R.string.hist_runs), Places(R.string.hist_places), Moments(R.string.hist_moments) }

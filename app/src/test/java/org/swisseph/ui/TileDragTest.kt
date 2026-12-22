@@ -34,4 +34,18 @@ class TileDragTest {
         assertNull(moved(tiles, -1, 2) { it.pinned })
         assertNull(moved(tiles, 4, 5) { it.pinned })
     }
+
+    /** the tropical and sidereal halves start on a line of their own, after any row of the user's tiles */
+    @Test
+    fun theRestOfTheLastLineOfTheUsersTiles() {
+        assertEquals(0, mineRowRest(emptyList(), 2))
+        assertEquals(1, mineRowRest(listOf(1, 1, 1), 2))
+        assertEquals(0, mineRowRest(listOf(1, 1), 2))
+        assertEquals(0, mineRowRest(listOf(2, 1, 1), 2))
+        // a wide tile that does not fit after one narrow goes to the next line
+        assertEquals(0, mineRowRest(listOf(1, 2), 2))
+        assertEquals(2, mineRowRest(listOf(1, 1, 2, 1, 1), 4))
+        assertEquals(2, mineRowRest(listOf(1, 1, 1, 2), 4))
+        assertEquals(0, mineRowRest(listOf(2, 2), 1))
+    }
 }
