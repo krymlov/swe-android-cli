@@ -43,7 +43,7 @@ class PresetsTest {
     @Test
     fun wideWindows() {
         val wide = made.filter { "-b1.1.1900 " in it.line }
-        assertEquals(6, wide.size)
+        assertEquals(8, wide.size)
         wide.forEach { m ->
             fun number(key: String) = m.line.split(' ').first { it.startsWith(key) && it.drop(2).all(Char::isDigit) }.drop(2).toLong()
             val last = java.time.LocalDate.of(1900, 1, 1).plusDays((number("-n") - 1) * number("-s"))

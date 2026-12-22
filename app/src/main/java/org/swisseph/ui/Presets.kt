@@ -200,7 +200,7 @@ private val TRANSITS = listOf(
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} -g"
     },
     Preset(R.string.preset_stellium, PresetSet.Transits, Change.Stellium) {
-        "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 -g -hor"
+        "swetest -b1.1.$FIRST -ut0:00 -p023456t -fTPl -n${it.century(2)} -s2 -g -hor"
     },
     Preset(R.string.preset_obliquity_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL" },
     // Sidereal transits
@@ -232,7 +232,7 @@ private val TRANSITS = listOf(
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} $SID -g"
     },
     Preset(R.string.preset_stellium_sidereal, PresetSet.Transits, Change.Stellium) {
-        "swetest -b1.1.${it.year - 10} -ut0:00 -p023456t -fTPl -n${(it.daysFrom(it.year - 10, it.year + 10) - 1) / 2 + 1} -s2 $SID -g -hor"
+        "swetest -b1.1.$FIRST -ut0:00 -p023456t -fTPl -n${it.century(2)} -s2 $SID -g -hor"
     },
     Preset(R.string.preset_ayanamsa_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )

@@ -301,7 +301,7 @@ private fun Actions(text: String, first: FocusRequester, onRepeat: () -> Unit, o
     }
 }
 
-/** Up to 1 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen. */
+/** Up to 8 MB of text: only the visible rows are laid out. The arrows of a remote scroll by most of a screen. */
 @Composable
 fun Lines(output: OutputText, isTv: Boolean, fontSize: Int, focus: FocusRequester? = null) {
     val style = TextStyle(

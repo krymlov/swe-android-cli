@@ -7,7 +7,8 @@
 extern "C" {
 #endif
 
-#define SWE_OUT_SIZE (1024 * 1024)
+/* zero-initialised: a page of it takes memory only once an output reaches it */
+#define SWE_OUT_SIZE (8 * 1024 * 1024)
 #define SWE_TMP_SIZE 1024
 
 extern char SWE_OUT[];
@@ -16,7 +17,7 @@ extern char SWE_TMP[];
 /*
  * Appends to SWE_OUT with a bounds check and stops at SWE_OUT_SIZE, leaving a
  * "...[output truncated]" marker. A plain strcat() here is a buffer overflow: one
- * swetest step prints about 300 bytes, so -n3600 already passes 1 MB.
+ * swetest step prints about 300 bytes, so -n30000 already passes 8 MB.
  */
 void swe_out_append(const char *text);
 

@@ -49,6 +49,8 @@ import java.util.Map;
 public class AndroidSwetestTest {
 
     static final double DELTA = 1e-6;
+    /** SWE_OUT_SIZE of jni/swetest_jni.h */
+    static final int OUT_SIZE = 8 * 1024 * 1024;
 
     /** the fixture shared with swe-java-lib's SwetestRefChartsTest */
     static final String DATE = "-b4.4.2000";
@@ -223,21 +225,20 @@ public class AndroidSwetestTest {
     }
 
     /**
-     * Output is accumulated into a fixed 1 MB buffer. One step prints roughly 300 bytes,
-     * so a few thousand steps reach the end of it: that has to truncate cleanly rather
+     * Output is accumulated into a fixed 8 MB buffer. One step prints roughly 300 bytes,
+     * so some thirty thousand steps reach the end of it (with -hor: swetest stops after 36525 rows): that has to truncate cleanly rather
      * than run past the buffer.
      */
     @Test
     public void test_a_large_output_is_truncated_not_corrupted() {
-        String out = run("swetest " + DATE + " " + TIME + " -p0123456789 -n5000 -fPl " + ephe);
+        String out = run("swetest " + DATE + " " + TIME + " -p0123456789 -n36500 -hor -fPl " + ephe);
 
         assertNotNull(out);
         assertTrue("expected a large output, got " + out.length(), out.length() > 100000);
-        assertTrue("must stay inside the 1 MB buffer, got " + out.length(), out.length() <= 1024 * 1024);
+        assertTrue("must stay inside the 8 MB buffer, got " + out.length(), out.length() <= OUT_SIZE);
 
-        if (out.length() >= 1024 * 1024 - 64) {
-            assertTrue("a truncated output must say so", out.contains("output truncated"));
-        }
+        assertTrue("the end of the buffer must be reached, got " + out.length(), out.length() >= OUT_SIZE - 64);
+        assertTrue("a truncated output must say so", out.contains("output truncated"));
 
         // and the library still works afterwards
         Map<String, Double> actual = parse(run(chartCommand()));
@@ -327,9 +328,9 @@ public class AndroidSwetestTest {
     public void test_a_truncated_degree_sign_is_not_cut() {
         // degrees, minutes and seconds: the degree sign takes two bytes
         for (String gap : new String[]{"-g,", "-g,,", "-g,,,", "-g,,,,"}) {
-            byte[] result = SwissephTest.run(new String[]{DATE, TIME, "-p0123456789", "-n5000",
+            byte[] result = SwissephTest.run(new String[]{DATE, TIME, "-p0123456789", "-n36500", "-hor",
                     "-fPLB", "-dms", gap, ephe});
-            assertTrue("at most 1 MB", result.length <= 1024 * 1024);
+            assertTrue("at most 8 MB", result.length <= OUT_SIZE);
             String out = text(result);
             assertTrue(out.endsWith("...[output truncated]\n"));
             assertFalse("a broken character", out.contains("\uFFFD"));
