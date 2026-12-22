@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
@@ -64,8 +65,24 @@ class CliUiTest {
     @Before
     fun forget() = runBlocking(Dispatchers.IO) { app.db.clearAllTables() }
 
-    private fun shows(text: String) = rule.waitUntil(20_000) {
-        rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun isShown(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun shows(text: String) = rule.waitUntil(20_000) { isShown(text) }
+
+    /**
+     * For a button of a card while the command has the focus: its keyboard may rise between the scroll and the press,
+     * and the button is then no longer where the press lands.
+     */
+    private fun pressUntil(button: SemanticsMatcher, done: () -> Boolean) {
+        repeat(3) {
+            rule.onNode(button).performScrollTo().performClick()
+            try {
+                return rule.waitUntil(3_000, done)
+            } catch (_: ComposeTimeoutException) {
+                // the press has missed: once more, the keyboard is up now
+            }
+        }
+        throw AssertionError("three presses did nothing")
     }
 
     private fun type(line: String) {
@@ -106,10 +123,10 @@ class CliUiTest {
     @Test
     fun presetShowsItsOutput() {
         rule.onNodeWithTag("presets").performScrollToNode(hasText(text(R.string.preset_chart_now)))
-        // the same name on the left (tropical) and on the right (sidereal)
+        // the tropical tile on the left; the sidereal one on the right has a name of its own
         val title = text(R.string.preset_chart_now)
-        rule.onAllNodesWithText(title).assertCountEquals(2)
-        rule.onAllNodesWithText(title).onFirst().performClick()
+        rule.onAllNodesWithText(text(R.string.preset_chart_now_sidereal)).assertCountEquals(1)
+        rule.onNodeWithText(title).performClick()
         shows("Mercury")
         rule.onAllNodesWithTag("summary").onFirst().assertTextContains("0", substring = true)
         rule.onNodeWithTag("output_preset").assertTextContains(title)
@@ -321,10 +338,9 @@ class CliUiTest {
     fun aYearWithoutFilesOffersThem() {
         type("-b1.1.1700 -p0")
         shows(rule.activity.getString(R.string.note_MissingYears, "1200–1799"))
-        rule.onNodeWithTag("offer").performScrollTo().performClick()
-        shows("sepl_12.se1")
+        pressUntil(hasTestTag("offer")) { isShown("sepl_12.se1") }
         rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
-        rule.onNodeWithText(text(R.string.download_moshier)).performScrollTo().performClick()
+        pressUntil(hasText(text(R.string.download_moshier))) { rule.onAllNodesWithTag("offer").fetchSemanticsNodes().isEmpty() }
         effectiveShows("-emos")
         rule.onAllNodesWithTag("offer").assertCountEquals(0)
     }
@@ -334,8 +350,7 @@ class CliUiTest {
     fun jplOffersDe440() {
         type("-b1.1.2000 -p0 -ejpl")
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("offer").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("offer").performScrollTo().performClick()
-        shows("de440.eph")
+        pressUntil(hasTestTag("offer")) { isShown("de440.eph") }
         shows("ssd.jpl.nasa.gov")
     }
 
