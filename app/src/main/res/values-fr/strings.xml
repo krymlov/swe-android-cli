@@ -1,0 +1,796 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="section_presets">Préréglages</string>
+    <string name="section_builder">Constructeur</string>
+    <string name="section_output">Sortie</string>
+    <string name="section_history">Historique</string>
+    <string name="screen_files">Fichiers d\'éphémérides</string>
+    <string name="screen_help">Aide (swetest -h)</string>
+    <string name="screen_about">À propos</string>
+    <string name="action_back">Retour</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_run">Exécuter</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_edit_named">Modifier: %1$s</string>
+    <string name="action_repeat">Réexécuter</string>
+    <string name="action_copy">Copier</string>
+    <string name="action_save">Enregistrer dans un fichier</string>
+    <string name="action_smaller">Texte plus petit</string>
+    <string name="action_larger">Texte plus grand</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_import">Importer des fichiers</string>
+    <string name="command_label">Commande swetest</string>
+    <string name="command_hint">Le mot swetest peut être omis. Une option contenant une espace se met entre guillemets: \"-xfGalactic Center\"</string>
+    <string name="command_result">Ce qui sera exécuté</string>
+    <string name="command_empty">Saisissez au moins une option</string>
+    <string name="engine_title">Éphéméride</string>
+    <string name="engine_hint">Utilisé lorsque la commande ne contient pas son propre -eswe, -emos ou -ejpl. JPL nécessite son propre fichier: DE440 peut être téléchargé, les autres importés.</string>
+    <string name="output_empty">Le résultat d\'une commande apparaît ici. Choisissez un préréglage ou écrivez une commande dans le constructeur.</string>
+    <string name="output_running">En cours: %1$s</string>
+    <string name="output_queue">En attente: %1$d</string>
+    <string name="output_summary">%1$d ms · code de sortie %2$d · lignes: %3$d</string>
+    <string name="history_empty">Les commandes que vous exécutez apparaissent ici.</string>
+    <string name="history_title">%1$s · %2$d ms · code %3$d</string>
+    <string name="copied">Copié</string>
+    <string name="copy_too_large">La sortie est trop volumineuse pour le presse-papiers: enregistrez-la dans un fichier</string>
+    <string name="saved">Enregistré</string>
+    <string name="save_failed">Échec de l\'enregistrement</string>
+    <string name="no_app">Aucune application disponible pour cette action sur l\'appareil</string>
+    <string name="ephe_preparing">Décompression des fichiers d\'éphémérides…</string>
+    <string name="ephe_failed">Impossible de décompresser les fichiers d\'éphémérides: %1$s. Tant que ce n\'est pas résolu, swetest utilise les éphémérides Moshier, moins précises.</string>
+    <string name="ephe_moving">Déplacement du fichier importé: %1$s</string>
+    <string name="ephe_not_moved">Fichiers importés qui n\'ont pas pu être déplacés de l\'ancien dossier:\n%1$s</string>
+    <string name="files_hint">Les fichiers intégrés couvrent les années 1800 à 2399. D\'autres années, les astéroïdes, les lunes et JPL peuvent être téléchargés ou ajoutés depuis l\'appareil. Rien n\'est téléchargé sans votre demande.</string>
+    <string name="file_bundled">intégré</string>
+    <string name="file_imported">ajouté</string>
+    <string name="import_done">Importé: %1$s</string>
+    <string name="import_failed">Non importé: %1$s (%2$s)</string>
+    <string name="about_se_title">À propos de Swiss Ephemeris</string>
+    <string name="about_se_text">Swiss Ephemeris (SE) est une boîte à outils logicielle pour les programmeurs de logiciels d\'astrologie (sur GitHub).</string>
+    <string name="about_astro_text">SWISS EPHEMERIS est l\'éphéméride de haute précision développée par Astrodienst, largement fondée sur les éphémérides DExxx du JPL de la NASA. La première version, en 1997, reposait sur l\'éphéméride DE405/406. Depuis la version 2.00 de février 2014, elle repose sur l\'éphéméride DE431, publiée par le JPL en septembre 2013.</string>
+    <string name="about_doc_title">Documentation Swiss Ephemeris</string>
+    <string name="about_doc_text">La documentation officielle de Swiss Ephemeris</string>
+    <string name="about_mail_title">Envoyez un e-mail à swisseph@groups.io</string>
+    <string name="about_mail_text">Nous accueillons avec plaisir vos suggestions et commentaires concernant Swiss Ephemeris.</string>
+    <string name="about_list_title">Abonnez-vous à swisseph@groups.io</string>
+    <string name="about_list_text">Si vous souhaitez que vos commentaires soient envoyés à tous les membres de la liste de diffusion swisseph</string>
+    <string name="b_task_positions">Positions et tableaux</string>
+    <string name="b_task_raw">swetest ne connaît pas %1$s: les cartes ne peuvent pas lire cette ligne.</string>
+    <string name="task_orbel">éléments orbitaux</string>
+    <string name="task_ayanamsa">l\'ayanamsa</string>
+    <string name="task_solecl">éclipses solaires</string>
+    <string name="task_lunecl">éclipses lunaires</string>
+    <string name="task_occult">occultations</string>
+    <string name="task_rise">levers et couchers</string>
+    <string name="task_metr">passages au méridien</string>
+    <string name="task_hev">événements héliaques</string>
+    <string name="task_astpos">astéroïdes proches d\'une longitude</string>
+    <string name="task_testaa">un test avec l\'Astronomical Almanac</string>
+    <string name="task_help">aide</string>
+    <string name="card_moment">Moment</string>
+    <string name="card_steps">Étapes</string>
+    <string name="card_bodies">Corps célestes</string>
+    <string name="card_place">Lieu</string>
+    <string name="card_columns">Colonnes</string>
+    <string name="card_layout">Disposition</string>
+    <string name="card_ephemeris">Éphéméride</string>
+    <string name="card_text">Ligne de commande</string>
+    <string name="card_reset">Réinitialiser</string>
+    <string name="card_open">Ouvrir: %1$s</string>
+    <string name="card_more">Plus</string>
+    <string name="card_less">Moins</string>
+    <string name="value_less">%1$s: moins</string>
+    <string name="value_more">%1$s: plus</string>
+    <string name="value_change">Modifier: %1$s</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Annuler</string>
+    <string name="dialog_search">Rechercher</string>
+    <string name="dialog_number">Numéro %1$s</string>
+    <string name="dialog_bad">Non compris</string>
+    <string name="moment_now">Maintenant</string>
+    <string name="moment_calendar">Calendrier</string>
+    <string name="moment_clock">Heure</string>
+    <string name="moment_none">Aucune date</string>
+    <string name="moment_raw">Lu par swetest tel quel: %1$s</string>
+    <string name="moment_day">Jour</string>
+    <string name="moment_month">Mois</string>
+    <string name="moment_year">Année</string>
+    <string name="moment_hour">Heure</string>
+    <string name="moment_minute">Minute</string>
+    <string name="moment_time">Heure (H:MM:SS)</string>
+    <string name="moment_jd">Jour julien</string>
+    <string name="moment_as_date">Date du calendrier</string>
+    <string name="moment_as_jd">Jour julien</string>
+    <string name="moment_local">Heure locale</string>
+    <string name="moment_zone">Fuseau horaire</string>
+    <string name="moment_zone_hint">Un nom (Europe/Paris) ou un décalage (+2, +02:30)</string>
+    <string name="moment_device_zone">Cet appareil: %1$s</string>
+    <string name="moment_in_ut">Dans la commande (UT): %1$s</string>
+    <string name="moment_scale_hint">UT: temps universel. TT: temps terrestre, le choix par défaut de swetest. UTC: avec secondes intercalaires. LMT, LAT: temps local moyen ou apparent du lieu.</string>
+    <string name="moment_calendar_choice">Calendrier</string>
+    <string name="calendar_auto">Auto (Julien avant le 15.10.1582)</string>
+    <string name="calendar_julian">Julien</string>
+    <string name="calendar_gregorian">Grégorien</string>
+    <string name="julian_short">jul.</string>
+    <string name="steps_count">Nombre d\'étapes</string>
+    <string name="steps_events">Nombre d\'événements</string>
+    <string name="steps_days">Nombre de jours</string>
+    <string name="steps_size">Pas</string>
+    <string name="steps_summary">%1$d × %2$s %3$s, to %4$s</string>
+    <string name="steps_one">une étape</string>
+    <string name="unit_days">j</string>
+    <string name="unit_minutes">min</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_months">mois</string>
+    <string name="unit_years">an</string>
+    <string name="bodies_sets">Ensembles</string>
+    <string name="set_d">Principaux</string>
+    <string name="set_p">Principaux et astéroïdes</string>
+    <string name="set_h">Fictifs</string>
+    <string name="set_a">Tous</string>
+    <string name="group_planets">Soleil, Lune et planètes</string>
+    <string name="group_lunar">Nœuds et apsides de la Lune</string>
+    <string name="group_asteroids">Astéroïdes et Terre</string>
+    <string name="group_fictitious">Corps fictifs</string>
+    <string name="group_numbered">Par numéro ou nom</string>
+    <string name="group_service">Valeurs de swetest</string>
+    <string name="bodies_relation">Par rapport à un autre corps</string>
+    <string name="relation_none">No</string>
+    <string name="relation_d">Différence</string>
+    <string name="relation_dh">Avec la position héliocentrique</string>
+    <string name="relation_D">Mi-point</string>
+    <string name="bodies_none">rien</string>
+    <string name="place_longitude">Longitude</string>
+    <string name="place_latitude">Latitude</string>
+    <string name="place_altitude">Altitude, m</string>
+    <string name="place_degrees_hint">50.45, 50,45, 50°27\' N, 30E31; le nord et l\'est sont positifs</string>
+    <string name="place_none">Non défini: Greenwich (0, 51.5)</string>
+    <string name="place_set">Choisir le lieu</string>
+    <string name="place_clear">Sans lieu</string>
+    <string name="place_gps">Ma position</string>
+    <string name="place_search">Chercher un lieu</string>
+    <string name="place_search_hint">Le nom est envoyé au service de géocodage de l\'appareil</string>
+    <string name="place_searching">Recherche…</string>
+    <string name="place_nothing">Aucun résultat</string>
+    <string name="place_locating">Localisation en cours…</string>
+    <string name="place_no_location">Position actuellement indisponible sur l\'appareil</string>
+    <string name="place_denied">Autorisation de localisation refusée</string>
+    <string name="place_topo">Topocentrique: vu depuis ce lieu</string>
+    <string name="place_unused">Le lieu n\'a pas encore d\'effet: activez la vue topocentrique ou ajoutez des colonnes comme l\'azimut ou la hauteur.</string>
+    <string name="columns_presets">Ensembles prêts</string>
+    <string name="columns_selected">Dans cet ordre</string>
+    <string name="columns_add">Ajouter</string>
+    <string name="columns_left">Vers la gauche</string>
+    <string name="columns_right">Vers la droite</string>
+    <string name="columns_remove">Retirer</string>
+    <string name="columns_sample">Exemple (Mars, 1.1.2000):</string>
+    <string name="cols_standard">Standard</string>
+    <string name="cols_short">Longitude</string>
+    <string name="cols_decimal">Décimal</string>
+    <string name="cols_equatorial">Équatorial</string>
+    <string name="cols_horizontal">Horizontal</string>
+    <string name="cols_table">Tableau</string>
+    <string name="cols_csv">Pour CSV</string>
+    <string name="colgroup_time">Temps</string>
+    <string name="colgroup_body">Corps</string>
+    <string name="colgroup_ecliptic">Écliptique</string>
+    <string name="colgroup_distance">Distance</string>
+    <string name="colgroup_equator">Équateur</string>
+    <string name="colgroup_horizon">Horizon (nécessite un lieu)</string>
+    <string name="colgroup_house">Position en maison (nécessite un lieu)</string>
+    <string name="colgroup_vector">Vecteurs</string>
+    <string name="colgroup_orbit">Nœuds et apsides</string>
+    <string name="colgroup_phase">Phase et éclat</string>
+    <string name="layout_header">En-tête</string>
+    <string name="header_first">Une fois</string>
+    <string name="header_never">Jamais</string>
+    <string name="header_always">À chaque étape</string>
+    <string name="layout_separator">Entre les colonnes</string>
+    <string name="sep_blank">Espace</string>
+    <string name="sep_tab">Tabulation</string>
+    <string name="layout_rounding">Arrondi</string>
+    <string name="round_none">No</string>
+    <string name="round_sec">À la seconde</string>
+    <string name="round_min">À la minute</string>
+    <string name="layout_hor">Tous les corps sur une ligne</string>
+    <string name="layout_ep">Plus de décimales</string>
+    <string name="layout_dms">Degrés avec minutes et secondes</string>
+    <string name="layout_lim">Limites des fichiers</string>
+    <string name="layout_short">Court</string>
+    <string name="layout_default">comme swetest affiche par défaut</string>
+    <string name="text_others">Modifiable seulement ici: %1$s</string>
+    <string name="text_run_anyway">Exécuter tel quel</string>
+    <string name="panel_ready">Prêt</string>
+    <string name="panel_more">+%1$d de plus</string>
+    <string name="panel_edit">Modifier la ligne</string>
+    <string name="note_MissingFile">Pas de fichier %1$s: swetest y utilise Moshier</string>
+    <string name="note_OutsideMoshier">Hors de 3000 av. J.-C. – 3000 apr. J.-C., Moshier n\'est pas précis</string>
+    <string name="note_LineLimit">swetest s\'arrête après %1$s lignes</string>
+    <string name="note_SkippedBody">Non calculé pour cet observateur: %1$s</string>
+    <string name="note_LatNotConverted">LAT ne convertit l\'heure que pour les événements</string>
+    <string name="note_LmtReadAsUt">Les événements lisent LMT et LAT comme UT</string>
+    <string name="note_LmtWithoutHeader">Sans en-tête, LMT n\'est pas converti</string>
+    <string name="note_JulianDayClock">swetest n\'ajoute pas d\'heure à un jour julien</string>
+    <string name="note_OddClock">Une heure inhabituelle: %1$s</string>
+    <string name="note_HousesInTT">Les cuspides demandent UT: l\'heure est lue comme TT</string>
+    <string name="note_RelationInList">%1$s est à la fois dans la liste et le second corps</string>
+    <string name="note_MonthOverflow">Un jour après le 28 déborde sur le mois suivant</string>
+    <string name="note_FrameWithSidereal">J2000 ou ICRS avec un zodiaque sidéral</string>
+    <string name="note_ConflictKept">Une option ultérieure l\'emporte sur %1$s</string>
+    <string name="note_RawDate">swetest lit la date %1$s à sa manière</string>
+    <string name="note_NoDate">Choisissez une date</string>
+    <string name="note_BadDate">Cette date n\'existe pas: %1$s</string>
+    <string name="note_NeedsPlace">Un lieu est nécessaire</string>
+    <string name="note_BadHouseSystem">Système de maisons inconnu %1$s</string>
+    <string name="note_BadAyanamsa">Ayanamsa inconnue %1$s</string>
+    <string name="note_BadBody">Lettres inconnues: %1$s</string>
+    <string name="note_NoBodies">Choisissez au moins un corps</string>
+    <string name="note_NeedsNumber">%1$s demande un numéro ou un nom</string>
+    <string name="note_BadTarget">%1$s ne peut pas être le corps de cet événement</string>
+    <string name="note_FractionalStep">Les mois et les années avancent par nombres entiers: %1$s</string>
+    <string name="note_BadCount">Le nombre d\'étapes doit être d\'au moins 1</string>
+    <string name="note_IllegalOption">swetest ne connaît pas %1$s</string>
+    <string name="note_NeedsFile">Nécessite le fichier %1$s</string>
+    <string name="note_BadHeliacalEvent">Pas d\'événement héliaque %1$s</string>
+    <string name="issue_Illegal">%1$s: swetest s\'arrête ici</string>
+    <string name="issue_Misread">%1$s est lu comme %2$s</string>
+    <string name="issue_Glued">%1$s est collé à l\'heure qui précède: %2$s</string>
+    <string name="issue_Overridden">%1$s est remplacé par %2$s</string>
+    <string name="issue_Conflict">%1$s agit avec une autre option</string>
+    <string name="issue_NoEffect">%1$s n\'a pas d\'effet ici</string>
+    <!-- the letters: 0123456789mtABcgCDEFGHIJKLMNOPQRSTUVWXYZwsfvznoqyxbe -->
+    <string-array name="body_names">
+        <item>Soleil</item>
+        <item>Lune</item>
+        <item>Mercure</item>
+        <item>Vénus</item>
+        <item>Mars</item>
+        <item>Jupiter</item>
+        <item>Saturne</item>
+        <item>Uranus</item>
+        <item>Neptune</item>
+        <item>Pluton</item>
+        <item>Nœud moyen</item>
+        <item>Nœud vrai</item>
+        <item>Apogée moyen (Lilith)</item>
+        <item>Apogée osculateur</item>
+        <item>Apogée interpolé</item>
+        <item>Périgée interpolé</item>
+        <item>Terre</item>
+        <item>Chiron</item>
+        <item>Pholus</item>
+        <item>Cérès</item>
+        <item>Pallas</item>
+        <item>Junon</item>
+        <item>Vesta</item>
+        <item>Cupido</item>
+        <item>Hadès</item>
+        <item>Zeus</item>
+        <item>Kronos</item>
+        <item>Apollon</item>
+        <item>Admetos</item>
+        <item>Vulkanus</item>
+        <item>Poséidon</item>
+        <item>Isis</item>
+        <item>Nibiru</item>
+        <item>Harrington</item>
+        <item>Neptune de Le Verrier</item>
+        <item>Neptune d\'Adams</item>
+        <item>Pluton de Lowell</item>
+        <item>Pluton de Pickering</item>
+        <item>Vulcain</item>
+        <item>Lune blanche</item>
+        <item>Lune noire de Waldemath</item>
+        <item>Astéroïde</item>
+        <item>Étoile fixe</item>
+        <item>Lune de planète</item>
+        <item>Corps fictif</item>
+        <item>Nutation</item>
+        <item>Obliquité</item>
+        <item>Delta T</item>
+        <item>Équation du temps</item>
+        <item>Temps sidéral</item>
+        <item>Ayanamsa</item>
+        <item>Une ligne d\'intitulés</item>
+    </string-array>
+    <!-- the letters: yYpPJTtLlZSsssBbRrWwqAaDdmzIiHhKkGgjXxUuQnNfF+-*/= -->
+    <string-array name="column_names">
+        <item>Année</item>
+        <item>Année avec fraction</item>
+        <item>Numéro du corps</item>
+        <item>Nom</item>
+        <item>Jour julien</item>
+        <item>Date et heure</item>
+        <item>Date au format yymmdd</item>
+        <item>Longitude °\'\"</item>
+        <item>Longitude, décimale</item>
+        <item>Longitude dans le signe</item>
+        <item>Vitesse °\'\"</item>
+        <item>Vitesse, décimale</item>
+        <item>Vitesse de chaque colonne</item>
+        <item>Latitude °\'\"</item>
+        <item>Latitude, décimale</item>
+        <item>Distance, UA</item>
+        <item>Distance (Lune: parallaxe)</item>
+        <item>Distance, années-lumière</item>
+        <item>Distance, km</item>
+        <item>Distance relative</item>
+        <item>Ascension droite h m s</item>
+        <item>Ascension droite, décimale</item>
+        <item>Déclinaison °\'\"</item>
+        <item>Déclinaison, décimale</item>
+        <item>Distance au méridien</item>
+        <item>Distance zénithale</item>
+        <item>Azimut °\'\"</item>
+        <item>Azimut, décimal</item>
+        <item>Hauteur °\'\"</item>
+        <item>Hauteur, décimale</item>
+        <item>Hauteur avec réfraction</item>
+        <item>Hauteur avec réfraction, décimale</item>
+        <item>Position en maison °\'\"</item>
+        <item>Position en maison, décimale</item>
+        <item>Numéro de maison</item>
+        <item>x y z, écliptique</item>
+        <item>x y z, équatorial</item>
+        <item>Vecteur unitaire, écliptique</item>
+        <item>Vecteur unitaire, équatorial</item>
+        <item>Dix valeurs sur une ligne</item>
+        <item>Nœuds moyens</item>
+        <item>Nœuds osculateurs</item>
+        <item>Apsides moyennes</item>
+        <item>Apsides osculatrices</item>
+        <item>Angle de phase</item>
+        <item>Phase</item>
+        <item>Élongation</item>
+        <item>Diamètre apparent</item>
+        <item>Magnitude</item>
+    </string-array>
+
+    <!-- stage 5: the other tasks -->
+    <string name="task_raw">une ligne que swetest ne lit pas</string>
+    <string name="task_back">Revenir à la ligne précédente</string>
+    <string name="card_task">Que calculer</string>
+    <string name="card_event">Options</string>
+    <string name="card_houses">Maisons</string>
+    <string name="card_observer">Observateur</string>
+    <string name="card_zodiac">Zodiaque</string>
+    <string name="card_precision">Corrections et vitesse</string>
+    <string name="card_atmosphere">Atmosphère</string>
+    <string name="card_eye">Œil de l\'observateur</string>
+    <string name="ev_target">Corps</string>
+    <string name="ev_types">Type</string>
+    <string name="ev_any">Tous</string>
+    <string name="ev_any_hint">Rien de choisi: éclipses de tout type.</string>
+    <string name="ev_centrality">Ligne centrale</string>
+    <string name="central">Centrale</string>
+    <string name="noncentral">Non centrale</string>
+    <string name="ev_local">Visible depuis le lieu</string>
+    <string name="ev_local_short">depuis le lieu</string>
+    <string name="ev_backward">Chercher en remontant le temps</string>
+    <string name="ecl_total">Totale</string>
+    <string name="ecl_annular">Annulaire</string>
+    <string name="ecl_anntot">Hybride</string>
+    <string name="ecl_partial">Partielle</string>
+    <string name="ecl_penumbral">Pénombrale</string>
+    <string name="lun_scope">Où</string>
+    <string name="scope_global">N\'importe où sur Terre</string>
+    <string name="scope_local">Visible depuis le lieu</string>
+    <string name="scope_how">Aspect depuis le lieu à ce moment</string>
+    <string name="occult_hint">La Lune passe devant ce corps.</string>
+    <string name="rise_hindu">Lever hindou: centre du disque, sans réfraction</string>
+    <string name="rise_hindu_short">Hindou</string>
+    <string name="rise_center">Centre du disque</string>
+    <string name="rise_bottom">Bord inférieur du disque</string>
+    <string name="rise_refraction">Réfraction</string>
+    <string name="hev_event">Événement</string>
+    <string name="hev_0">Tous les types</string>
+    <string name="hev_1">Lever héliaque</string>
+    <string name="hev_2">Coucher héliaque</string>
+    <string name="hev_3">Première apparition du soir</string>
+    <string name="hev_4">Dernière apparition du matin</string>
+    <string name="hev_av">Arcus visionis</string>
+    <string name="ay_mode">Ayanamsa</string>
+    <string name="ay_all">Toutes les ayanamsas…</string>
+    <string name="ay_hint">La valeur de l\'ayanamsa pour chaque moment.</string>
+    <string name="astpos_lon">Longitude, °</string>
+    <string name="astpos_orb">Orbe, °</string>
+    <string name="aa_year">Année</string>
+    <string name="aa_hint">La date, les corps, les colonnes et DE200 sont intégrés au test.</string>
+    <string name="help_all">Tout</string>
+    <string name="help_cmd">Commandes</string>
+    <string name="help_plan">Corps</string>
+    <string name="help_form">Colonnes</string>
+    <string name="help_date">Dates</string>
+    <string name="help_examp">Exemples</string>
+    <string name="houses_show">Calculer les maisons</string>
+    <string name="houses_none">pas de maisons</string>
+    <string name="houses_all">Tous les systèmes…</string>
+    <string name="houses_cusps">Cuspides comme lignes du tableau</string>
+    <string name="houses_cusps_hint">Les cuspides suivent les corps; elles nécessitent un lieu.</string>
+    <string name="houses_hsy_hint">Seulement pour la colonne de position en maison (G g j).</string>
+    <string name="obs_geo">Centre de la Terre</string>
+    <string name="obs_topo">Lieu sur la Terre</string>
+    <string name="obs_helio">Soleil</string>
+    <string name="obs_bary">Barycentre</string>
+    <string name="obs_planet">Un autre corps</string>
+    <string name="obs_planet_of">Depuis %1$s</string>
+    <string name="obs_topo_hint">Le lieu est dans la carte Lieu.</string>
+    <string name="obs_skip_hint">Les corps qui n\'ont pas de sens d\'ici (le Soleil, les nœuds, les apogées) sont ignorés.</string>
+    <string name="zod_tropical">Tropical</string>
+    <string name="zod_sidereal">Sidéral</string>
+    <string name="zod_user">Ayanamsa personnelle</string>
+    <string name="zod_user_hint">Une ayanamsa personnelle (-sidudef) se modifie dans la ligne.</string>
+    <string name="zod_plane">Plan</string>
+    <string name="plane_date">Écliptique de la date</string>
+    <string name="plane_t0">Écliptique de t0</string>
+    <string name="plane_ss">Plan du système solaire</string>
+    <string name="corr_true">Positions vraies (sans temps de lumière)</string>
+    <string name="corr_noaberr">Sans aberration</string>
+    <string name="corr_nodefl">Sans déviation de la lumière</string>
+    <string name="corr_nonut">Sans nutation</string>
+    <string name="corr_j2000">Référentiel J2000</string>
+    <string name="corr_icrs">Référentiel ICRS</string>
+    <string name="corr_cob">Centre du corps, pas de son système</string>
+    <string name="speed_label">Vitesse</string>
+    <string name="speed_auto">Comme d\'habitude</string>
+    <string name="speed_precise">Précise</string>
+    <string name="speed_3">À partir de 3 positions</string>
+    <string name="speed_none">Aucune</string>
+    <string name="prec_none">comme d\'habitude</string>
+    <string name="atm_on">Atmosphère personnelle</string>
+    <string name="atm_default">standard</string>
+    <string name="atm_pressure">Pression, hPa</string>
+    <string name="atm_temp">Température, °C</string>
+    <string name="atm_hum">Humidité, %</string>
+    <string name="atm_vis">Visibilité (0 = calculée)</string>
+    <string name="eye_on">Œil personnel</string>
+    <string name="eye_default">standard</string>
+    <string name="eye_age">Âge, ans</string>
+    <string name="eye_snellen">Rapport de Snellen</string>
+    <string name="eye_hint">0 = la valeur de la bibliothèque.</string>
+    <string name="eye_optics">L\'optique (-opt) se modifie dans la ligne.</string>
+    <string name="eye_optics_short">optique</string>
+    <!-- stage 5: a preset for each task -->
+    <!-- stage 6: memory -->
+    <string name="presets_mine">Les miens</string>
+    <string name="pinned">épinglé</string>
+    <string name="hist_runs">Exécutions</string>
+    <string name="hist_places">Lieux</string>
+    <string name="hist_moments">Moments</string>
+    <string name="hist_clear">Effacer l\'historique</string>
+    <string name="hist_clear_q">Supprimer les exécutions, les lieux et les moments qui ne sont ni épinglés ni marqués d\'une étoile? Vos préréglages enregistrés restent.</string>
+    <string name="hist_clear_ok">Effacer</string>
+    <string name="hist_places_empty">Les lieux des commandes que vous exécutez apparaissent ici.</string>
+    <string name="hist_moments_empty">Les dates des commandes que vous exécutez apparaissent ici.</string>
+    <string name="act_pin">Épingler</string>
+    <string name="act_unpin">Détacher</string>
+    <string name="act_delete">Supprimer</string>
+    <string name="act_rename">Renommer</string>
+    <string name="act_favorite">Marquer d\'une étoile</string>
+    <string name="act_unfavorite">Retirer l\'étoile</string>
+    <string name="act_earlier">Avancer</string>
+    <string name="act_later">Reculer</string>
+    <string name="act_wider">Tuile plus large</string>
+    <string name="act_narrower">Tuile plus étroite</string>
+    <string name="act_more">Autres actions: %1$s</string>
+    <string name="act_use">Mettre dans la ligne</string>
+    <string name="name_hint">Vide = sans nom</string>
+    <string name="save_preset">Enregistrer comme préréglage</string>
+    <string name="save_preset_as">Enregistrer sous...</string>
+    <string name="act_save">Enregistrer</string>
+    <string name="act_reset">Réinitialiser</string>
+    <string name="editing_preset_title">Préréglage: %1$s</string>
+    <string name="save_name">Nom du préréglage</string>
+    <string name="kept_recent">Récents et favoris</string>
+
+    <!-- stage 8: ephemeris files and downloads -->
+    <string name="files_years">Années couvertes: %1$s</string>
+    <string name="files_space">Les fichiers occupent %1$s, espace libre %2$s</string>
+    <string name="files_license">Licence des fichiers</string>
+    <string name="files_downloads">Téléchargements</string>
+    <string name="files_by_years">Planètes et Lune par années</string>
+    <string name="files_all_years">Toutes les années: %1$s</string>
+    <string name="files_less">Afficher moins</string>
+    <string name="files_bodies">Astéroïdes et lunes</string>
+    <string name="files_asteroid">Ajouter un astéroïde</string>
+    <string name="files_asteroid_text">Par nom ou numéro; un fichier court couvre 1500–2100</string>
+    <string name="files_number">Astéroïde par numéro</string>
+    <string name="files_names">Noms de tous les astéroïdes</string>
+    <string name="files_moons">Lunes des planètes: %1$d</string>
+    <string name="files_jpl_text">La source des planètes, pour -ejpl</string>
+    <string name="files_installed">Fichiers dans l\'application</string>
+    <string name="files_have">dans l\'application</string>
+    <string name="files_coming">en téléchargement</string>
+    <string name="file_delete">Supprimer</string>
+    <string name="file_delete_title">Supprimer %1$s?</string>
+    <string name="file_delete_text">Cela libère %1$s. Un fichier du catalogue peut être téléchargé à nouveau.</string>
+    <string name="download_action">Télécharger</string>
+    <string name="download_title">Télécharger les fichiers?</string>
+    <string name="download_total">Total: %1$s</string>
+    <string name="download_from">Source: %1$s. Le serveur voit votre adresse IP et les noms des fichiers.</string>
+    <string name="download_long">Fichier long, années −3000…3000</string>
+    <string name="download_offline">Pas de réseau pour l\'instant: le téléchargement commencera dès qu\'il y en aura un</string>
+    <string name="download_mobile">Ce réseau peut être payant, et le téléchargement est volumineux</string>
+    <string name="download_wifi">Le téléchargement est volumineux: il ne se poursuit que sur un réseau gratuit comme le Wi-Fi</string>
+    <string name="download_by_mobile">Télécharger maintenant</string>
+    <string name="download_by_wifi">Attendre le Wi-Fi</string>
+    <string name="download_moshier">Utiliser Moshier</string>
+    <string name="download_running">Téléchargement: %1$s sur %2$s</string>
+    <string name="download_waiting">En attente du réseau: %1$s sur %2$s</string>
+    <string name="download_drop">Retirer</string>
+    <string name="download_Network">Pas de connexion au serveur</string>
+    <string name="download_Server">Le serveur ne peut pas répondre pour l\'instant</string>
+    <string name="download_NotFound">Le serveur n\'a pas ce fichier</string>
+    <string name="download_NoSpace">Pas assez d\'espace libre</string>
+    <string name="download_Damaged">Le fichier est arrivé endommagé et a été supprimé</string>
+    <string name="jpl_use">Utiliser %1$s</string>
+    <string name="note_MissingYears">Nécessite les fichiers pour %1$s; sans eux, swetest utilise Moshier</string>
+    <string name="about_net_title">Réseau et confidentialité</string>
+    <string name="about_net_text">L\'application n\'accède au réseau que lorsque vous téléchargez des fichiers d\'éphémérides, depuis github.com, ephe.scryr.io ou ssd.jpl.nasa.gov, ou cherchez un lieu par son nom. Les serveurs de fichiers voient votre adresse IP et le nom du fichier, pas vos commandes.</string>
+
+    <!-- 21.12.2026: two sets of presets made for today, and "only the changes" -->
+    <string name="presets_sidereal">Sidéral</string>
+    <string name="presets_tropical">Tropical</string>
+    <string name="presets_transits">Transits</string>
+    <string name="preset_jupiter_saturn">Jupiter et Saturne: conjonctions et oppositions</string>
+    <string name="preset_saturn_nodes">Saturne avec les nœuds lunaires</string>
+    <string name="preset_jupiter_nodes">Jupiter avec les nœuds lunaires</string>
+    <string name="preset_same_sign">Jupiter, Saturne, nœuds lunaires dans un même signe</string>
+    <string name="preset_sun_transits_3y">Le Soleil sur les planètes</string>
+    <string name="preset_saturn_drishti_3y">Aspects de Saturne</string>
+    <string name="preset_combustion">Combustion des planètes</string>
+    <string name="preset_war_3y">Guerres planétaires (conjonctions exactes)</string>
+    <string name="preset_exchange">Réception mutuelle des signes</string>
+    <string name="preset_sade_sati_30y">Retours de Saturne et transits de la Lune</string>
+    <string name="preset_stellium">Stelliums de planètes (5 et plus)</string>
+    <string name="preset_chart_now">Thème actuel</string>
+    <string name="preset_ascendants_today">Ascendants</string>
+    <string name="preset_lagnas_today">Lagnas</string>
+    <string name="preset_moon_signs_month">La Lune à travers les 12 signes du zodiaque</string>
+    <string name="preset_moon_phases_year">Phases de la Lune</string>
+    <string name="preset_sun_signs_year">Le Soleil entre dans les signes du zodiaque</string>
+    <string name="preset_planet_signs_3y">Les planètes à travers les signes</string>
+    <string name="preset_retrograde_3y">Planètes rétrogrades</string>
+    <string name="preset_sun_rise_month">Lever et coucher du Soleil</string>
+    <string name="preset_moon_rise_month">Lever et coucher de la Lune</string>
+    <string name="preset_noon_month">Midi: le Soleil au méridien</string>
+    <string name="preset_solar_eclipses_3y">Éclipses solaires</string>
+    <string name="preset_lunar_eclipses_3y">Éclipses lunaires</string>
+    <string name="preset_solar_eclipses_here">Éclipses solaires visibles ici</string>
+    <string name="preset_moon_nakshatras_month">La Lune à travers les 27 nakshatras (13°20\')</string>
+    <string name="preset_tithis_month">Distance Lune–Soleil par tranches de 12°</string>
+    <string name="preset_karanas_month">Distance Lune–Soleil par tranches de 6°</string>
+    <string name="preset_yogas_month">Somme Soleil–Lune par tranches de 13°20\'</string>
+    <string name="preset_sankranti_year">Le Soleil entre dans les signes du zodiaque</string>
+    <string name="preset_graha_signs_3y">Planètes à travers les signes</string>
+    <string name="preset_graha_nakshatras_2y">Planètes à travers les 27 nakshatras</string>
+    <string name="preset_padas_2y">Jupiter, Saturne, Nœuds par padas (3°20\')</string>
+    <string name="preset_obliquity_today">Obliquité de l\'écliptique</string>
+    <string name="preset_ayanamsa_today">Ayanamsa</string>
+
+    <!-- Sidereal specific preset titles (Jyotish terminology) -->
+    <string name="preset_chart_now_sidereal">Kundali actuel</string>
+    <string name="preset_jupiter_saturn_sidereal">Guru et Shani: conjonctions et oppositions</string>
+    <string name="preset_saturn_nodes_sidereal">Shani avec Rahu et Ketu</string>
+    <string name="preset_jupiter_nodes_sidereal">Guru avec Rahu et Ketu (Guru Chandala)</string>
+    <string name="preset_same_sign_sidereal">Guru, Shani, Rahu, Ketu dans un même rashi</string>
+    <string name="preset_sun_transits_3y_sidereal">Surya sur les grahas</string>
+    <string name="preset_saturn_drishti_3y_sidereal">Drishti de Shani</string>
+    <string name="preset_combustion_sidereal">Astu (combustion des grahas)</string>
+    <string name="preset_war_3y_sidereal">Graha yuddha</string>
+    <string name="preset_exchange_sidereal">Parivartana et nakshatras partagés</string>
+    <string name="preset_sade_sati_30y_sidereal">Sade sati et retours de Shani</string>
+    <string name="preset_stellium_sidereal">Stelliums de grahas (5 et plus)</string>
+    <string name="preset_moon_signs_month_sidereal">Chandra à travers 12 rashis</string>
+    <string name="preset_moon_nakshatras_month_sidereal">Chandra à travers 27 nakshatras (13°20\')</string>
+    <string name="preset_tithis_month_sidereal">Distance Chandra–Surya par tranches de 12° (tithis)</string>
+    <string name="preset_karanas_month_sidereal">Distance Chandra–Surya par tranches de 6° (karanas)</string>
+    <string name="preset_yogas_month_sidereal">Somme Surya–Chandra par tranches de 13°20\' (nitya yogas)</string>
+    <string name="preset_moon_phases_year_sidereal">Phases de Chandra</string>
+    <string name="preset_sankranti_year_sidereal">Sankrantis (Surya entre dans les rashis)</string>
+    <string name="preset_graha_signs_3y_sidereal">Grahas à travers les rashis</string>
+    <string name="preset_retrograde_3y_sidereal">Grahas vakri (rétrogrades)</string>
+    <string name="preset_graha_nakshatras_2y_sidereal">Grahas à travers 27 nakshatras</string>
+    <string name="preset_padas_2y_sidereal">Guru, Shani, nœuds par padas (3°20\')</string>
+    <string name="preset_sun_rise_month_sidereal">Lever et coucher de Surya</string>
+    <string name="preset_moon_rise_month_sidereal">Lever et coucher de Chandra</string>
+    <string name="preset_noon_month_sidereal">Midi: Surya au méridien</string>
+    <string name="preset_solar_eclipses_3y_sidereal">Surya grahana (éclipses solaires)</string>
+    <string name="preset_lunar_eclipses_3y_sidereal">Chandra grahana (éclipses lunaires)</string>
+    <string name="preset_solar_eclipses_here_sidereal">Surya grahana visible ici</string>
+    <string name="preset_toggle_tropical">Afficher les préréglages tropicaux</string>
+    <string name="preset_toggle_sidereal">Afficher les préréglages sidéraux</string>
+    <string name="aspect_sextile">Sextile (60°)</string>
+    <string name="aspect_square">Carré (90°)</string>
+    <string name="aspect_trine">Trigone (120°)</string>
+    <string name="changes_only">Seulement les changements</string>
+    <string name="changes_note">Le moment se situe entre les deux étapes affichées. Heures et dates: %1$s.</string>
+    <string name="change_sign">Signes</string>
+    <string name="change_nakshatra">Nakshatras</string>
+    <string name="change_pada">Padas</string>
+    <string name="change_motion">Direction</string>
+    <string name="change_tithi">Tithis</string>
+    <string name="change_karana">Karanas</string>
+    <string name="change_yoga">Yogas</string>
+    <string name="change_phase">Phases</string>
+    <string name="change_lagna">Lagna</string>
+    <string name="changes_note_transits">Les moments des aspects et les limites des périodes sont interpolés entre deux étapes; les périodes sans distance (un signe, un nakshatra) se terminent à une étape. Heures et dates: %1$s.</string>
+    <string name="change_conjunction">Conjonctions</string>
+    <string name="change_drishti">Drishti</string>
+    <string name="change_combustion">Combustion</string>
+    <string name="change_war">Guerre planétaire</string>
+    <string name="change_same_sign">Même signe</string>
+    <string name="change_same_nakshatra">Même nakshatra</string>
+    <string name="change_exchange">Réception mutuelle</string>
+    <string name="change_stellium">Stellium</string>
+    <string name="change_sade_sati">Sade sati</string>
+    <string name="change_return">Retours</string>
+    <string name="name_rahu">Rahu</string>
+    <string name="event_conjunction">conjonction</string>
+    <string name="event_opposition">opposition</string>
+    <string name="event_drishti">drishti %1$d</string>
+    <string name="event_combust">combuste</string>
+    <string name="event_war">guerre planétaire</string>
+    <string name="event_winner">%1$s gagne</string>
+    <string name="event_sade_sati">sade sati</string>
+    <string name="event_return">retour</string>
+    <string name="name_ketu">Ketu</string>
+    <string name="name_sun">Soleil</string>
+    <string name="name_moon">Lune</string>
+    <string name="name_mercury">Mercure</string>
+    <string name="name_venus">Vénus</string>
+    <string name="name_mars">Mars</string>
+    <string name="name_jupiter">Jupiter</string>
+    <string name="name_saturn">Saturne</string>
+
+    <string name="name_sun_sidereal">Surya</string>
+    <string name="name_moon_sidereal">Chandra</string>
+    <string name="name_mercury_sidereal">Budha</string>
+    <string name="name_venus_sidereal">Shukra</string>
+    <string name="name_mars_sidereal">Mangala</string>
+    <string name="name_jupiter_sidereal">Guru</string>
+    <string name="name_saturn_sidereal">Shani</string>
+    <string name="name_ascendant_sidereal">Lagna</string>
+
+    <string-array name="names_rashis">
+        <item>Mesha</item>
+        <item>Vrishabha</item>
+        <item>Mithuna</item>
+        <item>Karka</item>
+        <item>Simha</item>
+        <item>Kanya</item>
+        <item>Tula</item>
+        <item>Vrischika</item>
+        <item>Dhanu</item>
+        <item>Makara</item>
+        <item>Kumbha</item>
+        <item>Meena</item>
+    </string-array>
+    <string-array name="names_signs">
+        <item>Bélier</item>
+        <item>Taureau</item>
+        <item>Gémeaux</item>
+        <item>Cancer</item>
+        <item>Lion</item>
+        <item>Vierge</item>
+        <item>Balance</item>
+        <item>Scorpion</item>
+        <item>Sagittaire</item>
+        <item>Capricorne</item>
+        <item>Verseau</item>
+        <item>Poissons</item>
+    </string-array>
+    <string-array name="names_nakshatras">
+        <item>Ashwini</item>
+        <item>Bharani</item>
+        <item>Krittika</item>
+        <item>Rohini</item>
+        <item>Mrigashira</item>
+        <item>Ardra</item>
+        <item>Punarvasu</item>
+        <item>Pushya</item>
+        <item>Ashlesha</item>
+        <item>Magha</item>
+        <item>Purva Phalguni</item>
+        <item>Uttara Phalguni</item>
+        <item>Hasta</item>
+        <item>Chitra</item>
+        <item>Swati</item>
+        <item>Vishakha</item>
+        <item>Anuradha</item>
+        <item>Jyeshtha</item>
+        <item>Mula</item>
+        <item>Purva Ashadha</item>
+        <item>Uttara Ashadha</item>
+        <item>Shravana</item>
+        <item>Dhanishta</item>
+        <item>Shatabhisha</item>
+        <item>Purva Bhadrapada</item>
+        <item>Uttara Bhadrapada</item>
+        <item>Revati</item>
+    </string-array>
+    <string-array name="names_karanas">
+        <item>Bava</item>
+        <item>Balava</item>
+        <item>Kaulava</item>
+        <item>Taitila</item>
+        <item>Garaja</item>
+        <item>Vanija</item>
+        <item>Vishti</item>
+        <item>Shakuni</item>
+        <item>Chatushpada</item>
+        <item>Naga</item>
+        <item>Kimstughna</item>
+    </string-array>
+    <string-array name="names_yogas">
+        <item>Vishkambha</item>
+        <item>Priti</item>
+        <item>Ayushman</item>
+        <item>Saubhagya</item>
+        <item>Shobhana</item>
+        <item>Atiganda</item>
+        <item>Sukarma</item>
+        <item>Dhriti</item>
+        <item>Shula</item>
+        <item>Ganda</item>
+        <item>Vriddhi</item>
+        <item>Dhruva</item>
+        <item>Vyaghata</item>
+        <item>Harshana</item>
+        <item>Vajra</item>
+        <item>Siddhi</item>
+        <item>Vyatipata</item>
+        <item>Variyana</item>
+        <item>Parigha</item>
+        <item>Shiva</item>
+        <item>Siddha</item>
+        <item>Sadhya</item>
+        <item>Shubha</item>
+        <item>Shukla</item>
+        <item>Brahma</item>
+        <item>Indra</item>
+        <item>Vaidhriti</item>
+    </string-array>
+    <string-array name="names_phases">
+        <item>Nouvelle Lune</item>
+        <item>Premier quartier</item>
+        <item>Pleine Lune</item>
+        <item>Dernier quartier</item>
+    </string-array>
+    <string-array name="names_motion">
+        <item>direct</item>
+        <item>rétrograde</item>
+    </string-array>
+    <string-array name="names_tithis">
+        <item>Shukla Pratipada</item>
+        <item>Shukla Dwitiya</item>
+        <item>Shukla Tritiya</item>
+        <item>Shukla Chaturthi</item>
+        <item>Shukla Panchami</item>
+        <item>Shukla Shashthi</item>
+        <item>Shukla Saptami</item>
+        <item>Shukla Ashtami</item>
+        <item>Shukla Navami</item>
+        <item>Shukla Dashami</item>
+        <item>Shukla Ekadashi</item>
+        <item>Shukla Dwadashi</item>
+        <item>Shukla Trayodashi</item>
+        <item>Shukla Chaturdashi</item>
+        <item>Purnima</item>
+        <item>Krishna Pratipada</item>
+        <item>Krishna Dwitiya</item>
+        <item>Krishna Tritiya</item>
+        <item>Krishna Chaturthi</item>
+        <item>Krishna Panchami</item>
+        <item>Krishna Shashthi</item>
+        <item>Krishna Saptami</item>
+        <item>Krishna Ashtami</item>
+        <item>Krishna Navami</item>
+        <item>Krishna Dashami</item>
+        <item>Krishna Ekadashi</item>
+        <item>Krishna Dwadashi</item>
+        <item>Krishna Trayodashi</item>
+        <item>Krishna Chaturdashi</item>
+        <item>Amavasya</item>
+    </string-array>
+</resources>
