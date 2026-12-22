@@ -851,6 +851,10 @@
     <string name="events_return">Événements\u00A0: un corps revient à sa longitude de la première ligne.</string>
     <string name="state_open">déplié</string>
     <string name="state_closed">replié</string>
+    <string name="say_error">Erreur\u00A0: %1$s</string>
+    <string name="say_warning">Avertissement\u00A0: %1$s</string>
+    <string name="state_starred">avec étoile</string>
+    <string name="act_leave_preset">Détacher du préréglage</string>
     <string name="place_meters">%1$s m</string>
     <string name="place_topo_short">topocentrique</string>
     <string name="moon_centre">%1$s, centre du corps</string>

@@ -257,7 +257,7 @@ private fun CatalogRow(
         supportingContent = text?.let { { Text(it) } },
         trailingContent = { Text(state) },
         // for a remote the row stays the same stop while its file arrives: another modifier would lose the focus
-        modifier = if (asks || LocalRemote.current) Modifier.clickable { if (asks) onAsk(missing) } else Modifier,
+        modifier = if (asks || LocalRemote.current) Modifier.clickable(onClickLabel = stringResource(R.string.download_action)) { if (asks) onAsk(missing) } else Modifier,
     ) { Text(title) }
 }
 
@@ -273,7 +273,7 @@ private fun InstalledRow(file: EpheFile, modifier: Modifier, onDelete: () -> Uni
             Text(stringResource(if (file.bundled) R.string.file_bundled else R.string.file_imported) + " · " + date)
         },
         trailingContent = { Text(size(file.size)) },
-        modifier = modifier.then(if (file.bundled) Modifier.remoteStop() else Modifier.clickable(onClick = onDelete)),
+        modifier = modifier.then(if (file.bundled) Modifier.remoteStop() else Modifier.clickable(onClickLabel = stringResource(R.string.file_delete), onClick = onDelete)),
     ) { Text(file.path, fontFamily = FontFamily.Monospace) }
 }
 

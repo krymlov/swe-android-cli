@@ -49,10 +49,18 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -185,6 +193,9 @@ private fun TopBar(title: String, vm: CliViewModel, menuFocus: FocusRequester, o
     }
 }
 
+/** the "✓" of a menu row, for a screen reader */
+private fun Modifier.checked(on: Boolean) = semantics { role = Role.Checkbox; toggleableState = ToggleableState(on) }
+
 @Composable
 private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen) -> Unit) {
     var menu by remember { mutableStateOf(false) }
@@ -194,22 +205,16 @@ private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen)
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = {
-                    Text(
-                        (if (vm.showTropicalPresets) "✓  " else "    ") + stringResource(R.string.preset_toggle_tropical),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
+                text = { Text(stringResource(R.string.preset_toggle_tropical), style = MaterialTheme.typography.bodyMedium) },
                 onClick = { vm.toggleShowTropicalPresets() },
+                modifier = Modifier.checked(vm.showTropicalPresets),
+                leadingIcon = { Text(if (vm.showTropicalPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
             )
             DropdownMenuItem(
-                text = {
-                    Text(
-                        (if (vm.showSiderealPresets) "✓  " else "    ") + stringResource(R.string.preset_toggle_sidereal),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
+                text = { Text(stringResource(R.string.preset_toggle_sidereal), style = MaterialTheme.typography.bodyMedium) },
                 onClick = { vm.toggleShowSiderealPresets() },
+                modifier = Modifier.checked(vm.showSiderealPresets),
+                leadingIcon = { Text(if (vm.showSiderealPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
             )
             HorizontalDivider()
             Screen.entries.forEach {
@@ -224,7 +229,7 @@ private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen)
 private fun SectionTabs(section: Section, narrow: Boolean, modifier: Modifier, onSection: (Section) -> Unit) {
     PrimaryScrollableTabRow(
         selectedTabIndex = section.ordinal,
-        modifier = modifier,
+        modifier = modifier.testTag("tabs"),
         containerColor = MaterialTheme.colorScheme.background,
         edgePadding = 0.dp,
         // the default 90 dp per tab pushes "History" off a 360 dp phone in Ukrainian; a large font still scrolls
@@ -345,7 +350,7 @@ private fun EpheBanner(vm: CliViewModel) {
     ) {
         Text(
             text,
-            Modifier.weight(1f),
+            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             color = if (error) colors.onErrorContainer else colors.onSecondaryContainer,
             style = MaterialTheme.typography.bodyMedium,
         )

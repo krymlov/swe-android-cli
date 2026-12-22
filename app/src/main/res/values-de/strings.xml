@@ -851,6 +851,10 @@
     <string name="events_return">Ereignisse: Ein Körper kehrt zu seiner Länge in der ersten Zeile zurück.</string>
     <string name="state_open">aufgeklappt</string>
     <string name="state_closed">zugeklappt</string>
+    <string name="say_error">Fehler: %1$s</string>
+    <string name="say_warning">Warnung: %1$s</string>
+    <string name="state_starred">mit Stern</string>
+    <string name="act_leave_preset">Vom Preset lösen</string>
     <string name="place_meters">%1$s m</string>
     <string name="place_topo_short">topozentrisch</string>
     <string name="moon_centre">%1$s, Zentrum des Körpers</string>

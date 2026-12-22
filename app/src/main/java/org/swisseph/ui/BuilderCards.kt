@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -204,7 +206,7 @@ fun MomentCard(s: CommandState, vm: CliViewModel) {
         val mine = Recall.momentArgs(m)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             kept.take(KEPT_CHIPS).forEach { k ->
-                FilterChip(k.args == mine, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: k.args)) })
+                FilterChip(k.args == mine, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: k.args), Modifier.sayStarred(k.name ?: k.args, k.favorite)) })
             }
         }
     }
@@ -631,7 +633,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             kept.take(KEPT_CHIPS).forEach { k ->
                 val here = p != null && p.longitude == k.longitude && p.latitude == k.latitude && p.altitude == k.altitude
-                FilterChip(here, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: placeCoordinates(k))) })
+                FilterChip(here, { vm.use(k) }, { Text((if (k.favorite) "★ " else "") + (k.name ?: placeCoordinates(k)), Modifier.sayStarred(k.name ?: placeCoordinates(k), k.favorite)) })
             }
         }
     }
@@ -771,13 +773,16 @@ fun ColumnsCard(s: CommandState, vm: CliViewModel) {
     if (pick in cols.indices) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { set { it.copy(columns = ColumnList.move(it.columns, pick, -1)) }; if (pick > 0) pick-- }, enabled = pick > 0) {
-                Text("← " + stringResource(R.string.columns_left))
+                val left = stringResource(R.string.columns_left)
+                Text("← $left", Modifier.semantics { contentDescription = left })
             }
             OutlinedButton(onClick = { set { it.copy(columns = ColumnList.move(it.columns, pick, 1)) }; if (pick < cols.size - 1) pick++ }, enabled = pick < cols.size - 1) {
-                Text(stringResource(R.string.columns_right) + " →")
+                val right = stringResource(R.string.columns_right)
+                Text("$right →", Modifier.semantics { contentDescription = right })
             }
             OutlinedButton(onClick = { val c = cols[pick]; pick = -1; set { it.copy(columns = ColumnList.toggle(it.columns, c)) } }) {
-                Text("✕ " + stringResource(R.string.columns_remove))
+                val remove = stringResource(R.string.columns_remove)
+                Text("✕ $remove", Modifier.semantics { contentDescription = remove })
             }
         }
     }

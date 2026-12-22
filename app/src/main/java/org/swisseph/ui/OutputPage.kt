@@ -62,7 +62,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -146,7 +148,7 @@ fun OutputPage(
     Column(Modifier.fillMaxSize()) {
         if (state.running.isNotEmpty()) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(
+            if (done != null) Text(
                 stringResource(R.string.output_running, state.running.first()),
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 style = MaterialTheme.typography.bodySmall,
@@ -161,16 +163,9 @@ fun OutputPage(
                 )
             }
         }
-        if (done == null) {
-            if (state.running.isEmpty()) {
-                Text(
-                    stringResource(R.string.output_empty),
-                    Modifier.padding(16.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            Summary(done, shown?.events)
+        // always there: only a text that changes in place is said by itself, a new one is not
+        Summary(done, shown?.events, state.running.firstOrNull())
+        if (done != null) {
             Actions(
                 shown?.copy.orEmpty(),
                 repeatFocus,
@@ -257,10 +252,10 @@ private fun bodyWords(sidereal: Boolean): Map<String, String> {
 }
 
 @Composable
-private fun Summary(done: Finished, events: Int?) {
+private fun Summary(done: Finished?, events: Int?, running: String?) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-        done.preset?.let { Text(it.name, Modifier.testTag("output_preset"), style = MaterialTheme.typography.titleMedium) }
-        Text(
+        done?.preset?.let { Text(it.name, Modifier.testTag("output_preset"), style = MaterialTheme.typography.titleMedium) }
+        if (done != null) Text(
             done.line,
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.bodySmall,
@@ -268,13 +263,15 @@ private fun Summary(done: Finished, events: Int?) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            stringResource(R.string.output_summary, done.millis, done.exitCode, done.output?.lines?.size ?: 0) +
+            if (done == null) {
+                if (running == null) stringResource(R.string.output_empty) else stringResource(R.string.output_running, running)
+            } else stringResource(R.string.output_summary, done.millis, done.exitCode, done.output?.lines?.size ?: 0) +
                 events?.let { " · " + stringResource(R.string.output_events, it) }.orEmpty(),
-            Modifier.testTag("summary"),
-            style = MaterialTheme.typography.labelSmall,
+            (if (done == null) Modifier else Modifier.testTag("summary")).semantics { liveRegion = LiveRegionMode.Polite },
+            style = if (done == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        (done.output?.warnings.orEmpty() + listOfNotNull(done.error)).forEach {
+        (done?.output?.warnings.orEmpty() + listOfNotNull(done?.error)).forEach {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, maxLines = 3)
         }
     }

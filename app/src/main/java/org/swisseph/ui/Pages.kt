@@ -116,7 +116,7 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
             // stage 6: the user's own presets first, the pinned ones before them
-            if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_mine)) }
+            if (mine.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Label(stringResource(R.string.presets_mine), heading = true) }
             itemsIndexed(mine, key = { _, it -> "mine_${it.id}" }, span = { _, it -> GridItemSpan(it.size.coerceAtMost(maxLineSpan)) }) { index, c ->
                 val preset = ActivePreset(c.id, c.name, c.line)
                 CommandCard(
@@ -180,7 +180,7 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             val label: @Composable (Int) -> Unit = { sideIndex ->
                 val isSidereal = if (showBoth) sideIndex == 1 else vm.showSiderealPresets
                 val zodiac = stringResource(if (isSidereal) R.string.presets_sidereal else R.string.presets_tropical)
-                Label(zodiac)
+                Label(zodiac, heading = true)
             }
 
             if (columns == 1 || !showBoth) {
@@ -357,7 +357,7 @@ private fun KeptCard(label: String, favorite: Boolean, onUse: () -> Unit, menu: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 (if (favorite) "★ " else "") + label,
-                Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.act_use), onClick = onUse).padding(14.dp),
+                Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.act_use), onClick = onUse).sayStarred(label, favorite).padding(14.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
             MoreMenu(label, menu)
@@ -466,8 +466,9 @@ private fun CommandCard(
                 )
             }
             Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    note.orEmpty(),
+                // an empty text would be a stop of a screen reader with nothing to say
+                if (note.isNullOrEmpty()) Spacer(Modifier.weight(1f)) else Text(
+                    note,
                     Modifier.weight(1f),
                     color = colors.tertiary,
                     style = MaterialTheme.typography.labelSmall,

@@ -849,6 +849,10 @@
     <string name="events_return">Події: тіло повертається до своєї довготи з першого рядка.</string>
     <string name="state_open">розгорнуто</string>
     <string name="state_closed">згорнуто</string>
+    <string name="say_error">Помилка: %1$s</string>
+    <string name="say_warning">Попередження: %1$s</string>
+    <string name="state_starred">із зіркою</string>
+    <string name="act_leave_preset">Від’єднати від пресету</string>
     <string name="place_meters">%1$s м</string>
     <string name="place_topo_short">топоцентрично</string>
     <string name="moon_centre">%1$s, центр планети</string>

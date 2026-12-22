@@ -17,8 +17,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -67,9 +70,14 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -147,6 +155,18 @@ private fun Color.luminance() = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 /** a remark shown on a card or in the panel */
 class Remark(val text: String, val error: Boolean, val action: (@Composable () -> Unit)? = null)
 
+/** for a screen reader: whether it is an error or a warning is otherwise only a colour or a sign */
+@Composable
+fun Remark.spoken(): String = stringResource(if (error) R.string.say_error else R.string.say_warning, text)
+
+/** "★" of a remembered place or moment is said in a word */
+@Composable
+fun Modifier.sayStarred(label: String, starred: Boolean): Modifier {
+    if (!starred) return this
+    val said = label + ", " + stringResource(R.string.state_starred)
+    return semantics { contentDescription = said }
+}
+
 /** A card of the builder: the header opens and closes it; the remarks stay visible when it is closed. */
 @Composable
 fun BuilderCard(
@@ -200,7 +220,7 @@ fun BuilderCard(
                     maxLines = if (open) 4 else 2,
                 )
             }
-            Text(if (open) "▴" else "▾", color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+            Text(if (open) "▴" else "▾", Modifier.clearAndSetSemantics { }, color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
         }
         if (remarks.isNotEmpty()) {
             Column(
@@ -208,8 +228,10 @@ fun BuilderCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 remarks.forEach {
+                    val said = it.spoken()
                     Text(
                         (if (it.error) "✕ " else "! ") + it.text,
+                        Modifier.semantics { contentDescription = said },
                         color = if (it.error) colors.error else warningColor(),
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -233,8 +255,8 @@ fun BuilderCard(
 }
 
 @Composable
-fun Label(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun Label(text: String, heading: Boolean = false) {
+    Text(text, if (heading) Modifier.semantics { heading() } else Modifier, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -245,9 +267,10 @@ fun Hint(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant
 /** chips of which one is chosen */
 @Composable
 fun <T> Choice(items: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { (value, label) ->
-            FilterChip(selected = value == selected, onClick = { onSelect(value) }, label = { Text(label) })
+            // a chip calls itself a checkbox; here only one of them can be chosen
+            FilterChip(value == selected, { onSelect(value) }, { Text(label) }, Modifier.semantics { role = Role.RadioButton })
         }
     }
 }
@@ -262,7 +285,7 @@ fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Uni
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val less = stringResource(R.string.value_less, label)
             val more = stringResource(R.string.value_more, label)
-            OutlinedButton(onClick = onMinus, STEP_BUTTON.semantics { contentDescription = less }, contentPadding = PaddingValues(0.dp)) { Text("−") }
+            OutlinedButton(onClick = onMinus, STEP_BUTTON.semantics { contentDescription = less; stateDescription = value }, contentPadding = PaddingValues(0.dp)) { Text("−") }
             if (onValue != null) {
                 val change = stringResource(R.string.value_change, label)
                 TextButton(onClick = onValue, Modifier.widthIn(min = 56.dp).semantics { contentDescription = "$change: $value" }) {
@@ -271,7 +294,7 @@ fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Uni
             } else {
                 Text(value, Modifier.widthIn(min = 56.dp).padding(horizontal = 8.dp), fontFamily = FontFamily.Monospace)
             }
-            OutlinedButton(onClick = onPlus, STEP_BUTTON.semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) { Text("+") }
+            OutlinedButton(onClick = onPlus, STEP_BUTTON.semantics { contentDescription = more; stateDescription = value }, contentPadding = PaddingValues(0.dp)) { Text("+") }
         }
     }
 }
@@ -279,7 +302,7 @@ fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Uni
 @Composable
 fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Switch) { onChange(!checked) }.padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).heightIn(min = 48.dp).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -336,13 +359,13 @@ fun <T> ValueDialog(
         OutlinedTextField(
             text,
             { text = it; bad = false },
-            it.focusRequester(focus).remoteEdit(edit, singleLine = true).testTag("value"),
+            it.focusRequester(focus).remoteEdit(edit, singleLine = true).testTag("value").semantics { if (bad) error(note) },
             singleLine = true,
             isError = bad,
             label = if (!low) null else ({
                 Text(if (note.isEmpty()) title else if (bad) note else "$title · $note", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }),
-            supportingText = if (low) null else ({ Text(note) }),
+            supportingText = if (low) null else ({ Text(note, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }),
             keyboardOptions = KeyboardOptions(
                 autoCorrectEnabled = false,
                 keyboardType = if (number) KeyboardType.Text else KeyboardType.Ascii,
@@ -404,7 +427,7 @@ fun <T> ListDialog(
             items(shown) {
                 Text(
                     label(it),
-                    Modifier.fillMaxWidth().clickable { onPick(it) }.padding(vertical = 10.dp, horizontal = 4.dp),
+                    Modifier.fillMaxWidth().clickable { onPick(it) }.heightIn(min = 48.dp).wrapContentHeight().padding(vertical = 10.dp, horizontal = 4.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

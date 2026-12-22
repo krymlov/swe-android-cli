@@ -51,6 +51,10 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -518,14 +522,19 @@ private fun CommandPanel(
             overflow = TextOverflow.Ellipsis,
         )
     }
+    // said by itself when it changes: the panel is far from the card one works in
+    val more = if (all.size > 1) " · " + stringResource(R.string.panel_more, all.size - 1) else ""
+    val said = first?.let { it.spoken() + more }
     val status: @Composable (Modifier) -> Unit = { modifier ->
         Text(
             when {
                 first == null -> stringResource(R.string.panel_ready)
-                all.size > 1 -> first.text + " · " + stringResource(R.string.panel_more, all.size - 1)
-                else -> first.text
+                else -> first.text + more
             },
-            modifier.testTag("status"),
+            modifier.testTag("status").semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (said != null) contentDescription = said
+            },
             color = when {
                 first == null -> colors.onSurfaceVariant
                 first.error -> colors.error
@@ -576,8 +585,8 @@ private fun PresetBanner(vm: CliViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-            IconButton(onClick = vm::clearActivePreset, Modifier.size(36.dp)) {
-                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dialog_cancel), Modifier.size(20.dp))
+            IconButton(onClick = vm::clearActivePreset) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.act_leave_preset), Modifier.size(20.dp))
             }
         }
     }

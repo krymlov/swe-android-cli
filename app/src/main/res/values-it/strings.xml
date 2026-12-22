@@ -851,6 +851,10 @@
     <string name="events_return">Eventi: un corpo torna alla sua longitudine della prima riga.</string>
     <string name="state_open">aperto</string>
     <string name="state_closed">chiuso</string>
+    <string name="say_error">Errore: %1$s</string>
+    <string name="say_warning">Avviso: %1$s</string>
+    <string name="state_starred">con stella</string>
+    <string name="act_leave_preset">Scollega dal preset</string>
     <string name="place_meters">%1$s m</string>
     <string name="place_topo_short">topocentrico</string>
     <string name="moon_centre">%1$s, centro del corpo</string>

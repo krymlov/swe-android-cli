@@ -863,6 +863,10 @@
     <string name="events_return">Events: a body is back at its longitude in the first row.</string>
     <string name="state_open">open</string>
     <string name="state_closed">closed</string>
+    <string name="say_error">Error: %1$s</string>
+    <string name="say_warning">Warning: %1$s</string>
+    <string name="state_starred">starred</string>
+    <string name="act_leave_preset">Detach from the preset</string>
     <string name="place_meters">%1$s m</string>
     <string name="place_topo_short">topocentric</string>
     <string name="moon_centre">%1$s, centre of body</string>
