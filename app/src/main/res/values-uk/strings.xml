@@ -602,7 +602,8 @@
     <string name="aspect_square">Квадратура (90°)</string>
     <string name="aspect_trine">Тригон (120°)</string>
     <string name="changes_only">Лише зміни</string>
-    <string name="changes_note">Момент — між двома показаними кроками. Час і дати: %1$s.</string>
+    <string name="changes_note">Моменти — інтерполяція між двома кроками. З кроком у добу час точний приблизно до години; з довшим кроком і для вузлів Місяця показано лише дату, і вона може різнитися на день. Час і дати: %1$s.</string>
+    <string name="changes_note_lagna">Момент — між двома показаними кроками. Час і дати: %1$s.</string>
     <string name="change_sign">Знаки</string>
     <string name="change_nakshatra">Накшатри</string>
     <string name="change_pada">Пади</string>
@@ -612,7 +613,7 @@
     <string name="change_yoga">Йоги</string>
     <string name="change_phase">Фази</string>
     <string name="change_lagna">Лаґна</string>
-    <string name="changes_note_transits">Моменти аспектів і межі періодів — інтерполяція між двома кроками; періоди без відстані (знак, накшатра) кінчаються на кроці. Час і дати: %1$s.</string>
+    <string name="changes_note_transits">Моменти аспектів і межі періодів — інтерполяція між двома кроками; періоди без відстані (знак, накшатра) кінчаються на кроці. З кроком у добу час точний приблизно до години; з довшим показано лише дату, і вона може різнитися на день. Час і дати: %1$s.</string>
     <string name="change_conjunction">З\'єднання</string>
     <string name="change_drishti">Дрішті</string>
     <string name="change_combustion">Асту</string>

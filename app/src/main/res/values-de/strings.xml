@@ -604,7 +604,8 @@
     <string name="aspect_square">Quadrat (90°)</string>
     <string name="aspect_trine">Trigon (120°)</string>
     <string name="changes_only">Nur Änderungen</string>
-    <string name="changes_note">Der Zeitpunkt liegt zwischen den beiden angezeigten Schritten. Zeiten und Daten: %1$s.</string>
+    <string name="changes_note">Die Zeitpunkte sind zwischen zwei Schritten interpoliert. Bei einem Schritt von einem Tag ist die Uhrzeit auf etwa eine Stunde genau; bei längeren Schritten und für die Mondknoten steht nur das Datum, es kann um einen Tag abweichen. Zeiten und Daten: %1$s.</string>
+    <string name="changes_note_lagna">Der Zeitpunkt liegt zwischen den beiden angezeigten Schritten. Zeiten und Daten: %1$s.</string>
     <string name="change_sign">Zeichen</string>
     <string name="change_nakshatra">Nakshatras</string>
     <string name="change_pada">Padas</string>
@@ -614,7 +615,7 @@
     <string name="change_yoga">Yogas</string>
     <string name="change_phase">Phasen</string>
     <string name="change_lagna">Lagna</string>
-    <string name="changes_note_transits">Momente der Aspekte und Grenzen der Zeiträume sind zwischen zwei Schritten interpoliert; Zeiträume ohne Abstand (ein Zeichen, ein Nakshatra) enden an einem Schritt. Zeiten und Daten: %1$s.</string>
+    <string name="changes_note_transits">Momente der Aspekte und Grenzen der Zeiträume sind zwischen zwei Schritten interpoliert; Zeiträume ohne Abstand (ein Zeichen, ein Nakshatra) enden an einem Schritt. Bei einem Schritt von einem Tag ist die Uhrzeit auf etwa eine Stunde genau; bei längeren Schritten steht nur das Datum, es kann um einen Tag abweichen. Zeiten und Daten: %1$s.</string>
     <string name="change_conjunction">Konjunktionen</string>
     <string name="change_drishti">Drishti</string>
     <string name="change_combustion">Verbrennung</string>

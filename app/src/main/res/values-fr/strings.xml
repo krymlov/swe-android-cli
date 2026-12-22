@@ -604,7 +604,8 @@
     <string name="aspect_square">Carré (90°)</string>
     <string name="aspect_trine">Trigone (120°)</string>
     <string name="changes_only">Seulement les changements</string>
-    <string name="changes_note">Le moment se situe entre les deux étapes affichées. Heures et dates: %1$s.</string>
+    <string name="changes_note">Les moments sont interpolés entre deux étapes. Avec un pas d\'un jour, l\'heure est exacte à environ une heure près; avec un pas plus long, et pour les nœuds lunaires, seule la date est donnée, à un jour près. Heures et dates: %1$s.</string>
+    <string name="changes_note_lagna">Le moment se situe entre les deux étapes affichées. Heures et dates: %1$s.</string>
     <string name="change_sign">Signes</string>
     <string name="change_nakshatra">Nakshatras</string>
     <string name="change_pada">Padas</string>
@@ -614,7 +615,7 @@
     <string name="change_yoga">Yogas</string>
     <string name="change_phase">Phases</string>
     <string name="change_lagna">Lagna</string>
-    <string name="changes_note_transits">Les moments des aspects et les limites des périodes sont interpolés entre deux étapes; les périodes sans distance (un signe, un nakshatra) se terminent à une étape. Heures et dates: %1$s.</string>
+    <string name="changes_note_transits">Les moments des aspects et les limites des périodes sont interpolés entre deux étapes; les périodes sans distance (un signe, un nakshatra) se terminent à une étape. Avec un pas d\'un jour, l\'heure est exacte à environ une heure près; avec un pas plus long, seule la date est donnée, à un jour près. Heures et dates: %1$s.</string>
     <string name="change_conjunction">Conjonctions</string>
     <string name="change_drishti">Drishti</string>
     <string name="change_combustion">Combustion</string>

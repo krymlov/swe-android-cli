@@ -25,7 +25,7 @@ class TransitsTest {
         val line = "swetest -b1.6.1940 -ut0 -p6 -d5 -fTPls -n32 -s10 -g"
         assertEquals(listOf(Change.Conjunction, Change.Drishti), Changes.possible(line, text("jupiter_saturn_1940")))
         assertEquals(
-            listOf("08.08.1940 05:09  Saturn – Jupiter  conjunction", "20.10.1940 03:08  Saturn – Jupiter  conjunction", "15.02.1941 05:39  Saturn – Jupiter  conjunction"),
+            listOf("08.08.1940  Saturn – Jupiter  conjunction", "20.10.1940  Saturn – Jupiter  conjunction", "15.02.1941  Saturn – Jupiter  conjunction"),
             shown("jupiter_saturn_1940", Change.Conjunction),
         )
     }
@@ -37,7 +37,7 @@ class TransitsTest {
     @Test
     fun saturnWithKetu() {
         assertEquals(
-            listOf("13.06.1905 09:42  Saturn – Ketu  conjunction", "13.08.1905 02:39  Saturn – Ketu  conjunction", "11.11.1905 19:29  Saturn – Ketu  conjunction"),
+            listOf("13.06.1905  Saturn – Ketu  conjunction", "13.08.1905  Saturn – Ketu  conjunction", "11.11.1905  Saturn – Ketu  conjunction"),
             shown("saturn_node_1905", Change.Conjunction),
         )
     }
@@ -45,7 +45,7 @@ class TransitsTest {
     /** a true node wobbles: Jupiter near its station crosses Rahu on 23 and 29.01.2016 — one event (JH start: glue within 15 days) */
     @Test
     fun jupiterRahuTwiceIsOnce() {
-        assertEquals(listOf("23.01.2016 13:43  Jupiter – Rahu  conjunction"), shown("jupiter_node_2016", Change.Conjunction))
+        assertEquals(listOf("23.01.2016  Jupiter – Rahu  conjunction"), shown("jupiter_node_2016", Change.Conjunction))
     }
 
     /** -d6: Saturn looks at the 3rd, 7th and 10th sign from itself */
@@ -72,21 +72,21 @@ class TransitsTest {
     @Test
     fun jupiterSaturnInOneSign() {
         val e = shown("same_sign_1900", Change.SameSign)
-        assertTrue(e.joinToString("\n"), "21.12.1900 00:00–26.12.1901 00:00  Jupiter + Saturn  Sa" in e.map { it.trimEnd() })
+        assertTrue(e.joinToString("\n"), "21.12.1900–26.12.1901  Jupiter + Saturn  Sa" in e.map { it.trimEnd() })
     }
 
     /** Venus in Pisces of Jupiter, Jupiter in Taurus of Venus */
     @Test
     fun venusJupiterExchange() {
-        assertEquals(listOf("29.01.2025 00:00–14.05.2025 00:00  Venus ↔ Jupiter  Pi ↔ Ta"), shown("exchange_2025", Change.Exchange))
+        assertEquals(listOf("29.01.2025–14.05.2025  Venus ↔ Jupiter  Pi ↔ Ta"), shown("exchange_2025", Change.Exchange))
     }
 
-    /** the Moon of the first step is the natal one; the times are those of the steps, 10:15 UT */
+    /** the Moon of the first step is the natal one; only the dates of the steps, 5 days each */
     @Test
     fun sadeSatiFromTheFirstStep() {
         val e = shown("sade_sati_2026", Change.SadeSati)
-        assertEquals("21.12.2026 10:15–30.05.2027 10:15  Saturn  sade sati 1/3, Pi", e[0])
-        assertTrue(e[1], e[1].startsWith("04.06.2027 10:15–") && e[1].endsWith("sade sati 2/3, Ar"))
+        assertEquals("21.12.2026–30.05.2027  Saturn  sade sati 1/3, Pi", e[0])
+        assertTrue(e[1], e[1].startsWith("04.06.2027–") && e[1].endsWith("sade sati 2/3, Ar"))
     }
 
     /** a row at the beginning and at each change of the bodies, while there are 5 or more; Ketu is the node + 180° */
@@ -95,7 +95,7 @@ class TransitsTest {
         val text = text("stellium_2002")
         assertTrue(Change.Stellium in Changes.possible("swetest -b20.4.2002 -ut0 -p023456t -fTPl -n10 -s5 -sid27 -true -g", text))
         val e = Transits.events(text, Change.Stellium, names)
-        assertEquals("30.04.2002 00:00  Ta  5: Mercury, Venus, Mars, Saturn, Rahu", Changes.format(text, Change.Stellium, names, null).lines()[0])
+        assertEquals("30.04.2002  Ta  5: Mercury, Venus, Mars, Saturn, Rahu", Changes.format(text, Change.Stellium, names, null).lines()[0])
         assertEquals(listOf(true, false), e.take(2).map { it.start })
         assertEquals("6: Sun, Mercury, Venus, Mars, Saturn, Rahu", e[1].what)
         assertEquals(1, Transits.events(text, Change.Stellium, names, threshold = 6).count { it.start })

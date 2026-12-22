@@ -604,7 +604,8 @@
     <string name="aspect_square">Quadrato (90°)</string>
     <string name="aspect_trine">Trigono (120°)</string>
     <string name="changes_only">Solo i cambiamenti</string>
-    <string name="changes_note">Il momento si trova tra i due passaggi mostrati. Ore e date: %1$s.</string>
+    <string name="changes_note">I momenti sono interpolati tra due passaggi. Con un passo di un giorno l\'ora è esatta a circa un\'ora; con un passo più lungo, e per i nodi lunari, è data solo la data, che può differire di un giorno. Ore e date: %1$s.</string>
+    <string name="changes_note_lagna">Il momento si trova tra i due passaggi mostrati. Ore e date: %1$s.</string>
     <string name="change_sign">Segni</string>
     <string name="change_nakshatra">Nakshatra</string>
     <string name="change_pada">Pada</string>
@@ -614,7 +615,7 @@
     <string name="change_yoga">Yoga</string>
     <string name="change_phase">Fasi</string>
     <string name="change_lagna">Lagna</string>
-    <string name="changes_note_transits">I momenti degli aspetti e i confini dei periodi sono interpolati tra due passaggi; i periodi senza distanza (un segno, una nakshatra) finiscono a un passaggio. Ore e date: %1$s.</string>
+    <string name="changes_note_transits">I momenti degli aspetti e i confini dei periodi sono interpolati tra due passaggi; i periodi senza distanza (un segno, una nakshatra) finiscono a un passaggio. Con un passo di un giorno l\'ora è esatta a circa un\'ora; con un passo più lungo è data solo la data, che può differire di un giorno. Ore e date: %1$s.</string>
     <string name="change_conjunction">Congiunzioni</string>
     <string name="change_drishti">Drishti</string>
     <string name="change_combustion">Combustione</string>

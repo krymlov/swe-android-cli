@@ -1,5 +1,6 @@
 package org.swisseph.ui
 
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -10,7 +11,7 @@ import kotlin.math.floor
 /**
  * "Only the changes" of a table that swetest prints with a step: swetest does not look for the moment a body enters a sign or
  * a nakshatra, so the screen keeps the first row of each body and the rows where its sign, nakshatra, pada, direction,
- * tithi, karana, yoga or phase is no longer the one of the step before. The moment lies between the two steps.
+ * tithi, karana, yoga or phase is no longer the one of the step before. The moment is interpolated between the two steps (the Ascendant: both steps are shown).
  *
  * Reads only the tab-separated rows of `-g`: the time (`-fT`), the body (`-fP`) and one value — `Z` (sign, degrees,
  * minutes, seconds), `l` (decimal degrees) or `s` (speed). Nakshatras, tithis and the rest are plain arithmetic on the
@@ -23,6 +24,9 @@ enum class Change {
     Conjunction, Drishti, Combustion, War, SameSign, SameNakshatra, Exchange, Stellium, SadeSati, Return;
 
     val transit: Boolean get() = ordinal >= Conjunction.ordinal
+
+    /** its periods begin and end at a step: nothing is interpolated */
+    val stepped: Boolean get() = this in setOf(SameSign, SameNakshatra, Exchange, Stellium, SadeSati)
 
     /** the size of one part of the circle, null for [Motion] and the transits */
     val part: Double?
@@ -181,7 +185,7 @@ object Changes {
                         else -> null
                     }
                     if (time != null) {
-                        order += Event(row.body, null, time, true, oldPart, part)
+                        order += Event(row.body, null, time, clock(before.time, row.time, isNode(row.body)), oldPart, part)
                     } else {
                         order += Event(row.body, before.time, row.time, row.timed, oldPart, part)
                     }
@@ -192,7 +196,21 @@ object Changes {
         return order
     }
 
-    /** the events as text: one row each, the moment (only its date, when swetest printed no time) in [zone], null = UT */
+    /**
+     * Whether a moment interpolated between the steps [a] and [b] is worth its time of day, or only its date. Against swetest
+     * with a fine step: exact to the minute with steps of an hour or two, within an hour with a day, 5 to 19 hours off with
+     * 3 to 10 days; a true [node] wobbles and is up to 6 hours off with a day already.
+     */
+    internal fun clock(a: LocalDateTime, b: LocalDateTime, node: Boolean = false): Boolean {
+        val step = Duration.between(a, b)
+        return if (node) step < DAY else step <= DAY
+    }
+
+    internal val DAY: Duration = Duration.ofDays(1)
+
+    private fun isNode(body: String) = body == KETU || body.endsWith("Node")
+
+    /** the events as text: one row each, the moment (only its date, when the step is too long for a time) in [zone], null = UT */
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         if (change.transit) return Transits.format(text, change, names, zone, threshold)
         val events = events(text, change).filter { it.old != null }
@@ -205,6 +223,13 @@ object Changes {
             "${moments[i].padEnd(first)}  ${label(e.body, names).padEnd(width)}  $what"
         }
     }
+
+    /** the note above the events: the lines of the output do not wrap, so it is cut between words to the width of a phone */
+    fun folded(note: String, width: Int = 48): String = note.split(' ').fold(StringBuilder() to 0) { (out, used), word ->
+        val fits = used == 0 || used + 1 + word.length <= width
+        if (out.isNotEmpty()) out.append(if (fits) ' ' else '\n')
+        out.append(word) to if (fits && used > 0) used + 1 + word.length else word.length
+    }.first.toString()
 
     private fun label(body: String, names: ChangeNames) = names.body(body)
 
@@ -236,7 +261,7 @@ object Changes {
             }
             Change.Motion -> all
             else -> if (change.transit) emptySequence() else all.filter { !it.body.startsWith("house") }.flatMap { r ->
-                if (r.body.endsWith("Node")) sequenceOf(r, Row(r.time, r.timed, KETU, r.value + 180, null)) else sequenceOf(r)
+                if (isNode(r.body)) sequenceOf(r, Row(r.time, r.timed, KETU, r.value + 180, null)) else sequenceOf(r)
             }
         }
     }

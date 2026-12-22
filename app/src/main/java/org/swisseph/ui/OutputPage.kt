@@ -102,14 +102,19 @@ fun OutputPage(
     val sidereal = done?.line?.let { "-sid" in it } ?: false
     val names = changeNames(sidereal)
     val note = stringResource(
-        if (change?.transit == true) R.string.changes_note_transits else R.string.changes_note, "UT",
+        when {
+            change?.transit == true -> R.string.changes_note_transits
+            change == Change.Lagna -> R.string.changes_note_lagna
+            else -> R.string.changes_note
+        },
+        "UT",
     )
     // a table of 150 years takes a while to read: not on the main thread
     var shown by remember(done) { mutableStateOf<Shown?>(null) }
     LaunchedEffect(done, change) {
         val what = change
         if (output != null) shown = withContext(Dispatchers.Default) {
-            Shown(if (what == null) output else OutputText.of(note + "\n\n" + Changes.format(output.text, what, names, null)), what)
+            Shown(if (what == null) output else OutputText.of(Changes.folded(note) + "\n\n" + Changes.format(output.text, what, names, null)), what)
         }
     }
     val ready = output == null || shown != null

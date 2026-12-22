@@ -115,8 +115,6 @@ private val TROPICAL = listOf(
     Preset(R.string.preset_noon_month, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
     Preset(R.string.preset_solar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
     Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
-    Preset(R.string.preset_solar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
-    Preset(R.string.preset_lunar_eclipses_3y, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
     Preset(R.string.preset_solar_eclipses_here, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
 )
 
@@ -202,7 +200,7 @@ private val TRANSITS = listOf(
     Preset(R.string.preset_stellium, PresetSet.Transits, Change.Stellium) {
         "swetest -b1.1.$FIRST -ut0:00 -p023456t -fTPl -n${it.century(2)} -s2 -g -hor"
     },
-    Preset(R.string.preset_obliquity_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL" },
+    Preset(R.string.preset_obliquity_today, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -po -fPTL" },
     // Sidereal transits
     Preset(R.string.preset_jupiter_saturn_sidereal, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 $SID -g"

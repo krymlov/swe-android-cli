@@ -61,8 +61,8 @@ import org.swisseph.EpheState
 import swisseph.R
 
 enum class Section(@param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
-    Presets(R.string.section_presets, R.drawable.ic_presets),
     Builder(R.string.section_builder, R.drawable.ic_builder),
+    Presets(R.string.section_presets, R.drawable.ic_presets),
     Output(R.string.section_output, R.drawable.ic_output),
     History(R.string.section_history, R.drawable.ic_history),
 }
@@ -141,7 +141,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                     // the menu moves into the row of the tabs; with the rail there is no such row, the title stays
                     if (shown != null || (if (rail) !tight else !low)) {
                         TopBar(
-                            title = stringResource(shown?.title ?: R.string.app_name),
+                            title = stringResource(shown?.title ?: R.string.app_title),
                             vm = vm,
                             menuFocus = menuFocus,
                             onBack = if (shown != null) ({ screen = null }) else null,

@@ -30,9 +30,25 @@ class ChangesTest {
         val line = "swetest -b1.1.2026 -p5t -fTPZ -g -n3 -s5d"
         assertEquals(listOf(Change.Sign, Change.Nakshatra, Change.Pada), Changes.possible(line, nodes))
         assertEquals(
-            "10.01.2026 20:13  Jupiter  Ge → Cn",
+            "10.01.2026  Jupiter  Ge → Cn",
             Changes.format(nodes, Change.Sign, names, null).trimEnd(),
         )
+    }
+
+    /** a step of a day: the time is within an hour, for a node (it wobbles) only the date */
+    @Test
+    fun aDayAStep() {
+        val day = "14.01.2026\tSun\t 299.5\n14.01.2026\ttrue Node\t 330.02\n15.01.2026\tSun\t 300.5\n15.01.2026\ttrue Node\t 329.98"
+        assertEquals(
+            listOf("14.01.2026 12:00  Sun   Cp → Aq", "14.01.2026        Rahu  Pi → Aq", "14.01.2026        Ketu  Vi → Le"),
+            Changes.format(day, Change.Sign, names, null).lines(),
+        )
+    }
+
+    @Test
+    fun theNoteIsCutBetweenWords() {
+        assertEquals("one two\nthree\nfour", Changes.folded("one two three four", 8))
+        assertEquals("elephant\nis big", Changes.folded("elephant is big", 6))
     }
 
     @Test

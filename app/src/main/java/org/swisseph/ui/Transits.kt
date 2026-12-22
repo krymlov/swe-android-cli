@@ -1,5 +1,6 @@
 package org.swisseph.ui
 
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -110,7 +111,9 @@ internal object Transits {
 
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         val events = events(text, change, names, threshold)
-        val timed = true
+        // the step of the table: the first two moments of it
+        val times = Changes.rows(text).map { it.time }.distinct().take(2).toList()
+        val timed = times.size < 2 || if (change.stepped) Duration.between(times[0], times[1]) < Changes.DAY else Changes.clock(times[0], times[1])
         val moments = events.map { e ->
             val a = Changes.at(e.from, timed, zone)
             if (e.to == null) a else "$a–${Changes.at(e.to, timed, zone)}"
