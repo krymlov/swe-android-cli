@@ -35,6 +35,7 @@
     <string name="output_running">Running: %1$s</string>
     <string name="output_queue">Waiting: %1$d</string>
     <string name="output_summary">%1$d ms · exit code %2$d · lines: %3$d</string>
+    <string name="output_events">events shown: %1$d</string>
     <string name="history_empty">The commands you run appear here.</string>
     <string name="history_title">%1$s · %2$d ms · code %3$d</string>
     <string name="copied">Copied</string>
@@ -613,6 +614,7 @@
     <string name="aspect_square">Square (90°)</string>
     <string name="aspect_trine">Trine (120°)</string>
     <string name="changes_only">Only the changes</string>
+    <string name="changes_hidden">swetest printed a table with a step (lines: %1$d). Only the moments when something changes are shown, the other lines are hidden. For all of them clear “%2$s”.</string>
     <string name="changes_note">Moments are interpolated between two steps. With a step of a day the time is good to about an hour; with a longer step, and for the lunar nodes, only the date is given, and it may be a day off. Times and dates: %1$s.</string>
     <!-- the Ascendant: both steps are shown, nothing is interpolated -->
     <string name="changes_note_lagna">The moment lies between the two steps shown. Times and dates: %1$s.</string>

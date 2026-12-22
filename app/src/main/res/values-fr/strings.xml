@@ -29,6 +29,7 @@
     <string name="output_running">En cours: %1$s</string>
     <string name="output_queue">En attente: %1$d</string>
     <string name="output_summary">%1$d ms · code de sortie %2$d · lignes: %3$d</string>
+    <string name="output_events">événements affichés: %1$d</string>
     <string name="history_empty">Les commandes que vous exécutez apparaissent ici.</string>
     <string name="history_title">%1$s · %2$d ms · code %3$d</string>
     <string name="copied">Copié</string>
@@ -604,6 +605,7 @@
     <string name="aspect_square">Carré (90°)</string>
     <string name="aspect_trine">Trigone (120°)</string>
     <string name="changes_only">Seulement les changements</string>
+    <string name="changes_hidden">swetest a produit un tableau à pas régulier (lignes: %1$d). Seuls les moments où quelque chose change sont affichés, les autres lignes sont masquées. Pour les voir toutes, désélectionnez « %2$s ».</string>
     <string name="changes_note">Les moments sont interpolés entre deux étapes. Avec un pas d\'un jour, l\'heure est exacte à environ une heure près; avec un pas plus long, et pour les nœuds lunaires, seule la date est donnée, à un jour près. Heures et dates: %1$s.</string>
     <string name="changes_note_lagna">Le moment se situe entre les deux étapes affichées. Heures et dates: %1$s.</string>
     <string name="change_sign">Signes</string>

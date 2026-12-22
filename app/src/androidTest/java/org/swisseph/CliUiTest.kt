@@ -136,6 +136,21 @@ class CliUiTest {
         assertEquals(title, vm.presetOf(vm.history.value.first())?.name)
     }
 
+    /** 22.12.2026 (author): "lines: 6077" above a dozen events — the page says how many are shown and why; without the filter it does not */
+    @Test
+    fun aFilteredTableSaysWhatIsHidden() {
+        val title = text(R.string.preset_ascendants_today)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+        rule.onNodeWithText(title).performClick()
+        val events = rule.activity.getString(R.string.output_events, 0).removeSuffix("0")
+        val lagna = text(R.string.change_lagna)
+        fun summary() = rule.onAllNodes(hasTestTag("summary") and hasText(events, substring = true)).fetchSemanticsNodes().size
+        rule.waitUntil(60_000) { summary() == 1 }
+        shows(rule.activity.getString(R.string.changes_hidden, 0, lagna).substringBefore(" ("))
+        rule.onNode(hasText(lagna) and hasClickAction()).performClick()
+        rule.waitUntil(10_000) { summary() == 0 }
+    }
+
     /** 21.12.2026 (author): a tile has no pencil; its menu opens the preset in the builder, under its name */
     @Test
     fun aPresetMenuEditsIt() {

@@ -29,6 +29,7 @@
     <string name="output_running">Läuft: %1$s</string>
     <string name="output_queue">Wartet: %1$d</string>
     <string name="output_summary">%1$d ms · Exit-Code %2$d · Zeilen: %3$d</string>
+    <string name="output_events">angezeigte Ereignisse: %1$d</string>
     <string name="history_empty">Ihre ausgeführten Befehle erscheinen hier.</string>
     <string name="history_title">%1$s · %2$d ms · Code %3$d</string>
     <string name="copied">Kopiert</string>
@@ -604,6 +605,7 @@
     <string name="aspect_square">Quadrat (90°)</string>
     <string name="aspect_trine">Trigon (120°)</string>
     <string name="changes_only">Nur Änderungen</string>
+    <string name="changes_hidden">swetest hat eine Tabelle mit einem Zeitschritt ausgegeben (Zeilen: %1$d). Angezeigt sind nur die Zeitpunkte, an denen sich etwas ändert, die übrigen Zeilen sind ausgeblendet. Für alle Zeilen »%2$s« abwählen.</string>
     <string name="changes_note">Die Zeitpunkte sind zwischen zwei Schritten interpoliert. Bei einem Schritt von einem Tag ist die Uhrzeit auf etwa eine Stunde genau; bei längeren Schritten und für die Mondknoten steht nur das Datum, es kann um einen Tag abweichen. Zeiten und Daten: %1$s.</string>
     <string name="changes_note_lagna">Der Zeitpunkt liegt zwischen den beiden angezeigten Schritten. Zeiten und Daten: %1$s.</string>
     <string name="change_sign">Zeichen</string>

@@ -109,12 +109,18 @@ fun OutputPage(
         },
         "UT",
     )
+    // 22.12.2026 (the author): "lines: 5484" above 36 events needs a word on where the others are and why
+    val hidden = change?.let { stringResource(R.string.changes_hidden, output?.lines?.size ?: 0, stringResource(changeName(it))) }
     // a table of 150 years takes a while to read: not on the main thread
     var shown by remember(done) { mutableStateOf<Shown?>(null) }
     LaunchedEffect(done, change) {
         val what = change
         if (output != null) shown = withContext(Dispatchers.Default) {
-            Shown(if (what == null) output else OutputText.of(Changes.folded(note) + "\n\n" + Changes.format(output.text, what, names, null)), what)
+            if (what == null) Shown(output, null, null) else {
+                val events = Changes.format(output.text, what, names, null)
+                val head = listOfNotNull(hidden, note).joinToString("\n") { Changes.folded(it) }
+                Shown(OutputText.of("$head\n\n$events"), what, if (events.isEmpty()) 0 else events.lines().size)
+            }
         }
     }
     val ready = output == null || shown != null
@@ -153,7 +159,7 @@ fun OutputPage(
                 )
             }
         } else {
-            Summary(done)
+            Summary(done, shown?.events)
             Actions(
                 shown?.text?.text.orEmpty(),
                 repeatFocus,
@@ -170,8 +176,8 @@ fun OutputPage(
     }
 }
 
-/** what the page shows: the output as swetest wrote it, or only its [change]s */
-private class Shown(val text: OutputText, val change: Change?)
+/** what the page shows: the output as swetest wrote it, or only its [change]s, so many [events] */
+private class Shown(val text: OutputText, val change: Change?, val events: Int?)
 
 @Composable
 private fun ChangeChips(possible: List<Change>, change: Change?, onChange: (Change?) -> Unit) {
@@ -254,7 +260,7 @@ private fun changeNames(sidereal: Boolean = false) = ChangeNames(
 )
 
 @Composable
-private fun Summary(done: Finished) {
+private fun Summary(done: Finished, events: Int?) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
         done.preset?.let { Text(it.name, Modifier.testTag("output_preset"), style = MaterialTheme.typography.titleMedium) }
         Text(
@@ -265,7 +271,8 @@ private fun Summary(done: Finished) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            stringResource(R.string.output_summary, done.millis, done.exitCode, done.output?.lines?.size ?: 0),
+            stringResource(R.string.output_summary, done.millis, done.exitCode, done.output?.lines?.size ?: 0) +
+                events?.let { " · " + stringResource(R.string.output_events, it) }.orEmpty(),
             Modifier.testTag("summary"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -29,6 +29,7 @@
     <string name="output_running">Виконується: %1$s</string>
     <string name="output_queue">У черзі: %1$d</string>
     <string name="output_summary">%1$d мс · код завершення %2$d · рядків: %3$d</string>
+    <string name="output_events">показано подій: %1$d</string>
     <string name="history_empty">Тут з\'являються виконані команди.</string>
     <string name="history_title">%1$s · %2$d мс · код %3$d</string>
     <string name="copied">Скопійовано</string>
@@ -602,6 +603,7 @@
     <string name="aspect_square">Квадратура (90°)</string>
     <string name="aspect_trine">Тригон (120°)</string>
     <string name="changes_only">Лише зміни</string>
+    <string name="changes_hidden">swetest вивів таблицю з кроком (рядків: %1$d). Показано лише моменти, коли щось змінюється, решту рядків сховано. Щоб побачити всі, зніміть «%2$s».</string>
     <string name="changes_note">Моменти — інтерполяція між двома кроками. З кроком у добу час точний приблизно до години; з довшим кроком і для вузлів Місяця показано лише дату, і вона може різнитися на день. Час і дати: %1$s.</string>
     <string name="changes_note_lagna">Момент — між двома показаними кроками. Час і дати: %1$s.</string>
     <string name="change_sign">Знаки</string>
