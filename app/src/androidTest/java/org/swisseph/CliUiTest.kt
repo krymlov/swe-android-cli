@@ -347,7 +347,7 @@ class CliUiTest {
         openCard(R.string.card_task)
         pressForLine(hasTestTag("task_occult"))
         effectiveShows("-occult -p3")
-        // Chiron can be hidden by the Moon, but swetest finds no heliacal rising of it
+        // Chiron can be hidden by the Moon, but swetest finds no heliacal rising of it, nor of Pluto
         openCard(R.string.card_event)
         pressForLine(name('D'))
         effectiveShows("-occult -pD")
@@ -357,6 +357,7 @@ class CliUiTest {
         openCard(R.string.card_event)
         rule.onNode(name('5')).assertExists()
         rule.onNode(name('D')).assertDoesNotExist()
+        rule.onNode(name('9')).assertDoesNotExist()
     }
 
     /** 23.12.2026: swetest ignores an orb wider than 1 degree, so the card does not give one */

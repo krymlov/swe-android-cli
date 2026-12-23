@@ -225,7 +225,7 @@ class BuilderTest {
             assertFalse(event, 'c' in Catalog.targets(center.state.task))
         }
         assertTrue(Rules.check(state("-b1.1.2027 -geopos30,50,0").copy(task = Task.RiseSet('c'))).notes.any { it.code == Note.Code.BadTarget })
-        assertEquals("123456789f", Catalog.targets(Task.Heliacal()))
+        assertEquals("12345678f", Catalog.targets(Task.Heliacal()))
         for (task in listOf(Task.Occultation(), Task.Heliacal())) assertTrue("$task", Catalog.targets(task).none { it in Catalog.ONLY_GEOCENTRIC })
     }
 

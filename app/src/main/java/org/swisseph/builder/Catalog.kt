@@ -183,8 +183,8 @@ object Catalog {
     fun targets(task: Task): String = when (task) {
         is Task.RiseSet, is Task.MeridianTransit -> "0123456789${RISING_POINTS}DEFGHIsf"
         is Task.Occultation -> "023456789DEFGHIsf"
-        // `swetest` hands the name over, and the library does not know the asteroids by it: "star chiron not found"
-        is Task.Heliacal -> "123456789f"
+        // `swetest` hands the name over, and the library does not know Pluto and the asteroids by it: "star pluto not found"
+        is Task.Heliacal -> "12345678f"
         else -> ""
     }
 
