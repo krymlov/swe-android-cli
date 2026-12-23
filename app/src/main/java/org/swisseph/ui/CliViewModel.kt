@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.runBlocking
 import java.time.ZoneId
 import java.time.ZoneOffset
 import org.swisseph.CliApplication
@@ -65,6 +67,7 @@ import org.swisseph.data.StoreException
 import org.swisseph.data.isStorage
 import org.swisseph.data.retryStorage
 import org.swisseph.data.StoreProblem
+import org.swisseph.data.ShownPresets
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
 import org.swisseph.runner.SwetestResult
@@ -136,29 +139,27 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     var draft by mutableStateOf(saved.get<String>(DRAFT) ?: DEFAULT_LINE)
         private set
 
-    var showTropicalPresets by mutableStateOf(saved["showTropicalPresets"] ?: true)
-        private set
+    /**
+     * The three switches of the menu, kept after the app is closed (23.12.2026, author). Read before the first drawing: hidden
+     * tiles would flash, and the focus of a remote would land on one. It is a small file; a slow storage does not hold the app.
+     */
+    private var shownPresets by mutableStateOf(
+        runBlocking { withTimeoutOrNull(500) { app.settings.shownPresets.first() } } ?: ShownPresets()
+    )
 
-    var showSiderealPresets by mutableStateOf(saved["showSiderealPresets"] ?: true)
-        private set
+    val showTropicalPresets get() = shownPresets.tropical
+    val showSiderealPresets get() = shownPresets.sidereal
 
     /** 23.12.2026 (author): the checks of the library, whatever their zodiac */
-    var showSystemPresets by mutableStateOf(saved["showSystemPresets"] ?: true)
-        private set
+    val showSystemPresets get() = shownPresets.system
 
-    fun toggleShowTropicalPresets() {
-        showTropicalPresets = !showTropicalPresets
-        saved["showTropicalPresets"] = showTropicalPresets
-    }
+    fun toggleShowTropicalPresets() = show(shownPresets.copy(tropical = !shownPresets.tropical))
+    fun toggleShowSiderealPresets() = show(shownPresets.copy(sidereal = !shownPresets.sidereal))
+    fun toggleShowSystemPresets() = show(shownPresets.copy(system = !shownPresets.system))
 
-    fun toggleShowSiderealPresets() {
-        showSiderealPresets = !showSiderealPresets
-        saved["showSiderealPresets"] = showSiderealPresets
-    }
-
-    fun toggleShowSystemPresets() {
-        showSystemPresets = !showSystemPresets
-        saved["showSystemPresets"] = showSystemPresets
+    private fun show(shown: ShownPresets) {
+        shownPresets = shown
+        scope.launch { app.settings.setShownPresets(shown) }
     }
 
     private val outputState = MutableStateFlow(OutputState())

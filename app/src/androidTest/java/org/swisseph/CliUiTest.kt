@@ -6,6 +6,8 @@ import org.swisseph.ui.BODY_LETTERS
 import org.swisseph.ui.CliViewModel
 import org.swisseph.data.CommandRow
 import org.swisseph.data.RunRow
+import org.swisseph.data.ShownPresets
+import androidx.lifecycle.SavedStateHandle
 import org.swisseph.ui.ActivePreset
 import androidx.lifecycle.ViewModelProvider
 import android.content.pm.PackageManager
@@ -58,6 +60,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -75,6 +78,10 @@ class CliUiTest {
     /** stage 6: the database lives longer than a test; each test starts with nothing remembered */
     @Before
     fun forget() = runBlocking(Dispatchers.IO) { app.db.clearAllTables() }
+
+    /** the switches of the presets are kept too: a failed test must not hide tiles from the next one */
+    @After
+    fun showAllPresets() = runBlocking(Dispatchers.IO) { app.settings.setShownPresets(ShownPresets()) }
 
     private fun isShown(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
@@ -186,6 +193,25 @@ class CliUiTest {
         rule.onNodeWithTag("presets").performScrollToNode(hasText(check))
         rule.onNodeWithText(check).performClick()
         rule.waitUntil(30_000) { vm.output.value.finished?.line?.contains("-xfSpica") == true }
+    }
+
+    /** 23.12.2026 (author): the three switches outlive the app: a new start has no saved state, only the settings */
+    @Test
+    fun theSwitchesOfThePresetsOutliveTheApp() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        fun afterStart(): List<Boolean> {
+            var shown = emptyList<Boolean>()
+            rule.runOnUiThread { CliViewModel(rule.activity.application, SavedStateHandle()).let { shown = listOf(it.showTropicalPresets, it.showSiderealPresets, it.showSystemPresets) } }
+            return shown
+        }
+        assertEquals(listOf(true, true, true), afterStart())
+        val switches = listOf(vm::toggleShowTropicalPresets, vm::toggleShowSiderealPresets, vm::toggleShowSystemPresets)
+        switches.forEachIndexed { i, toggle ->
+            rule.runOnUiThread { toggle() }
+            rule.waitUntil(5_000) { afterStart() == List(3) { it != i } }
+            rule.runOnUiThread { toggle() }
+            rule.waitUntil(5_000) { afterStart() == listOf(true, true, true) }
+        }
     }
 
     /** 23.12.2026: the page may have been drawn yesterday; "now" is the moment of the press, to run and to edit */

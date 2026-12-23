@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -19,17 +20,35 @@ private val Context.dataStore by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
+/** which built-in presets the page shows: the three switches of the menu */
+data class ShownPresets(val tropical: Boolean = true, val sidereal: Boolean = true, val system: Boolean = true)
+
 class Settings(private val store: DataStore<Preferences>, private val onFailure: (Throwable) -> Unit) {
     constructor(context: Context) : this(context.applicationContext.dataStore, { Log.e(CliApplication.TAG, "settings", it) })
 
-    /** a file that cannot be read is read again later; until then the engine is the default one, so that a command does not wait */
-    val engine: Flow<Engine> = store.data.retryStorage { onFailure(it); emit(emptyPreferences()) }.map { Engine.byName(it[ENGINE]) }
+    /** a file that cannot be read is read again later; until then everything is the default, so that a command does not wait */
+    private val read: Flow<Preferences> = store.data.retryStorage { onFailure(it); emit(emptyPreferences()) }
+
+    val engine: Flow<Engine> = read.map { Engine.byName(it[ENGINE]) }
+
+    val shownPresets: Flow<ShownPresets> = read.map { ShownPresets(it[TROPICAL] ?: true, it[SIDEREAL] ?: true, it[SYSTEM] ?: true) }
 
     suspend fun setEngine(engine: Engine) {
         store.edit { it[ENGINE] = engine.name }
     }
 
+    suspend fun setShownPresets(shown: ShownPresets) {
+        store.edit {
+            it[TROPICAL] = shown.tropical
+            it[SIDEREAL] = shown.sidereal
+            it[SYSTEM] = shown.system
+        }
+    }
+
     private companion object {
         val ENGINE = stringPreferencesKey("engine")
+        val TROPICAL = booleanPreferencesKey("show_tropical_presets")
+        val SIDEREAL = booleanPreferencesKey("show_sidereal_presets")
+        val SYSTEM = booleanPreferencesKey("show_system_presets")
     }
 }
