@@ -33,10 +33,12 @@ class PresetOutputExportTest {
         val tropicalDir = File(baseDir, "tropical").apply { mkdirs() }
         val siderealDir = File(baseDir, "sidereal").apply { mkdirs() }
         val transitsDir = File(baseDir, "transits").apply { mkdirs() }
+        val checksDir = File(baseDir, "checks").apply { mkdirs() }
 
         var tropicalIdx = 0
         var siderealIdx = 0
         var transitsIdx = 0
+        var checksIdx = 0
 
         val resourceNames = mapOf(
             R.string.preset_chart_now to "chart_now",
@@ -101,7 +103,23 @@ class PresetOutputExportTest {
             R.string.preset_war_3y_sidereal to "war_3y_sidereal",
             R.string.preset_exchange_sidereal to "exchange_sidereal",
             R.string.preset_stellium_sidereal to "stellium_sidereal",
-            R.string.preset_ayanamsa_today to "ayanamsa_today"
+            R.string.preset_ayanamsa_today to "ayanamsa_today",
+            R.string.preset_check_jupiter to "jupiter",
+            R.string.preset_check_sirius to "sirius",
+            R.string.preset_check_ceres to "ceres",
+            R.string.preset_check_conjunction to "conjunction",
+            R.string.preset_check_full_moon to "full_moon",
+            R.string.preset_check_perigee to "perigee",
+            R.string.preset_check_sunrise to "sunrise",
+            R.string.preset_check_eclipse to "eclipse",
+            R.string.preset_check_houses to "houses",
+            R.string.preset_check_utc to "utc",
+            R.string.preset_check_spica to "spica",
+            R.string.preset_check_lahiri_iae to "lahiri_iae",
+            R.string.preset_check_lahiri_1954 to "lahiri_1954",
+            R.string.preset_check_true_chitra to "true_chitra",
+            R.string.preset_check_ingress to "ingress",
+            R.string.preset_check_mars to "mars"
         )
 
         for (m in presets) {
@@ -110,6 +128,7 @@ class PresetOutputExportTest {
                 PresetSet.Tropical -> tropicalDir to ++tropicalIdx
                 PresetSet.Sidereal -> siderealDir to ++siderealIdx
                 PresetSet.Transits -> transitsDir to ++transitsIdx
+                PresetSet.Checks -> checksDir to ++checksIdx
             }
 
             val fileName = "%02d_%s.txt".format(idx, name)

@@ -53,9 +53,11 @@ internal fun explanation(preset: Preset, line: String, change: Change?, names: C
         names.body(Explain.other(line) ?: "Ascendant"),
         Explain.step(line),
     )
-    val zodiac = if (Explain.zodiacal(line)) " " + stringResource(if ("-sid" in line) R.string.about_zodiac_sidereal else R.string.about_zodiac_tropical) else ""
+    // the sentence names True Chitra; a check has an ayanamsa of its own and names it itself
+    val zodiac = if (preset.source == null && Explain.zodiacal(line)) " " + stringResource(if ("-sid" in line) R.string.about_zodiac_sidereal else R.string.about_zodiac_tropical) else ""
     val events = change?.let { "\n" + stringResource(changeAbout(it, sidereal), names.rahu, names.ketu) }.orEmpty()
-    return about + zodiac + events
+    val source = preset.source?.let { "\n" + stringResource(R.string.about_source, it.author, it.message.toString()) }.orEmpty()
+    return about + zodiac + events + source
 }
 
 /** the chip of [c]: western words for the tropical zodiac, those of Jyotisha for the sidereal one */

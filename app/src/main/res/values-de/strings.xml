@@ -591,6 +591,22 @@
     <string name="preset_padas_2y">Jupiter, Saturn, Mondknoten nach Padas (3°20\')</string>
     <string name="preset_obliquity_today">Schiefe der Ekliptik</string>
     <string name="preset_ayanamsa_today">Ayanamsa</string>
+    <string name="preset_check_jupiter">Test: Jupiter, Horizons</string>
+    <string name="preset_check_sirius">Test: Sirius, SIMBAD</string>
+    <string name="preset_check_ceres">Test: Ceres, Horizons</string>
+    <string name="preset_check_conjunction">Test: Jupiter–Saturn 2020</string>
+    <string name="preset_check_full_moon">Test: Vollmond 2200</string>
+    <string name="preset_check_perigee">Test: Perigäum des Mondes</string>
+    <string name="preset_check_sunrise">Test: Sonnenaufgang 2021</string>
+    <string name="preset_check_eclipse">Test: Sonnenfinsternis 1935</string>
+    <string name="preset_check_houses">Test: Häuser, astro.com</string>
+    <string name="preset_check_utc">Test: UTC und UT</string>
+    <string name="preset_check_spica">Test: Spica bei 180°</string>
+    <string name="preset_check_lahiri_iae">Test: Lahiri, IAE 1989</string>
+    <string name="preset_check_lahiri_1954">Test: Lahiri 1954</string>
+    <string name="preset_check_true_chitra">Test: True Chitra 2000</string>
+    <string name="preset_check_ingress">Test: Sonne, Fagan/Bradley</string>
+    <string name="preset_check_mars">Test: Mars-Station 2020</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
     <string name="preset_chart_now_sidereal">Kundali jetzt</string>
@@ -846,6 +862,23 @@
     <string name="about_century">%1$s: die Längen, alle in einer Zeile je Datum, alle 2 Tage von 1900 bis 2050.</string>
     <string name="about_obliquity">Die wahre Schiefe der Ekliptik, ihr Winkel zum Äquator, um 0:00 UT des Datums im Befehl. Die Zeile darüber ist die Nutation in Länge und in Schiefe.</string>
     <string name="about_ayanamsa">Die Ayanamsa True Chitra, der Winkel zwischen den Anfängen des tropischen und des siderischen Tierkreises, um 0:00 UT des Datums im Befehl. Epsilon darüber ist die mittlere Schiefe der Ekliptik.</string>
+    <string name="about_check_jupiter">Rektaszension und Deklination von Jupiter (seinem Baryzentrum) zum Vergleich mit JPL Horizons: ICRF, ohne Aberration und Lichtablenkung, 0:00 TT. Horizons nennt für den 26.01.2021 310.913195580 und -18.676759331.</string>
+    <string name="about_check_sirius">Die Katalogposition von Sirius zur Epoche J2000: ICRS, vom Baryzentrum des Sonnensystems aus gesehen. Die Datenbank SIMBAD nennt 6h 45m 8.91728s und -16° 42\' 58.0171\".</string>
+    <string name="about_check_ceres">Länge und Breite von Ceres an zwei Tagen. 2024 verglich der Autor des Beispiels sie mit JPL Horizons: Übereinstimmung innerhalb von 0.0001°. Für den 18.08.2024 sind es rund 277.696° und -7.711°.</string>
+    <string name="about_check_conjunction">Die Große Konjunktion vom 21.12.2020 Sekunde für Sekunde: Jupiter minus Saturn in Länge und in Rektaszension. In Rektaszension geht die Differenz gegen 13:32:04 UT durch null; in Länge beträgt sie noch -0.022°, diese Konjunktion folgt also später.</string>
+    <string name="about_check_full_moon">Der Vollmond vom 1.01.2200 in Schritten von 5 Sekunden: Mond minus Sonne in Länge. Die Differenz geht zwischen 8:20:40 und 8:20:45 UT durch 180° (das Vorzeichen wechselt).</string>
+    <string name="about_check_perigee">Der Mond am 13.01.2024 Minute für Minute, mit zusätzlichen Stellen: Stand im Zeichen, Breite und Entfernung in AE (letzte Spalte). Am kleinsten ist die Entfernung mit 0.0024217134 um 10:28 UT: das Perigäum.</string>
+    <string name="about_check_sunrise">Sonnenaufgang und -untergang in den ersten Tagen von 2021 an einem Ort in der Ukraine: oberer Scheibenrand, mit Refraktion, bei 1013.25 hPa und 15 °C. Am 1.01.2021 geht die Sonne um 05:59:08.4 auf und um 14:01:51.1 UT unter.</string>
+    <string name="about_check_eclipse">Eine kaum merkliche partielle Sonnenfinsternis, ein schwieriger Fall für die Suche: 5.01.1935, Maximum um 5:35:16.1 UT, Größe 0.0014, Saros 111/79. Die letzte Zeile nennt Länge und Breite des Ortes des Maximums.</string>
+    <string name="about_check_houses">Ein Horoskop mit Placidus-Häusern für 70°40\' W, 33°27\' S; das Beispiel zeigt, dass swetest und die Horoskope von astro.com übereinstimmen. Der Aszendent ist 38°14\'20\" (8°14\'20\" Stier), das MC 313°03\'43\". Schon ein auf 70.67 gerundeter Ort verschiebt die Sekunden.</string>
+    <string name="about_check_utc">Die Zeit ist in UTC angegeben, nicht in UT: 18:00:00 UTC am 1.01.2000 ist 18:00:00.355 UT. Eine Drittelsekunde verschiebt den Aszendenten hier um rund 8 Bogensekunden, auf 335°36\'45.34\". Die Horoskope von astro.com nehmen die Zeit als UT.</string>
+    <string name="about_check_spica">Wo die Lahiri-Ayanamsa beginnt: Im Jahr 285, als sie nahe null war, steht Spica (Chitra) auf 180°00\'16\", fast genau gegenüber dem Anfang des siderischen Tierkreises. Die Position ist geometrisch, ohne Aberration und Parallaxe.</string>
+    <string name="about_check_lahiri_iae">Die wahre Lahiri-Ayanamsa (mit Nutation) am 1.01.1989 steht in der Zeile TT. Die Indian Astronomical Ephemeris von 1989 druckt 23°42\'19.0\"; der Unterschied ist kleiner als 0.1\".</string>
+    <string name="about_check_lahiri_1954">Die mittlere Lahiri-Ayanamsa (ohne Nutation) am 15.01.1954 steht in der Zeile TT: 23°12\'54.4844\". Wie der Autor des Beispiels anmerkt, ist dieser Wert seit Version 1.67 von 2005 unverändert.</string>
+    <string name="about_check_true_chitra">Die Ayanamsa True Chitra am 1.01.2000, 0:00 TT: 23°50\'09.8871\". Das Beispiel warnt, dass die Optionen zählen: Mit -true ergibt derselbe Befehl einen rund 5\" größeren Wert.</string>
+    <string name="about_check_ingress">Die Sonne tritt am 17.07.2021 in den siderischen Krebs ein (Ayanamsa Fagan/Bradley), Sekunde für Sekunde: Um 9:36:48 UT steht sie noch in den Zwillingen (ge), um 9:36:49 schon im Krebs (cn). Eine Probe der Funktionen, die Übergänge suchen.</string>
+    <string name="about_check_mars">Mars Stunde für Stunde am 9.09.2020 mit der Lahiri-Ayanamsa: Länge und Geschwindigkeit in Grad pro Tag. Zwischen 22:00 und 23:00 UT wird die Geschwindigkeit negativ: Mars wird rückläufig.</string>
+    <string name="about_source">Beispiel: %1$s, Mailingliste groups.io/g/swisseph, Nachricht %2$s. Die letzten Stellen können je nach Version der Swiss Ephemeris und ihrer Dateien abweichen.</string>
     <string name="about_zodiac_sidereal">Der Tierkreis ist siderisch, Ayanamsa True Chitra; die Positionen sind wahre, ohne Lichtlaufzeit und Aberration.</string>
     <string name="about_zodiac_tropical">Der Tierkreis ist tropisch.</string>
     <string name="events_sign">Ereignisse: Ein Körper wechselt in ein anderes Zeichen.</string>

@@ -591,6 +591,22 @@
     <string name="preset_padas_2y">Giove, Saturno, Nodi per pada (3°20\')</string>
     <string name="preset_obliquity_today">Obliquità dell\'eclittica</string>
     <string name="preset_ayanamsa_today">Ayanamsa</string>
+    <string name="preset_check_jupiter">Test: Giove, Horizons</string>
+    <string name="preset_check_sirius">Test: Sirio, SIMBAD</string>
+    <string name="preset_check_ceres">Test: Cerere, Horizons</string>
+    <string name="preset_check_conjunction">Test: Giove–Saturno 2020</string>
+    <string name="preset_check_full_moon">Test: Luna piena 2200</string>
+    <string name="preset_check_perigee">Test: perigeo della Luna</string>
+    <string name="preset_check_sunrise">Test: alba 2021</string>
+    <string name="preset_check_eclipse">Test: eclissi solare 1935</string>
+    <string name="preset_check_houses">Test: case, astro.com</string>
+    <string name="preset_check_utc">Test: UTC e UT</string>
+    <string name="preset_check_spica">Test: Spica a 180°</string>
+    <string name="preset_check_lahiri_iae">Test: Lahiri, IAE 1989</string>
+    <string name="preset_check_lahiri_1954">Test: Lahiri 1954</string>
+    <string name="preset_check_true_chitra">Test: True Chitra 2000</string>
+    <string name="preset_check_ingress">Test: Sole, Fagan/Bradley</string>
+    <string name="preset_check_mars">Test: stazione di Marte 2020</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
     <string name="preset_chart_now_sidereal">Kundali attuale</string>
@@ -846,6 +862,23 @@
     <string name="about_century">%1$s: longitudini, tutte in una riga per ogni data, ogni 2 giorni dal 1900 al 2050.</string>
     <string name="about_obliquity">L\'obliquità vera dell\'eclittica, il suo angolo con l\'equatore, alle 0:00 UT della data del comando. La riga sopra è la nutazione in longitudine e in obliquità.</string>
     <string name="about_ayanamsa">L\'ayanamsa True Chitra, l\'angolo tra gli inizi dello zodiaco tropicale e di quello siderale, alle 0:00 UT della data del comando. Epsilon sopra è l\'obliquità media dell\'eclittica.</string>
+    <string name="about_check_jupiter">Ascensione retta e declinazione di Giove (il suo baricentro) da confrontare con JPL Horizons: ICRF, senza aberrazione né deflessione della luce, 0:00 TT. Horizons dà 310.913195580 e -18.676759331 per il 26.01.2021.</string>
+    <string name="about_check_sirius">La posizione di Sirio a catalogo per l\'epoca J2000: ICRS, vista dal baricentro del sistema solare. La banca dati SIMBAD dà 6h 45m 8.91728s e -16° 42\' 58.0171\".</string>
+    <string name="about_check_ceres">Longitudine e latitudine di Cerere in due giorni. Nel 2024 l\'autore dell\'esempio le confrontò con JPL Horizons: accordo entro 0.0001°. Per il 18.08.2024 sono circa 277.696° e -7.711°.</string>
+    <string name="about_check_conjunction">La grande congiunzione del 21.12.2020, secondo per secondo: Giove meno Saturno in longitudine e in ascensione retta. In ascensione retta la differenza passa per zero verso le 13:32:04 UT; in longitudine è ancora -0.022°, quindi quella congiunzione avviene più tardi.</string>
+    <string name="about_check_full_moon">La Luna piena dell\'1.01.2200 a passi di 5 secondi: Luna meno Sole in longitudine. La differenza passa per 180° (il segno cambia) tra le 8:20:40 e le 8:20:45 UT.</string>
+    <string name="about_check_perigee">La Luna il 13.01.2024, minuto per minuto, con cifre aggiuntive: posizione nel segno, latitudine e distanza in UA (ultima colonna). La distanza è minima, 0.0024217134, alle 10:28 UT: il perigeo.</string>
+    <string name="about_check_sunrise">Alba e tramonto nei primi giorni del 2021 in una località dell\'Ucraina: bordo superiore del disco, con rifrazione, a 1013.25 hPa e 15 °C. L\'1.01.2021 il Sole sorge alle 05:59:08.4 e tramonta alle 14:01:51.1 UT.</string>
+    <string name="about_check_eclipse">Un\'eclissi solare parziale appena percettibile, un caso difficile per la ricerca: 5.01.1935, massimo alle 5:35:16.1 UT, magnitudine 0.0014, saros 111/79. L\'ultima riga dà longitudine e latitudine del luogo del massimo.</string>
+    <string name="about_check_houses">Un tema con case Placido per 70°40\' O, 33°27\' S; l\'esempio mostra che swetest e i temi di astro.com coincidono. L\'Ascendente è 38°14\'20\" (8°14\'20\" Toro), il MC 313°03\'43\". Un luogo arrotondato a 70.67 sposta già i secondi.</string>
+    <string name="about_check_utc">L\'ora è data in UTC, non in UT: le 18:00:00 UTC dell\'1.01.2000 sono le 18:00:00.355 UT. Qui un terzo di secondo sposta l\'Ascendente di circa 8 secondi d\'arco, a 335°36\'45.34\". I temi di astro.com prendono l\'ora come UT.</string>
+    <string name="about_check_spica">Dove comincia l\'ayanamsa Lahiri: nell\'anno 285, quando era vicina a zero, Spica (Chitra) si trova a 180°00\'16\", quasi esattamente di fronte all\'inizio dello zodiaco siderale. La posizione è geometrica, senza aberrazione né parallasse.</string>
+    <string name="about_check_lahiri_iae">L\'ayanamsa Lahiri vera (con nutazione) dell\'1.01.1989 è nella riga TT. L\'Indian Astronomical Ephemeris del 1989 riporta 23°42\'19.0\"; la differenza è inferiore a 0.1\".</string>
+    <string name="about_check_lahiri_1954">L\'ayanamsa Lahiri media (senza nutazione) del 15.01.1954 è nella riga TT: 23°12\'54.4844\". Come nota l\'autore dell\'esempio, questo valore è lo stesso dalla versione 1.67 del 2005.</string>
+    <string name="about_check_true_chitra">L\'ayanamsa True Chitra dell\'1.01.2000, 0:00 TT: 23°50\'09.8871\". L\'esempio avverte che le opzioni contano: con -true lo stesso comando dà circa 5\" in più.</string>
+    <string name="about_check_ingress">Il Sole entra nel Cancro siderale (ayanamsa Fagan/Bradley) il 17.07.2021, secondo per secondo: alle 9:36:48 UT è ancora nei Gemelli (ge), alle 9:36:49 già nel Cancro (cn). Una verifica delle funzioni che cercano i passaggi.</string>
+    <string name="about_check_mars">Marte ora per ora il 9.09.2020 con l\'ayanamsa Lahiri: longitudine e velocità in gradi al giorno. La velocità diventa negativa tra le 22:00 e le 23:00 UT: Marte diventa retrogrado.</string>
+    <string name="about_source">Esempio: %1$s, mailing list groups.io/g/swisseph, messaggio %2$s. Le ultime cifre possono variare con la versione di Swiss Ephemeris e dei suoi file.</string>
     <string name="about_zodiac_sidereal">Lo zodiaco è siderale, ayanamsa True Chitra; le posizioni sono vere, senza tempo luce né aberrazione.</string>
     <string name="about_zodiac_tropical">Lo zodiaco è tropicale.</string>
     <string name="events_sign">Eventi: un corpo passa in un altro segno.</string>

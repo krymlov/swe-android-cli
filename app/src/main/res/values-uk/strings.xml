@@ -589,6 +589,22 @@
     <string name="preset_padas_2y">Юпітер, Сатурн, Місячні вузли по падах (3°20\')</string>
     <string name="preset_obliquity_today">Нахил екліптики</string>
     <string name="preset_ayanamsa_today">Айанамша</string>
+    <string name="preset_check_jupiter">Тест: Юпітер, Horizons</string>
+    <string name="preset_check_sirius">Тест: Сіріус, SIMBAD</string>
+    <string name="preset_check_ceres">Тест: Церера, Horizons</string>
+    <string name="preset_check_conjunction">Тест: Юпітер–Сатурн 2020</string>
+    <string name="preset_check_full_moon">Тест: повня 2200</string>
+    <string name="preset_check_perigee">Тест: перигей Місяця</string>
+    <string name="preset_check_sunrise">Тест: схід Сонця 2021</string>
+    <string name="preset_check_eclipse">Тест: затемнення 1935</string>
+    <string name="preset_check_houses">Тест: доми, astro.com</string>
+    <string name="preset_check_utc">Тест: UTC і UT</string>
+    <string name="preset_check_spica">Тест: Спіка на 180°</string>
+    <string name="preset_check_lahiri_iae">Тест: Лахірі, IAE 1989</string>
+    <string name="preset_check_lahiri_1954">Тест: Лахірі 1954</string>
+    <string name="preset_check_true_chitra">Тест: True Chitra 2000</string>
+    <string name="preset_check_ingress">Тест: Сонце, Fagan/Bradley</string>
+    <string name="preset_check_mars">Тест: розворот Марса 2020</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
     <string name="preset_chart_now_sidereal">Кундалі на зараз</string>
@@ -844,6 +860,23 @@
     <string name="about_century">%1$s: довготи, усі в одному рядку на кожну дату, кожні 2 доби від 1900 до 2050 року.</string>
     <string name="about_obliquity">Істинний нахил екліптики — її кут до екватора — на 0:00 UT дати, що в команді. Рядок над ним — нутація за довготою й за нахилом.</string>
     <string name="about_ayanamsa">Айанамша True Chitra — кут між початками тропічного й сидеричного зодіаків — на 0:00 UT дати, що в команді. Epsilon над нею — середній нахил екліптики.</string>
+    <string name="about_check_jupiter">Пряме піднесення й схилення Юпітера (його барицентра) для порівняння з JPL Horizons: ICRF, без аберації й відхилення світла, 0:00 TT. Horizons дає на 26.01.2021 310.913195580 і -18.676759331.</string>
+    <string name="about_check_sirius">Каталожне положення Сіріуса на епоху J2000: ICRS, з барицентра Сонячної системи. База SIMBAD дає 6h 45m 8.91728s і -16° 42\' 58.0171\".</string>
+    <string name="about_check_ceres">Довгота й широта Церери на два дні. У 2024 році автор прикладу порівняв їх із JPL Horizons: збіг у межах 0.0001°. На 18.08.2024 це близько 277.696° і -7.711°.</string>
+    <string name="about_check_conjunction">Велике сполучення 21.12.2020 посекундно: Юпітер мінус Сатурн за довготою й за прямим піднесенням. За прямим піднесенням різниця проходить нуль близько 13:32:04 UT; за довготою вона ще -0.022°, тож це сполучення настає пізніше.</string>
+    <string name="about_check_full_moon">Повня 1.01.2200 із кроком 5 секунд: Місяць мінус Сонце за довготою. Різниця проходить 180° (змінюється знак) між 8:20:40 і 8:20:45 UT.</string>
+    <string name="about_check_perigee">Місяць 13.01.2024 щохвилини, з додатковими цифрами: положення в знаку, широта й відстань в а. о. (останній стовпець). Відстань найменша, 0.0024217134, о 10:28 UT — це перигей.</string>
+    <string name="about_check_sunrise">Схід і захід Сонця в перші дні 2021 року в одному з місць України: верхній край диска, з рефракцією, за 1013.25 гПа і 15 °C. 1.01.2021 Сонце сходить о 05:59:08.4 і заходить о 14:01:51.1 UT.</string>
+    <string name="about_check_eclipse">Ледь помітне часткове сонячне затемнення — складний випадок для пошуку: 5.01.1935, максимум о 5:35:16.1 UT, фаза 0.0014, сарос 111/79. Останній рядок — довгота й широта місця максимуму.</string>
+    <string name="about_check_houses">Карта з домами Плацидуса для 70°40\' зх. д., 33°27\' пд. ш.; приклад показує, що swetest і карти astro.com збігаються. Асцендент — 38°14\'20\" (8°14\'20\" Тельця), MC — 313°03\'43\". Місце, округлене до 70.67, уже зсуває секунди.</string>
+    <string name="about_check_utc">Час задано в UTC, а не в UT: 18:00:00 UTC 1.01.2000 — це 18:00:00.355 UT. Тут третина секунди зсуває Асцендент приблизно на 8 секунд дуги, до 335°36\'45.34\". Карти astro.com беруть час як UT.</string>
+    <string name="about_check_spica">Звідки починається айанамша Лахірі: у 285 році, коли вона була близька до нуля, Спіка (Читра) стоїть на 180°00\'16\" — майже точно навпроти початку сидеричного зодіаку. Положення геометричне, без аберації й паралакса.</string>
+    <string name="about_check_lahiri_iae">Істинна айанамша Лахірі (з нутацією) на 1.01.1989 — у рядку TT. Indian Astronomical Ephemeris за 1989 рік друкує 23°42\'19.0\"; різниця менша за 0.1\".</string>
+    <string name="about_check_lahiri_1954">Середня айанамша Лахірі (без нутації) на 15.01.1954 — у рядку TT: 23°12\'54.4844\". Як зазначає автор прикладу, це значення однакове від версії 1.67 2005 року.</string>
+    <string name="about_check_true_chitra">Айанамша True Chitra на 1.01.2000, 0:00 TT: 23°50\'09.8871\". Приклад застерігає, що ключі мають значення: з -true та сама команда дає приблизно на 5\" більше.</string>
+    <string name="about_check_ingress">Сонце входить у сидеричного Рака (айанамша Fagan/Bradley) 17.07.2021, посекундно: о 9:36:48 UT воно ще в Близнятах (ge), о 9:36:49 — вже в Раку (cn). Перевірка функцій, що шукають переходи.</string>
+    <string name="about_check_mars">Марс щогодини 9.09.2020 з айанамшею Лахірі: довгота й швидкість у градусах за добу. Швидкість стає від\'ємною між 22:00 і 23:00 UT: Марс стає ретроградним.</string>
+    <string name="about_source">Приклад: %1$s, розсилка groups.io/g/swisseph, повідомлення %2$s. Останні цифри можуть відрізнятися залежно від версії Swiss Ephemeris та її файлів.</string>
     <string name="about_zodiac_sidereal">Зодіак сидеричний, айанамша True Chitra; положення істинні — без часу світла й аберації.</string>
     <string name="about_zodiac_tropical">Зодіак тропічний.</string>
     <string name="events_sign">Події: тіло переходить в інший знак.</string>

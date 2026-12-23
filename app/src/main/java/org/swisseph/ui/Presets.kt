@@ -12,8 +12,14 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
-/** the sets of the presets page: two zodiacs and, separately, the transits (21.12.2026, the author: at most 20 in a set) */
-enum class PresetSet { Tropical, Sidereal, Transits }
+/**
+ * The sets of the presets page: two zodiacs and, separately, the transits (21.12.2026, the author: at most 20 in a set) and the
+ * checks, commands with a known answer (23.12.2026)
+ */
+enum class PresetSet { Tropical, Sidereal, Transits, Checks }
+
+/** who posted the command of a check to groups.io/g/swisseph, and the number of the message */
+class Source(val author: String, val message: Int)
 
 /**
  * A built-in preset: a line of swetest made for today and for the place of the device's region (21.12.2026, the author:
@@ -21,9 +27,10 @@ enum class PresetSet { Tropical, Sidereal, Transits }
  *
  * @param key its name in the history: never change one, a run would lose its preset. The title is in the language of the day
  * @param about what the command does, for the page of the output: `%1$s` the bodies, `%2$s` the body of `-d` or the Ascendant, `%3$s` the step
+ * @param source where a check comes from; its line has a day and a place of its own
  * @param change what "only the changes" shows of its output first, null for a line whose output is short anyway
  */
-class Preset(val key: String, @param:StringRes val title: Int, @param:StringRes val about: Int, val set: PresetSet, val change: Change? = null, val make: (Today) -> String) {
+class Preset(val key: String, @param:StringRes val title: Int, @param:StringRes val about: Int, val set: PresetSet, val change: Change? = null, val source: Source? = null, val make: (Today) -> String) {
     /**
      * Whether [line] is what this preset makes on some day at [place]: nothing in it is changed. The day is looked for by the
      * date of the line, so a run of the history is known too. The ephemeris, which the app adds itself, does not count.
@@ -266,8 +273,32 @@ private val TRANSITS = listOf(
     Preset("ayanamsa_today", R.string.preset_ayanamsa_today, R.string.about_ayanamsa, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )
 
+/**
+ * 23.12.2026 (author): the commands with which Alois Treindl and Dieter Koch, the authors of the Swiss Ephemeris, show on its mailing
+ * list (2020 … 2026) that it computes correctly. The text of each gives the value to compare with. The options are in the order of
+ * `Writer`; the day and the place are those of the message, never of today.
+ */
+private val CHECKS = listOf(
+    Preset("check_jupiter", R.string.preset_check_jupiter, R.string.about_check_jupiter, PresetSet.Checks, source = Source("Alois Treindl", 9362)) { "swetest -b26.1.2021 -p5 -fTPad -n3 -noaberr -nodefl -j2000 -icrs" },
+    Preset("check_sirius", R.string.preset_check_sirius, R.string.about_check_sirius, PresetSet.Checks, source = Source("Dieter Koch", 8022)) { "swetest -b1.1.2000 -t12:00 -pf -fPAD -bary -true -j2000 -icrs -xfSirius" },
+    Preset("check_ceres", R.string.preset_check_ceres, R.string.about_check_ceres, PresetSet.Checks, source = Source("Alois Treindl", 12508)) { "swetest -b18.8.2024 -ut0:00 -pF -fPTlb -n2" },
+    Preset("check_conjunction", R.string.preset_check_conjunction, R.string.about_check_conjunction, PresetSet.Checks, source = Source("Alois Treindl", 8901)) { "swetest -b21.12.2020 -ut13:32 -p5 -d6 -fTPla -n20 -s1s -g" },
+    Preset("check_full_moon", R.string.preset_check_full_moon, R.string.about_check_full_moon, PresetSet.Checks, source = Source("Alois Treindl", 8419)) { "swetest -b1.1.2200 -ut8:20 -p1 -d0 -fPTl -n30 -s5s" },
+    Preset("check_perigee", R.string.preset_check_perigee, R.string.about_check_perigee, PresetSet.Checks, source = Source("Alois Treindl", 12267)) { "swetest -b13.1.2024 -ut10:00 -p1 -fPTZBR -n40 -s1m -ep" },
+    Preset("check_sunrise", R.string.preset_check_sunrise, R.string.about_check_sunrise, PresetSet.Checks, source = Source("Alois Treindl", 9570)) { "swetest -b1.1.2021 -rise -p0 -n3 -geopos30.80746,50.825664,0" },
+    Preset("check_eclipse", R.string.preset_check_eclipse, R.string.about_check_eclipse, PresetSet.Checks, source = Source("Alois Treindl", 12706)) { "swetest -b1.1.1935 -solecl" },
+    Preset("check_houses", R.string.preset_check_houses, R.string.about_check_houses, PresetSet.Checks, source = Source("Alois Treindl", 11863)) { "swetest -b18.10.2019 -ut0:00 -pd -house-70.6667,-33.45,P" },
+    Preset("check_utc", R.string.preset_check_utc, R.string.about_check_utc, PresetSet.Checks, source = Source("Alois Treindl", 11045)) { "swetest -b1.1.2000 -utc18:00 -p0 -house-117.15,32.7166667,P" },
+    Preset("check_spica", R.string.preset_check_spica, R.string.about_check_spica, PresetSet.Checks, source = Source("Dieter Koch", 8287)) { "swetest -b1.1.285 -pf -fTPL -n2 -s365 -bary -sid1 -true -xfSpica" },
+    Preset("check_lahiri_iae", R.string.preset_check_lahiri_iae, R.string.about_check_lahiri_iae, PresetSet.Checks, source = Source("Dieter Koch", 8226)) { "swetest -b1.1.1989 -p0 -fPZ -sid1" },
+    Preset("check_lahiri_1954", R.string.preset_check_lahiri_1954, R.string.about_check_lahiri_1954, PresetSet.Checks, source = Source("Alois Treindl", 9155)) { "swetest -b15.1.1954 -ut6:30 -p0 -sid1 -nonut" },
+    Preset("check_true_chitra", R.string.preset_check_true_chitra, R.string.about_check_true_chitra, PresetSet.Checks, source = Source("Dieter Koch", 8761)) { "swetest -b1.1.2000 -pb -fPL -sid27" },
+    Preset("check_ingress", R.string.preset_check_ingress, R.string.about_check_ingress, PresetSet.Checks, source = Source("Alois Treindl", 10482)) { "swetest -b17.7.2021 -ut9:36:30 -p0 -fPTZ -n30 -s1s -sid0 -nonut" },
+    Preset("check_mars", R.string.preset_check_mars, R.string.about_check_mars, PresetSet.Checks, source = Source("Alois Treindl", 8786)) { "swetest -b9.9.2020 -ut0:00 -p4 -fTPLs -n24 -s60m -sid1" },
+)
+
 /** sidereal first: the app is mostly opened for Jyotisha */
-val PRESETS: List<Preset> = SIDEREAL + TROPICAL + TRANSITS
+val PRESETS: List<Preset> = SIDEREAL + TROPICAL + TRANSITS + CHECKS
 
 /** a preset made for a day: [line] is what its tile edits */
 class MadePreset(val preset: Preset, val line: String) {

@@ -229,7 +229,8 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 CommandCard(
                     title = title,
                     line = m.line,
-                    note = place.takeIf { "-geopos" in m.line || "-house" in m.line },
+                    // a check has a place of its own
+                    note = place.takeIf { m.preset.source == null && ("-geopos" in m.line || "-house" in m.line) },
                     onRun = { press(onRun) },
                     onEdit = open,
                     focus = if (mine.isEmpty() && m === first) firstFocus else null,

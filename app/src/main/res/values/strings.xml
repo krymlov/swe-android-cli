@@ -600,6 +600,22 @@
     <string name="preset_padas_2y">Jupiter, Saturn, Lunar Nodes by padas (3°20\')</string>
     <string name="preset_obliquity_today">Ecliptic obliquity</string>
     <string name="preset_ayanamsa_today">Ayanamsa</string>
+    <string name="preset_check_jupiter">Test: Jupiter, Horizons</string>
+    <string name="preset_check_sirius">Test: Sirius, SIMBAD</string>
+    <string name="preset_check_ceres">Test: Ceres, Horizons</string>
+    <string name="preset_check_conjunction">Test: Jupiter–Saturn 2020</string>
+    <string name="preset_check_full_moon">Test: full Moon 2200</string>
+    <string name="preset_check_perigee">Test: perigee of the Moon</string>
+    <string name="preset_check_sunrise">Test: sunrise 2021</string>
+    <string name="preset_check_eclipse">Test: solar eclipse 1935</string>
+    <string name="preset_check_houses">Test: houses, astro.com</string>
+    <string name="preset_check_utc">Test: UTC and UT</string>
+    <string name="preset_check_spica">Test: Spica at 180°</string>
+    <string name="preset_check_lahiri_iae">Test: Lahiri, IAE 1989</string>
+    <string name="preset_check_lahiri_1954">Test: Lahiri 1954</string>
+    <string name="preset_check_true_chitra">Test: True Chitra 2000</string>
+    <string name="preset_check_ingress">Test: Sun, Fagan/Bradley</string>
+    <string name="preset_check_mars">Test: Mars turns, 2020</string>
 
     <!-- Sidereal specific preset titles (Jyotish terminology) -->
     <string name="preset_chart_now_sidereal">Kundali now</string>
@@ -858,6 +874,23 @@
     <string name="about_century">%1$s: the longitudes, all in one row for each date, every 2 days from 1900 to 2050.</string>
     <string name="about_obliquity">The true obliquity of the ecliptic, its angle to the equator, at 0:00 UT of the date in the command. The line above it is the nutation in longitude and in obliquity.</string>
     <string name="about_ayanamsa">The ayanamsa True Chitra, the angle between the beginnings of the tropical and of the sidereal zodiac, at 0:00 UT of the date in the command. Epsilon above it is the mean obliquity of the ecliptic.</string>
+    <string name="about_check_jupiter">Right ascension and declination of Jupiter (its barycenter) for comparison with JPL Horizons: ICRF, without aberration and light deflection, 0:00 TT. Horizons gives 310.913195580 and -18.676759331 for 26.01.2021.</string>
+    <string name="about_check_sirius">The catalogue position of Sirius at the epoch J2000: ICRS, seen from the barycenter of the solar system. The SIMBAD database gives 6h 45m 8.91728s and -16° 42\' 58.0171\".</string>
+    <string name="about_check_ceres">Longitude and latitude of Ceres on two days. In 2024 the author of the example compared them with JPL Horizons: they agreed within 0.0001°. For 18.08.2024 it is about 277.696° and -7.711°.</string>
+    <string name="about_check_conjunction">The great conjunction of 21.12.2020, second by second: Jupiter minus Saturn in longitude and in right ascension. In right ascension the difference passes zero at about 13:32:04 UT; in longitude it is still -0.022°, so that conjunction comes later.</string>
+    <string name="about_check_full_moon">The full Moon of 1.01.2200 in steps of 5 seconds: the Moon minus the Sun in longitude. The difference passes 180° (the sign changes) between 8:20:40 and 8:20:45 UT.</string>
+    <string name="about_check_perigee">The Moon on 13.01.2024, minute by minute, with extra digits: position in a sign, latitude and distance in AU (the last column). The distance is smallest, 0.0024217134, at 10:28 UT: the perigee.</string>
+    <string name="about_check_sunrise">Sunrise and sunset in the first days of 2021 at a place in Ukraine: the upper edge of the disc, with refraction, at 1013.25 hPa and 15 °C. On 1.01.2021 the Sun rises at 05:59:08.4 and sets at 14:01:51.1 UT.</string>
+    <string name="about_check_eclipse">A barely noticeable partial solar eclipse, a hard case for a search: 5.01.1935, maximum at 5:35:16.1 UT, magnitude 0.0014, saros 111/79. The last line is the longitude and latitude of the place of the maximum.</string>
+    <string name="about_check_houses">A chart with Placidus houses for 70°40\' W, 33°27\' S; the example shows that swetest and the charts of astro.com agree. The Ascendant is 38°14\'20\" (8°14\'20\" Taurus), the MC 313°03\'43\". A place rounded to 70.67 already shifts the seconds.</string>
+    <string name="about_check_utc">The time is given in UTC, not in UT: 18:00:00 UTC on 1.01.2000 is 18:00:00.355 UT. Here a third of a second moves the Ascendant by about 8 arc seconds, to 335°36\'45.34\". The charts of astro.com take the time as UT.</string>
+    <string name="about_check_spica">Where the Lahiri ayanamsa begins: in the year 285, when it was close to zero, Spica (Chitra) stands at 180°00\'16\", almost exactly opposite the beginning of the sidereal zodiac. The position is geometric, without aberration and parallax.</string>
+    <string name="about_check_lahiri_iae">The true Lahiri ayanamsa (with nutation) on 1.01.1989 is in the line TT. The Indian Astronomical Ephemeris of 1989 prints 23°42\'19.0\"; the difference is less than 0.1\".</string>
+    <string name="about_check_lahiri_1954">The mean Lahiri ayanamsa (without nutation) on 15.01.1954 is in the line TT: 23°12\'54.4844\". As the author of the example notes, this value has been the same since version 1.67 of 2005.</string>
+    <string name="about_check_true_chitra">The True Chitra ayanamsa on 1.01.2000, 0:00 TT: 23°50\'09.8871\". The example warns that the options matter: with -true the same command gives a value about 5\" larger.</string>
+    <string name="about_check_ingress">The Sun enters sidereal Cancer (Fagan/Bradley ayanamsa) on 17.07.2021, second by second: at 9:36:48 UT it is still in Gemini (ge), at 9:36:49 already in Cancer (cn). A check of the functions that search for crossings.</string>
+    <string name="about_check_mars">Mars hour by hour on 9.09.2020 with the Lahiri ayanamsa: longitude and speed in degrees a day. The speed becomes negative between 22:00 and 23:00 UT: Mars turns retrograde.</string>
+    <string name="about_source">Example: %1$s, mailing list groups.io/g/swisseph, message %2$s. The last digits may differ with the version of the Swiss Ephemeris and its files.</string>
     <string name="about_zodiac_sidereal">The zodiac is sidereal, ayanamsa True Chitra; the positions are true, without light-time and aberration.</string>
     <string name="about_zodiac_tropical">The zodiac is tropical.</string>
     <string name="events_sign">Events: a body passes into another sign.</string>

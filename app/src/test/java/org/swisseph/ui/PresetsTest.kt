@@ -86,12 +86,26 @@ class PresetsTest {
         assertEquals(listOf("Jupiter") to "true Node", Explain.bodies(pair) to Explain.other(pair))
         assertEquals("3", Explain.step(pair))
         // each preset names its bodies; the zodiac is named where longitudes are printed
-        made.filter { "-p" in it.line && "-po" !in it.line && "-pb" !in it.line }.forEach { assertTrue(it.line, Explain.bodies(it.line).isNotEmpty()) }
+        made.filter { it.preset.source == null && "-p" in it.line && "-po" !in it.line && "-pb" !in it.line }.forEach { assertTrue(it.line, Explain.bodies(it.line).isNotEmpty()) }
         assertTrue(Explain.zodiacal(line(swisseph.R.string.preset_chart_now)))
         listOf(pair, line(swisseph.R.string.preset_obliquity_today), line(swisseph.R.string.preset_retrograde_3y), line(swisseph.R.string.preset_solar_eclipses_3y))
             .forEach { assertTrue(it, !Explain.zodiacal(it)) }
-        assertEquals(60, made.size)
-        assertEquals(60, made.map { it.preset.title }.toSet().size)
+        assertEquals(76, made.size)
+        assertEquals(76, made.map { it.preset.title }.toSet().size)
+    }
+
+    /** 23.12.2026: a check is the command of its message on any day and in any place, and runs without a missing file or an error */
+    @Test
+    fun checksAreFixed() {
+        fun checks(t: Today) = makePresets(t).filter { it.preset.set == PresetSet.Checks }
+        val here = checks(today)
+        assertEquals(16, here.size)
+        assertEquals(here.map { it.line }, checks(Today(ZonedDateTime.of(2031, 7, 1, 3, 0, 0, 0, ZoneOffset.UTC), regionOf("ja", "JP"))).map { it.line })
+        assertEquals(here.map { it.preset }, made.filter { it.preset.source != null }.map { it.preset })
+        here.forEach { m ->
+            val notes = Rules.check(Parser.parse(m.line).state).notes
+            assertTrue("${m.line}: $notes", notes.none { it.level == org.swisseph.builder.Note.Level.Error })
+        }
     }
 
     /** few events: from 1900 to 2050 and not further; swetest stops after 36525 rows */
