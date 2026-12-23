@@ -36,6 +36,11 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    // the schemas of all versions of the database: MemoryTest migrates the real old ones
+    sourceSets {
+        androidTest.assets.srcDir "$projectDir/schemas"
+    }
+
     buildFeatures {
         compose = true
     }
@@ -45,6 +50,15 @@ android {
         abortOnError true
         checkReleaseBuilds true
     }
+}
+
+ksp {
+    arg('room.schemaLocation', "$projectDir/schemas")
+}
+
+// MemorySchemaTest reads them
+tasks.withType(Test).configureEach {
+    inputs.dir("$projectDir/schemas")
 }
 
 dependencies {
@@ -67,6 +81,9 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.room:room-testing:2.8.5'
+    // room-testing reads the schemas with 1.8.1, but a test gets the libraries of the app, there 1.7.3: raised in debug only
+    debugImplementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4-accessibility'

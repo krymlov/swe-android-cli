@@ -171,12 +171,15 @@ interface MemoryDao {
     suspend fun clearMoments()
 }
 
-@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = 3, exportSchema = false)
+@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = MemoryDb.VERSION)
 abstract class MemoryDb : RoomDatabase() {
     abstract fun dao(): MemoryDao
 
     companion object {
         const val NAME = "memory.db"
+
+        /** a change of a table is a new version with a [Migration]; its schema is written to app/schemas and goes to git */
+        const val VERSION = 3
 
         /** 21.12.2026: a run keeps the name of its preset, and no longer the first lines of its output */
         private val NAMES_OF_PRESETS = object : Migration(1, 2) {
@@ -203,7 +206,9 @@ abstract class MemoryDb : RoomDatabase() {
             }
         }
 
+        val MIGRATIONS = arrayOf(NAMES_OF_PRESETS, IDS_OF_PRESETS)
+
         fun open(context: Context, name: String = NAME): MemoryDb =
-            Room.databaseBuilder(context, MemoryDb::class.java, name).addMigrations(NAMES_OF_PRESETS, IDS_OF_PRESETS).build()
+            Room.databaseBuilder(context, MemoryDb::class.java, name).addMigrations(*MIGRATIONS).build()
     }
 }
