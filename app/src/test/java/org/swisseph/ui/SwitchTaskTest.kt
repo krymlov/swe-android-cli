@@ -17,6 +17,13 @@ class SwitchTaskTest {
             assertEquals('3', target("-b1.1.2027 -rise -p$c -geopos30,50,0", "occult"))
             assertEquals('3', target("-b1.1.2027 -metr -p$c -geopos30,50,0", "hev"))
         }
+        // no heliacal rising of an asteroid: "star chiron not found"
+        for (c in "DEFGHI") {
+            assertEquals(c, target("-b1.1.2027 -rise -p$c -geopos30,50,0", "occult"))
+            assertEquals('3', target("-b1.1.2027 -rise -p$c -geopos30,50,0", "hev"))
+        }
+        assertEquals('3', target("-b1.1.2027 -rise -ps -xs433 -geopos30,50,0", "hev"))
+        assertEquals('f', target("-b1.1.2027 -rise -pf -xfSirius -geopos30,50,0", "hev"))
         assertEquals('5', target("-b1.1.2027 -rise -p5 -geopos30,50,0", "occult"))
         assertEquals('1', target("-b1.1.2027 -rise -p1 -geopos30,50,0", "hev"))
         assertEquals('3', target("-b1.1.2027 -rise -p1 -geopos30,50,0", "occult"))

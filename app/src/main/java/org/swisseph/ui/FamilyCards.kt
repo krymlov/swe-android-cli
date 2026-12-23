@@ -85,18 +85,16 @@ private fun taskName(kind: String): Int = when (kind) {
 internal fun switchTo(kind: String, s: CommandState): Task {
     val bodies = s.task.bodies() ?: Catalog.MAIN_SET
     val target = Catalog.target(s.task)
-    // the Moon does not hide its nodes and apsides, and they are not seen at dawn
-    val seen = target?.takeIf { it !in Catalog.ONLY_GEOCENTRIC }
     return when (kind) {
         "positions" -> Task.Positions(bodies)
         "orbel" -> Task.OrbitalElements(bodies)
         "ayanamsa" -> Task.Ayanamsa((s.zodiac as? Zodiac.Sidereal)?.mode ?: 1)
         "solecl" -> Task.SolarEclipse()
         "lunecl" -> Task.LunarEclipse()
-        "occult" -> Task.Occultation(seen?.takeIf { it != Catalog.MOON } ?: '3')
+        "occult" -> Task.Occultation(target?.takeIf { it != Catalog.MOON && it !in Catalog.ONLY_GEOCENTRIC } ?: '3')
         "rise" -> Task.RiseSet(target ?: Catalog.SUN)
         "metr" -> Task.MeridianTransit(target ?: Catalog.SUN)
-        "hev" -> Task.Heliacal(seen?.takeIf { it != Catalog.SUN } ?: '3')
+        "hev" -> Task.Heliacal(target?.takeIf { it in Catalog.targets(Task.Heliacal()) } ?: '3')
         "astpos" -> Task.AsteroidsNear(0.0)
         "testaa" -> Task.AaTest(95)
         else -> Task.Help()
