@@ -340,9 +340,6 @@ fun HousesCard(s: CommandState, vm: CliViewModel) {
 
 // ---------------------------------------------------------------- Observer
 
-/** `-pcN`: the bodies with a number a chart can be seen from */
-private val CENTERS = listOf('1' to 1, '2' to 2, '3' to 3, '4' to 4, '5' to 5, '6' to 6, '7' to 7, '8' to 8, '9' to 9, 'D' to 15, 'F' to 17)
-
 @Composable
 fun observerSummary(s: CommandState): String = when (val o = s.observer) {
     Observer.Geocentric -> stringResource(R.string.obs_geo)
@@ -352,7 +349,7 @@ fun observerSummary(s: CommandState): String = when (val o = s.observer) {
     is Observer.Planetocentric -> stringResource(R.string.obs_planet_of, centerName(o.center, bodyNames()))
 }
 
-private fun centerName(n: Int, names: Map<Char, String>) = CENTERS.firstOrNull { it.second == n }?.let { names[it.first] } ?: n.toString()
+private fun centerName(n: Int, names: Map<Char, String>) = Catalog.CENTERS.entries.firstOrNull { it.value == n }?.let { names[it.key] } ?: n.toString()
 
 @Composable
 fun ObserverCard(s: CommandState, vm: CliViewModel) {
@@ -369,7 +366,7 @@ fun ObserverCard(s: CommandState, vm: CliViewModel) {
     if (o == Observer.Topocentric) Hint(stringResource(R.string.obs_topo_hint))
     if (o is Observer.Planetocentric) {
         Label(stringResource(R.string.obs_planet))
-        Choice(CENTERS.map { it.second to (names[it.first] ?: it.first.toString()) }, o.center) { n -> vm.change { it.copy(observer = Observer.Planetocentric(n)) } }
+        Choice(Catalog.CENTERS.map { (c, n) -> n to (names[c] ?: c.toString()) }, o.center) { n -> vm.change { it.copy(observer = Observer.Planetocentric(n)) } }
     }
     if (o == Observer.Heliocentric || o == Observer.Barycentric) Hint(stringResource(R.string.obs_skip_hint))
 }

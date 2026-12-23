@@ -489,22 +489,14 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
             Choice(kinds, task.relation?.kind) { k ->
                 vm.change { st ->
                     val t = st.task as? Task.Positions ?: return@change st
-                    st.copy(task = t.copy(relation = k?.let { Relation(it, t.relation?.body ?: Catalog.SUN) }))
+                    st.copy(task = t.copy(relation = k?.let { Relation(it, Catalog.secondBody(it, st.observer, t.relation?.body, t.bodies)) }))
                 }
             }
             task.relation?.let { r ->
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ("0123456789mtA").forEach { c ->
-                        FilterChip(
-                            selected = r.body == c,
-                            onClick = {
-                                vm.change { st ->
-                                    val t = st.task as? Task.Positions ?: return@change st
-                                    st.copy(task = t.copy(relation = t.relation?.copy(body = c)))
-                                }
-                            },
-                            label = { Text(names[c] ?: c.toString()) },
-                        )
+                SecondBodyChoice(r, s.observer) { c ->
+                    vm.change { st ->
+                        val t = st.task as? Task.Positions ?: return@change st
+                        st.copy(task = t.copy(relation = t.relation?.copy(body = c)))
                     }
                 }
             }
@@ -512,6 +504,23 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
     }
 
     dialog?.let { c -> NumberedDialog(c, names[c].orEmpty(), vm) { dialog = null } }
+}
+
+/** the planets, the nodes, the apogees and the asteroids as chips, the fictitious bodies in a list of all */
+@Composable
+private fun SecondBodyChoice(r: Relation, observer: Observer, onPick: (Char) -> Unit) {
+    val names = bodyNames()
+    var all by rememberSaveable { mutableStateOf(false) }
+    val known = Catalog.secondBodies(r.kind, observer)
+    val chips = BODY_LETTERS.filter { it in known && (it !in Catalog.SETS.getValue('h')) || it == r.body }
+    Choice(chips.map { it to (names[it] ?: it.toString()) }, r.body, onPick)
+    TextButton(onClick = { all = true }) { Text(stringResource(R.string.bodies_all)) }
+    if (all) {
+        ListDialog(
+            stringResource(R.string.bodies_relation), BODY_LETTERS.filter { it in known }.toList(), { "$it  ${names[it]}" },
+            { all = false; onPick(it) }, { all = false },
+        )
+    }
 }
 
 @Composable

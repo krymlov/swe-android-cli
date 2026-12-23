@@ -369,12 +369,58 @@ class BuilderTest {
         assertTrue(Note.Code.NoDate in notes("-p0"))
     }
 
+    /** 23.12.2026, measured with every letter: for a body without a position there swetest subtracts zeros, without a word */
+    @Test
+    fun theSecondBodyHasAPosition() {
+        fun zero(line: String) = Catalog.BODIES.filter { Note.Code.SecondBodyIsZero in notes("-b1.1.2027 -p4 " + line.replace('X', it)) }.toSet()
+        for (observer in listOf("", "-topo30,50,0", "-pc2")) for (kind in listOf("-dX", "-DX")) assertEquals(setOf('C'), zero("$kind $observer"))
+        assertEquals("0mtABcg".toSet(), zero("-dhX"))
+        assertEquals("0mtABcg".toSet(), zero("-dhX -pc2"))
+        assertEquals("0mtABcg".toSet(), zero("-dX -hel"))
+        assertEquals("mtABcg".toSet(), zero("-DX -bary"))
+        assertEquals("mtABcg".toSet(), zero("-dhX -bary"))
+        assertEquals(setOf('C'), zero("-dhX -topo30,50,0"))
+
+        // what a card puts there when the kind changes
+        val geo = Observer.Geocentric
+        assertEquals('0', Catalog.secondBody(RelationKind.Difference, geo, null, "d"))
+        assertEquals('D', Catalog.secondBody(RelationKind.Midpoint, geo, 'D', "4"))
+        assertEquals('4', Catalog.secondBody(RelationKind.HelioDifference, geo, '0', "4"))
+        assertEquals('2', Catalog.secondBody(RelationKind.HelioDifference, geo, 'm', "d"))
+        assertEquals('C', Catalog.secondBody(RelationKind.Difference, Observer.Heliocentric, '0', "4"))
+
+        assertTrue(Note.Code.RelationInList in notes("-b1.1.2027 -p4 -d4"))
+        assertEquals(emptySet<Note.Code>(), notes("-b1.1.2027 -p8 -dh8"))
+    }
+
+    /** 23.12.2026: from another body the nodes and the apogees are all one wrong place, and Moshier gives zeros */
+    @Test
+    fun theCentersOfAChart() {
+        assertEquals(((1..9) + (15..20)).toSet(), Catalog.CENTERS.values.toSet())
+        for (n in Catalog.CENTERS.values) {
+            val line = "-b1.1.2027 -p0 -pc$n"
+            assertEquals(line, Observer.Planetocentric(n), state(line).observer)
+            assertEquals(line, emptySet<Note.Code>(), notes(line))
+        }
+        fun skipped(line: String) = Rules.check(state(line)).notes.filter { it.code == Note.Code.SkippedBody }.map { it.detail.toSet() }
+        assertEquals(listOf("4mtA".toSet()), skipped("-b1.1.2027 -pd -pc4"))
+        assertEquals(listOf(setOf('G')), skipped("-b1.1.2027 -p0FG -pc18"))
+        assertTrue(Note.Code.NoBodies in notes("-b1.1.2027 -p4 -pc4"))
+        assertFalse(Rules.check(state("-b1.1.2027 -p0 -pc4 -emos")).runnable)
+        assertTrue(Note.Code.CenterWithoutMoshier in notes("-b1.1.2027 -p0 -pc4", Env(engine = Ephemeris.Moshier)))
+        assertFalse(Note.Code.CenterWithoutMoshier in notes("-b1.1.2027 -p0 -hel -emos"))
+    }
+
     @Test
     fun files() {
         val env = Env(files = setOf("sepl_18.se1", "semo_18.se1"))
         assertFalse(Note.Code.MissingFile in notes("-b1.1.2000 -p01", env))
         assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -pD", env))
         assertTrue(Note.Code.MissingFile in notes("-b1.1.1700 -p0", env))
+        // the second body and the center are read from the files too
+        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -dD", env))
+        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -pc18", env))
+        assertFalse(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -d1 -pc4", env))
         assertTrue(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env))
         assertFalse(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env + "se00433s.se1"))
         // the short file ends in 2100; a long table needs the files between its ends too

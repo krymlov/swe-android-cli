@@ -443,6 +443,8 @@ private fun noteText(n: Note): String? {
         Note.Code.OddClock -> R.string.note_OddClock
         Note.Code.HousesInTT -> R.string.note_HousesInTT
         Note.Code.RelationInList -> R.string.note_RelationInList
+        Note.Code.SecondBodyIsZero -> R.string.note_SecondBodyIsZero
+        Note.Code.CenterWithoutMoshier -> R.string.note_CenterWithoutMoshier
         Note.Code.MonthOverflow -> R.string.note_MonthOverflow
         Note.Code.FrameWithSidereal -> R.string.note_FrameWithSidereal
         Note.Code.SiderealElements -> R.string.note_SiderealElements

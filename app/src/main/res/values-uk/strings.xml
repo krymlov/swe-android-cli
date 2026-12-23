@@ -141,6 +141,7 @@
     <string name="group_numbered">За номером чи назвою</string>
     <string name="group_service">Величини swetest</string>
     <string name="bodies_relation">Відносно іншого тіла</string>
+    <string name="bodies_all">Усі тіла…</string>
     <string name="relation_none">Ні</string>
     <string name="relation_d">Різниця</string>
     <string name="relation_dh">Від геліоцентричного</string>
@@ -223,6 +224,8 @@
     <string name="note_OddClock">Незвичний час: %1$s</string>
     <string name="note_HousesInTT">Доми потребують UT: час читається як TT</string>
     <string name="note_RelationInList">%1$s і в списку, і друге тіло</string>
+    <string name="note_SecondBodyIsZero">%1$s тут не має положення: swetest бере нулі й друкує саме перше тіло</string>
+    <string name="note_CenterWithoutMoshier">З іншого тіла swetest не рахує за Moshier: виберіть файли Swiss Ephemeris</string>
     <string name="note_MonthOverflow">День після 28-го переходить у наступний місяць</string>
     <string name="note_FrameWithSidereal">J2000 чи ICRS із сидеричним зодіаком</string>
     <string name="note_SiderealElements">Сидеричне лише положення: елементи орбіти не змінюються</string>

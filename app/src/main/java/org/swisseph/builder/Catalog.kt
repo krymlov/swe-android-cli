@@ -44,9 +44,31 @@ object Catalog {
     /** skipped by `swetest` for each observer */
     const val NOT_HELIOCENTRIC = "0mtAB"
     const val NOT_BARYCENTRIC = "mtAB"
+    /** the nodes and the apsides of the Moon: only geocentric */
+    const val ONLY_GEOCENTRIC = "mtABcg"
     const val EARTH = 'C'
     const val SUN = '0'
     const val MOON = '1'
+
+    /** `-pcN`: the bodies a chart can be seen from with the files of the app, and their numbers in Swiss Ephemeris */
+    val CENTERS: Map<Char, Int> = ('1'..'9').associateWith { it - '0' } + ('D'..'I').associateWith { it - 'D' + 15 }
+
+    /**
+     * The second bodies of `-d`, `-dh` and `-D`. `swetest` takes zeros for any other and prints the first body alone.
+     * With `-topo` and `-bary` its `-dh` is not heliocentric.
+     */
+    fun secondBodies(kind: RelationKind, observer: Observer): Set<Char> = BODIES - when {
+        observer == Observer.Barycentric -> ONLY_GEOCENTRIC
+        observer == Observer.Heliocentric || kind == RelationKind.HelioDifference && observer != Observer.Topocentric -> ONLY_GEOCENTRIC + SUN
+        else -> EARTH.toString()
+    }.toSet()
+
+    /** a second body that [secondBodies] has: [wanted] if it can be, for `-dh` else a body of the list, as in `-p8 -dh8` */
+    fun secondBody(kind: RelationKind, observer: Observer, wanted: Char?, bodies: String): Char {
+        val known = secondBodies(kind, observer)
+        val list = if (kind == RelationKind.HelioDifference) expand(bodies).filter { it != MOON } else ""
+        return (listOfNotNull(wanted, SUN) + list.toList()).firstOrNull { it in known } ?: EARTH
+    }
 
     /** `-f` letters; `SS` and `ss` are doubled letters */
     const val COLUMNS = "yYpPJTtLlZSsBbRrWwqAamzDdIiHhKkGgjXxUuQnNfF+-*/="

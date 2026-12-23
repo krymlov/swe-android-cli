@@ -16,10 +16,10 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
         MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
-        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate,
+        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate, SecondBodyIsZero,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
-        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse,
+        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier,
     }
 }
 
@@ -222,7 +222,13 @@ object Rules {
                 // the cusps need UT; without -ut the time is TT and swetest says nothing (with -head not even the header)
                 if (task.houses?.cusps == true && m.scale == TimeScale.TT) warn(Note.Code.HousesInTT)
                 bodies(task.bodies, s, notes)
-                task.relation?.let { if (it.body in Catalog.expand(task.bodies)) warn(Note.Code.RelationInList, it.body.toString()) }
+                task.relation?.let {
+                    if (it.body !in Catalog.secondBodies(it.kind, s.observer)) warn(Note.Code.SecondBodyIsZero, it.body.toString())
+                    // `-p8 -dh8` is the example of swetest itself
+                    else if (it.kind != RelationKind.HelioDifference && it.body in Catalog.expand(task.bodies)) warn(Note.Code.RelationInList, it.body.toString())
+                }
+                // "barycentric Moshier positions are not supported": zeros for every body
+                if (s.observer is Observer.Planetocentric && (s.ephemeris ?: env.engine) == Ephemeris.Moshier) error(Note.Code.CenterWithoutMoshier)
             }
             is Task.OrbitalElements -> bodies(task.bodies, s, notes)
             is Task.Heliacal -> if (task.event !in Catalog.HELIACAL_EVENTS) error(Note.Code.BadHeliacalEvent, task.event.toString())
@@ -264,10 +270,14 @@ object Rules {
         for ((c, v) in listOf('s' to o.asteroid, 'v' to o.moon, 'f' to o.star, 'z' to o.fictitious)) {
             if (c in all && v.isNullOrEmpty()) notes += Note(Note.Level.Error, Note.Code.NeedsNumber, c.toString())
         }
-        val skipped = when (s.observer) {
-            Observer.Heliocentric -> Catalog.NOT_HELIOCENTRIC
-            Observer.Barycentric -> Catalog.NOT_BARYCENTRIC
-            else -> if (s.task is Task.OrbitalElements) "" else Catalog.EARTH.toString()
+        val from = s.observer
+        val skipped = when {
+            from == Observer.Heliocentric -> Catalog.NOT_HELIOCENTRIC
+            from == Observer.Barycentric -> Catalog.NOT_BARYCENTRIC
+            s.task is Task.OrbitalElements -> ""
+            // the center itself is an error line, and every node and apogee gets one and the same wrong place
+            from is Observer.Planetocentric -> Catalog.ONLY_GEOCENTRIC + Catalog.EARTH + Catalog.CENTERS.filterValues { it == from.center }.keys.joinToString("")
+            else -> Catalog.EARTH.toString()
         }.filter { it in all }
         if (skipped.isNotEmpty()) notes += Note(Note.Level.Warning, Note.Code.SkippedBody, skipped)
         val computed = all.filter { it != Catalog.LABELS && it !in skipped }
@@ -294,7 +304,10 @@ object Rules {
             if (f !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, f)
             return
         }
-        val letters = letters(s.task).ifEmpty { Catalog.SUN.toString() }
+        val second = (s.task as? Task.Positions)?.relation?.body?.toString().orEmpty()
+        val center = (s.observer as? Observer.Planetocentric)?.takeIf { s.task is Task.Positions }
+            ?.let { o -> Catalog.CENTERS.filterValues { it == o.center }.keys.joinToString("") }.orEmpty()
+        val letters = letters(s.task).ifEmpty { Catalog.SUN.toString() } + second + center
         val needed = linkedSetOf<String>()
         // every file holds six centuries: half of it as the step misses none; the list ends where the files do
         val first = range.start.coerceIn(FILES_START, FILES_END)

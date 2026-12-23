@@ -141,6 +141,7 @@
     <string name="group_numbered">Par numéro ou nom</string>
     <string name="group_service">Valeurs de swetest</string>
     <string name="bodies_relation">Par rapport à un autre corps</string>
+    <string name="bodies_all">Tous les corps…</string>
     <string name="relation_none">Non</string>
     <string name="relation_d">Différence</string>
     <string name="relation_dh">Avec la position héliocentrique</string>
@@ -223,6 +224,8 @@
     <string name="note_OddClock">Une heure inhabituelle\u00A0: %1$s</string>
     <string name="note_HousesInTT">Les cuspides demandent UT\u00A0: l\'heure est lue comme TT</string>
     <string name="note_RelationInList">%1$s est à la fois dans la liste et le second corps</string>
+    <string name="note_SecondBodyIsZero">%1$s n\'a pas de position ici\u00A0: swetest prend des zéros et n\'affiche que le premier corps</string>
+    <string name="note_CenterWithoutMoshier">Depuis un autre corps, swetest ne calcule pas avec Moshier\u00A0: choisissez les fichiers Swiss Ephemeris</string>
     <string name="note_MonthOverflow">Un jour après le 28 déborde sur le mois suivant</string>
     <string name="note_FrameWithSidereal">J2000 ou ICRS avec un zodiaque sidéral</string>
     <string name="note_SiderealElements">Seule la position est sidérale\u00A0: les éléments de l\'orbite ne changent pas</string>

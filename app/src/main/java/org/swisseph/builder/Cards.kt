@@ -102,10 +102,10 @@ object Cards {
         Code.NoDate, Code.BadDate, Code.RawDate, Code.JulianDayClock, Code.OddClock, Code.LatNotConverted,
         Code.LmtReadAsUt, Code.LocalTimeOfEvents, Code.LatOfLocalEclipse, Code.HousesInTT, Code.MissingFile, Code.OutsideMoshier -> Card.Moment
         Code.BadCount, Code.LineLimit, Code.ManyEvents, Code.FractionalStep, Code.MonthOverflow -> Card.Steps
-        Code.BadBody, Code.NoBodies, Code.NeedsNumber, Code.SkippedBody, Code.RelationInList, Code.UnusedObject -> Card.Bodies
+        Code.BadBody, Code.NoBodies, Code.NeedsNumber, Code.SkippedBody, Code.RelationInList, Code.SecondBodyIsZero, Code.UnusedObject -> Card.Bodies
         Code.NeedsPlace -> Card.Place
         Code.LmtHeader, Code.LmtWithoutHeader -> Card.Layout
-        Code.NeedsFile -> Card.Ephemeris
+        Code.NeedsFile, Code.CenterWithoutMoshier -> Card.Ephemeris
         Code.BadHouseSystem -> Card.Houses
         Code.BadAyanamsa, Code.SiderealElements -> Card.Zodiac
         Code.FrameWithSidereal -> Card.Precision

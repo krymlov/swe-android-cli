@@ -1,5 +1,8 @@
 package org.swisseph
 
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.onLast
+import org.swisseph.ui.BODY_LETTERS
 import org.swisseph.ui.CliViewModel
 import org.swisseph.data.CommandRow
 import org.swisseph.data.RunRow
@@ -300,6 +303,27 @@ class CliUiTest {
         run()
         // 15:59:38 UT and two hours and two minutes
         shows("annular solar| 6.02.2027|  18: 1:38.4|")
+    }
+
+    /** 23.12.2026: Chiron as the second body, Hades from the list of all; for -dh a body that has a heliocentric place */
+    @Test
+    fun theSecondBodyIsAnyBody() {
+        type("-b1.1.2027 -p4 -d0 -head -fPl")
+        openCard(R.string.card_bodies)
+        val names = rule.activity.resources.getStringArray(R.array.body_names)
+        rule.onAllNodes(hasText(names[BODY_LETTERS.indexOf('D')]) and hasClickAction()).onLast().performScrollTo().performClick()
+        effectiveShows("-dD")
+        rule.onNodeWithText(text(R.string.bodies_all)).performScrollTo().performClick()
+        val hades = hasText("K  " + names[BODY_LETTERS.indexOf('K')])
+        rule.onAllNodes(hasScrollToNodeAction()).onLast().performScrollToNode(hades)
+        rule.onNode(hades).performClick()
+        effectiveShows("-dK")
+        rule.onNodeWithText(text(R.string.relation_dh)).performScrollTo().performClick()
+        effectiveShows("-dhK")
+        type("-b1.1.2027 -p4 -d0 -head -fPl")
+        openCard(R.string.card_bodies)
+        rule.onNodeWithText(text(R.string.relation_dh)).performScrollTo().performClick()
+        effectiveShows("-dh4")
     }
 
     /** 23.12.2026: swetest ignores an orb wider than 1 degree, so the card does not give one */
