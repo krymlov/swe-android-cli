@@ -103,13 +103,14 @@ fun OutputPage(
     var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
     // 22.12.2026 (the author): what the command does, in words, while it is the one a preset makes
     val context = LocalContext.current
-    val title = done?.preset?.name
+    // a built-in one by its key, whatever the language; one of the user's own, or an old run, by the name
+    val from: (Preset) -> Boolean = { p -> done?.preset?.let { if (it.key != null) p.key == it.key else context.getString(p.title) == it.name } == true }
     val preset = remember(done, context) {
-        if (output == null) null else Explain.presetOf(done.line, vm.region) { context.getString(it.title) == title }
+        if (output == null) null else Explain.presetOf(done.line, vm.region, from)
     }
     // the tithis have no "-sid" in their line: they are the same in both zodiacs, only the words differ, by the tile they come from
     val sidereal = remember(done, context) {
-        done != null && ("-sid" in done.line || (preset ?: PRESETS.firstOrNull { context.getString(it.title) == title })?.set == PresetSet.Sidereal)
+        done != null && ("-sid" in done.line || (preset ?: PRESETS.firstOrNull(from))?.set == PresetSet.Sidereal)
     }
     val names = changeNames(sidereal)
     val note = stringResource(

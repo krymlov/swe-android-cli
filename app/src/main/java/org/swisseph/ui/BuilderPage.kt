@@ -431,6 +431,7 @@ private fun noteText(n: Note): String? {
         Note.Code.MissingFile -> R.string.note_MissingFile
         Note.Code.OutsideMoshier -> R.string.note_OutsideMoshier
         Note.Code.LineLimit -> R.string.note_LineLimit
+        Note.Code.ManyEvents -> R.string.note_ManyEvents
         Note.Code.SkippedBody -> R.string.note_SkippedBody
         Note.Code.LatNotConverted -> R.string.note_LatNotConverted
         Note.Code.LmtReadAsUt -> R.string.note_LmtReadAsUt

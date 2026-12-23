@@ -357,6 +357,16 @@ class BuilderTest {
         // the line limit
         assertTrue(Note.Code.LineLimit in notes("-b1.1.2000 -n40000"))
         assertFalse(Note.Code.LineLimit in notes("-b1.1.2000 -n40000 -rise -geopos30,50"))
+        // an event has a limit of its own: a slip of some zeros would keep the engine busy, and a run cannot be stopped
+        for ((line, limit) in listOf(
+            "-solecl" to 1000, "-solecl -local -geopos30,50" to 400, "-lunecl" to 3000, "-occult -p2" to 600,
+            "-occult -p2 -local -geopos30,50" to 100, "-rise -p0 -geopos30,50" to 20_000, "-metr -p1 -geopos30,50" to 20_000,
+            "-rise -pf -xfSirius -geopos30,50" to 1000, "-hev1 -p2 -geopos30,50" to 20,
+        )) {
+            assertFalse(line, Note.Code.ManyEvents in notes("-b1.1.2000 $line -n$limit"))
+            assertTrue(line, Note.Code.ManyEvents in notes("-b1.1.2000 $line -n${limit + 1}"))
+        }
+        assertFalse(Note.Code.ManyEvents in notes("-b1.1.2000 -p0 -n40000"))
     }
 
     private operator fun Env.plus(file: String) = copy(files = files + file)

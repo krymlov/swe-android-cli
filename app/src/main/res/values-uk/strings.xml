@@ -36,6 +36,7 @@
     <string name="copy_too_large">Вивід завеликий для буфера обміну: збережіть його у файл</string>
     <string name="saved">Збережено</string>
     <string name="save_failed">Не вдалося зберегти</string>
+    <string name="storage_failed">Помилка сховища: %1$s. Останню дію, можливо, не збережено.</string>
     <string name="no_app">На пристрої немає застосунку для цієї дії</string>
     <string name="ephe_preparing">Розпаковуються файли ефемерид…</string>
     <string name="ephe_failed">Не вдалося розпакувати файли ефемерид: %1$s. Доки це не виправлено, swetest рахує за менш точною ефемеридою Moshier.</string>
@@ -211,6 +212,7 @@
     <string name="note_MissingFile">Немає файлу %1$s: там swetest рахує за Moshier</string>
     <string name="note_OutsideMoshier">Поза 3000 р. до н. е. – 3000 р. н. е. Moshier неточний</string>
     <string name="note_LineLimit">swetest зупиняється після %1$s рядків</string>
+    <string name="note_ManyEvents">-n%1$s: це може тривати довго, а запущену команду не можна зупинити</string>
     <string name="note_SkippedBody">Для цього спостерігача не рахується: %1$s</string>
     <string name="note_LatNotConverted">LAT перераховує час лише в подіях</string>
     <string name="note_LmtReadAsUt">Події читають LMT і LAT як UT</string>

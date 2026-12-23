@@ -2,6 +2,8 @@ package org.swisseph
 
 import org.swisseph.ui.CliViewModel
 import org.swisseph.data.CommandRow
+import org.swisseph.data.RunRow
+import org.swisseph.ui.ActivePreset
 import androidx.lifecycle.ViewModelProvider
 import android.content.pm.PackageManager
 import android.os.Handler
@@ -283,6 +285,14 @@ class CliUiTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(text(R.string.set_d))).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** 23.12.2026: a run cannot be stopped: too many events are warned of before it */
+    @Test
+    fun tooManyEventsAreWarnedOf() {
+        type("-b1.1.2000 -solecl -n50000")
+        openCard(R.string.card_steps)
+        shows(rule.activity.getString(R.string.note_ManyEvents, "50000"))
+    }
+
     /** "Run as written" goes past the rules, but not with a day that kills the process */
     @Test
     fun aWildDayIsNotRunEvenAsWritten() {
@@ -318,6 +328,74 @@ class CliUiTest {
         rule.onNodeWithText(text(R.string.section_presets)).performClick()
         shows("My Sun")
         rule.onNodeWithText(text(R.string.presets_mine)).assertExists()
+    }
+
+    /** 23.12.2026: two tiles may have one name; what is saved from the history goes into the one that ran */
+    @Test
+    fun aRunKnowsItsPresetAmongTwoOfTheSameName() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        fun lines() = runBlocking(Dispatchers.IO) { app.memory.commands().first().map { it.line } }
+        val second = runBlocking(Dispatchers.IO) {
+            app.memory.insert(CommandRow(name = "Twin", line = "-b1.1.2027 -p0", position = 0))
+            app.memory.insert(CommandRow(name = "Twin", line = "-b1.1.2027 -p1", position = 1))
+        }
+        rule.waitUntil(5_000) { vm.commands.value.size == 2 }
+        rule.runOnUiThread { vm.run("-b1.1.2027 -p1", ActivePreset(second, "Twin", "-b1.1.2027 -p1")) }
+        rule.waitUntil(30_000) { vm.history.value.isNotEmpty() }
+        val run = vm.history.value.first()
+        assertEquals(second, run.presetId)
+        rule.runOnUiThread { vm.open(run.line, vm.presetOf(run)); vm.saveActivePreset("-b1.1.2027 -p2") }
+        rule.waitUntil(5_000) { "-b1.1.2027 -p2" in lines() }
+        assertEquals(listOf("-b1.1.2027 -p0", "-b1.1.2027 -p2"), lines())
+
+        // a run of the version before has only the name: neither of the two is written over
+        val old = RunRow(line = "-b1.1.2027 -p1", at = 1, millis = 1, exitCode = 0, presetName = "Twin")
+        rule.runOnUiThread { assertEquals(null, vm.presetOf(old)?.id); vm.open(old.line, vm.presetOf(old)); vm.saveActivePreset("-b1.1.2027 -p3") }
+        rule.waitUntil(5_000) { lines().size == 3 }
+        assertEquals(listOf("-b1.1.2027 -p0", "-b1.1.2027 -p2", "-b1.1.2027 -p3"), lines())
+    }
+
+    /** 23.12.2026: a built-in preset is known by its key: the name in the history may be in another language */
+    @Test
+    fun aRunKnowsItsBuiltInPresetInAnyLanguage() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        val title = text(R.string.preset_chart_now)
+        rule.runOnUiThread {
+            val line = vm.presetsForNow().first { it.preset.key == "chart_now" }.line
+            val run = RunRow(line = line, at = 1, millis = 1, exitCode = 0, presetName = "名前", presetKey = "chart_now")
+            assertEquals(title, vm.titleOf(run))
+            assertEquals(ActivePreset(null, title, line, null, "chart_now"), vm.presetOf(run))
+            // a run of the version before: by the name, while the line is what the preset makes
+            assertEquals("chart_now", vm.presetOf(run.copy(presetName = title, presetKey = null))?.key)
+            // the user's own of the same name stays the user's own, and still opens with "only the changes" of the built-in one
+            val month = vm.presetsForNow().first { it.preset.key == "moon_signs_month" }
+            val own = vm.presetOf(RunRow(line = month.line, at = 1, millis = 1, exitCode = 0, presetName = text(R.string.preset_moon_signs_month), presetId = 77))
+            assertEquals(Triple(77L, null, month.preset.change), Triple(own?.id, own?.key, own?.change))
+        }
+    }
+
+    /** 23.12.2026: a phone without space: what was not kept is said, the app goes on. SQLite itself refuses to grow the file */
+    @Test
+    fun aFullStorageIsToldAndDoesNotStopTheApp() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        fun pages(max: Long) = runBlocking(Dispatchers.IO) {
+            // in a transaction: the pragma belongs to one connection, the one that writes
+            app.db.runInTransaction { app.db.openHelper.writableDatabase.query("PRAGMA max_page_count = $max").use { it.moveToFirst() } }
+        }
+        rule.waitUntil(20_000) { vm.commands.value.isEmpty() }
+        pages(1)
+        try {
+            rule.runOnUiThread { vm.save("Big", "-b1.1.2027 " + "x".repeat(1_000_000)) }
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("storage_problem").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(null, vm.activePreset)
+            rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTag("storage_problem").fetchSemanticsNodes().isEmpty() }
+        } finally {
+            pages(1_073_741_823)
+        }
+        // there is space again: the same database takes a tile
+        rule.runOnUiThread { vm.save("Small", "-b1.1.2027 -p0") }
+        shows("Small")
     }
 
     /** stage 6: by touch a tile of the user's own is dragged by its handle onto the place of another; one write keeps the order */

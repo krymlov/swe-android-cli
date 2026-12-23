@@ -36,6 +36,7 @@
     <string name="copy_too_large">L\'output è troppo grande per gli appunti: salvalo in un file</string>
     <string name="saved">Salvato</string>
     <string name="save_failed">Impossibile salvare</string>
+    <string name="storage_failed">Errore di archiviazione: %1$s. L\'ultima modifica potrebbe non essere stata salvata.</string>
     <string name="no_app">Nessuna applicazione disponibile per questa azione sul dispositivo</string>
     <string name="ephe_preparing">Estrazione dei file di effemeridi…</string>
     <string name="ephe_failed">Impossibile estrarre i file di effemeridi: %1$s. Finché non è risolto, swetest usa le effemeridi Moshier, meno precise.</string>
@@ -211,6 +212,7 @@
     <string name="note_MissingFile">Manca il file %1$s: lì swetest usa Moshier</string>
     <string name="note_OutsideMoshier">Fuori dal 3000 a.C. – 3000 d.C. Moshier non è preciso</string>
     <string name="note_LineLimit">swetest si ferma dopo %1$s righe</string>
+    <string name="note_ManyEvents">-n%1$s: può richiedere molto tempo e un comando avviato non si può fermare</string>
     <string name="note_SkippedBody">Non calcolato per questo osservatore: %1$s</string>
     <string name="note_LatNotConverted">LAT converte l\'ora solo negli eventi</string>
     <string name="note_LmtReadAsUt">Gli eventi leggono LMT e LAT come UT</string>

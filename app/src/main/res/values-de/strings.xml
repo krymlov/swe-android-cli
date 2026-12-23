@@ -36,6 +36,7 @@
     <string name="copy_too_large">Die Ausgabe ist zu groß für die Zwischenablage: Speichern Sie sie in einer Datei</string>
     <string name="saved">Gespeichert</string>
     <string name="save_failed">Speichern fehlgeschlagen</string>
+    <string name="storage_failed">Speicherfehler: %1$s. Die letzte Änderung wurde möglicherweise nicht gespeichert.</string>
     <string name="no_app">Auf dem Gerät gibt es keine App für diese Aktion</string>
     <string name="ephe_preparing">Ephemeridendateien werden entpackt…</string>
     <string name="ephe_failed">Die Ephemeridendateien konnten nicht entpackt werden: %1$s. Bis das gelöst ist, verwendet swetest die weniger genaue Moshier-Ephemeride.</string>
@@ -211,6 +212,7 @@
     <string name="note_MissingFile">Keine Datei %1$s: swetest verwendet dort Moshier</string>
     <string name="note_OutsideMoshier">Außerhalb von 3000 v. Chr. – 3000 n. Chr. ist Moshier ungenau</string>
     <string name="note_LineLimit">swetest hört nach %1$s Zeilen auf</string>
+    <string name="note_ManyEvents">-n%1$s: Das kann lange dauern, und ein gestarteter Befehl lässt sich nicht anhalten</string>
     <string name="note_SkippedBody">Für diesen Beobachter nicht berechnet: %1$s</string>
     <string name="note_LatNotConverted">LAT wird nur bei Ereignissen umgerechnet</string>
     <string name="note_LmtReadAsUt">Ereignisse lesen LMT und LAT als UT</string>

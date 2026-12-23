@@ -156,6 +156,7 @@ fun SwissEphApp(isTv: Boolean, vm: CliViewModel = viewModel()) {
                             onOpen = { screen = it },
                         )
                     }
+                    StorageBanner(vm)
                     when (shown) {
                         Screen.Files -> FilesScreen(vm)
                         Screen.Help -> HelpScreen(vm, isTv)
@@ -340,9 +341,25 @@ private fun EpheBanner(vm: CliViewModel) {
             else -> return
         }
     }
+    Banner(text, error) {
+        if (error) TextButton(onClick = vm::retryEphe) { Text(stringResource(R.string.action_retry)) }
+    }
+}
+
+/** The database or the settings could not be written or read (no space): what was not kept is said, the app goes on. */
+@Composable
+private fun StorageBanner(vm: CliViewModel) {
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    Banner(problem ?: return, true, Modifier.testTag("storage_problem")) {
+        TextButton(onClick = vm::dismissProblem) { Text(stringResource(R.string.dialog_ok)) }
+    }
+}
+
+@Composable
+private fun Banner(text: String, error: Boolean, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(if (error) colors.errorContainer else colors.secondaryContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -354,6 +371,6 @@ private fun EpheBanner(vm: CliViewModel) {
             color = if (error) colors.onErrorContainer else colors.onSecondaryContainer,
             style = MaterialTheme.typography.bodyMedium,
         )
-        if (error) TextButton(onClick = vm::retryEphe) { Text(stringResource(R.string.action_retry)) }
+        action()
     }
 }

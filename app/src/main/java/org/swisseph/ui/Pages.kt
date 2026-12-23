@@ -223,7 +223,7 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 // made anew at each press: "now" and "today" are not those of the drawing of the page
                 fun press(what: (String, ActivePreset?) -> Unit) {
                     val line = vm.lineNow(m.preset)
-                    what(line, ActivePreset(null, title, line, m.preset.change))
+                    what(line, ActivePreset(null, title, line, m.preset.change, m.preset.key))
                 }
                 val open = { press(onEdit) }
                 CommandCard(
@@ -346,10 +346,11 @@ fun HistoryPage(vm: CliViewModel, onRun: (String, ActivePreset?) -> Unit, onEdit
                         it.exitCode,
                     ) + if (it.pinned) " · " + stringResource(R.string.pinned) else ""
                     // 21.12.2026 (author): the name of the preset and the command, no piece of the output
+                    val title = vm.titleOf(it)
                     CommandCard(
-                        title = it.presetName ?: ran,
+                        title = title ?: ran,
                         line = it.line,
-                        note = if (it.presetName != null) ran else null,
+                        note = if (title != null) ran else null,
                         onRun = { onRun(it.line, vm.presetOf(it)) },
                         onEdit = { onEdit(it.line, vm.presetOf(it)) },
                         menu = listOf(

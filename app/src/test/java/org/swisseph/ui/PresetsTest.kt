@@ -42,6 +42,16 @@ class PresetsTest {
         made.groupBy { it.preset.title }.values.forEach { same -> assertEquals(1, same.map { it.preset.change }.toSet().size) }
     }
 
+    /** 23.12.2026: the history knows a built-in preset by its key; none of them asks for more events than is quick */
+    @Test
+    fun keysAreUniqueAndNoneIsSlow() {
+        assertEquals(PRESETS.size, PRESETS.map { it.key }.toSet().size)
+        made.forEach { m ->
+            val notes = org.swisseph.builder.Rules.check(org.swisseph.builder.Parser.parse(m.line).state).notes
+            assertTrue(m.line, notes.none { it.code == org.swisseph.builder.Note.Code.ManyEvents })
+        }
+    }
+
     /** 22.12.2026 (author): the output is explained while the line is what the preset makes, on any day, and not after an edit */
     @Test
     fun explainedUntilEdited() {

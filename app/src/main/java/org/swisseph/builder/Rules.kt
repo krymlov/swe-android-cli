@@ -15,7 +15,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         // Auto
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
-        MissingFile, OutsideMoshier, LineLimit, SkippedBody, LatNotConverted, LmtReadAsUt, LmtWithoutHeader,
+        MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LmtWithoutHeader,
         JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
@@ -195,6 +195,7 @@ object Rules {
         val st = s.steps
         if (st.count < 1) error(Note.Code.BadCount, st.count.toString())
         if (st.count > Catalog.LINE_LIMIT && !event) warn(Note.Code.LineLimit, Catalog.LINE_LIMIT.toString())
+        Catalog.eventLimit(task)?.let { if (st.count > it) warn(Note.Code.ManyEvents, st.count.toString()) }
         if ((st.unit == StepUnit.Months || st.unit == StepUnit.Years) && (st.step != Math.rint(st.step) || st.step == 0.0)) {
             error(Note.Code.FractionalStep, Writer.num(st.step))
         }

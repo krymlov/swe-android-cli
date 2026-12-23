@@ -88,4 +88,29 @@ class MemoryTest {
         context.deleteDatabase(name)
         assertEquals(setOf(RunRow(7, "-p0", 5, 1, 0, pinned = true), RunRow(8, "-p1", 6, 1, 0, presetName = "Moon")), runs.toSet())
     }
+
+    /** 23.12.2026: the runs of the second version keep everything; a new one knows its preset by the id or the key */
+    @Test
+    fun theSecondVersionIsMigrated() = runBlocking {
+        val name = "migration_test2.db"
+        context.deleteDatabase(name)
+        context.openOrCreateDatabase(name, 0, null).use { old ->
+            old.execSQL("CREATE TABLE `run` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `line` TEXT NOT NULL, `at` INTEGER NOT NULL, `millis` INTEGER NOT NULL, `exitCode` INTEGER NOT NULL, `pinned` INTEGER NOT NULL, `presetName` TEXT)")
+            old.execSQL("CREATE INDEX `index_run_at` ON `run` (`at`)")
+            old.execSQL("INSERT INTO `run` VALUES (7, '-p0', 5, 1, 0, 1, 'Mine')")
+            db.openHelper.writableDatabase.query("SELECT sql FROM sqlite_master WHERE tbl_name IN ('place', 'moment', 'command') AND sql IS NOT NULL").use { c ->
+                while (c.moveToNext()) old.execSQL(c.getString(0))
+            }
+            old.execSQL("INSERT INTO `command` (`id`, `name`, `line`, `pinned`, `position`, `size`) VALUES (3, 'Mine', '-p0', 0, 0, 1)")
+            old.version = 2
+        }
+        val moved = MemoryDb.open(context, name)
+        moved.dao().insert(RunRow(line = "-p1", at = 6, millis = 1, exitCode = 0, presetName = "Mine", presetId = 3))
+        val runs = moved.dao().runs().first()
+        val commands = moved.dao().commands().first()
+        moved.close()
+        context.deleteDatabase(name)
+        assertEquals(listOf(RunRow(7, "-p0", 5, 1, 0, true, "Mine"), RunRow(8, "-p1", 6, 1, 0, false, "Mine", 3)), runs)
+        assertEquals(listOf("Mine"), commands.map { it.name })
+    }
 }

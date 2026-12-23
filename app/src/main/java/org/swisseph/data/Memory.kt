@@ -32,6 +32,10 @@ data class RunRow(
     val pinned: Boolean = false,
     /** the preset the line came from, as it was called then */
     val presetName: String? = null,
+    /** its [CommandRow.id], if it was the user's own: two of them may have the same name */
+    val presetId: Long? = null,
+    /** its key, if it was a built-in one. Both null with a name: a run of before 23.12.2026 */
+    val presetKey: String? = null,
 )
 
 /** the same coordinates are one row: a new use only moves it up */
@@ -167,7 +171,7 @@ interface MemoryDao {
     suspend fun clearMoments()
 }
 
-@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = 2, exportSchema = false)
+@Database(entities = [RunRow::class, PlaceRow::class, MomentRow::class, CommandRow::class], version = 3, exportSchema = false)
 abstract class MemoryDb : RoomDatabase() {
     abstract fun dao(): MemoryDao
 
@@ -191,7 +195,15 @@ abstract class MemoryDb : RoomDatabase() {
             }
         }
 
+        /** 23.12.2026: a run knows its preset by the id or the key; what the old runs came from is told by their names, as before */
+        private val IDS_OF_PRESETS = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `run` ADD COLUMN `presetId` INTEGER")
+                db.execSQL("ALTER TABLE `run` ADD COLUMN `presetKey` TEXT")
+            }
+        }
+
         fun open(context: Context, name: String = NAME): MemoryDb =
-            Room.databaseBuilder(context, MemoryDb::class.java, name).addMigrations(NAMES_OF_PRESETS).build()
+            Room.databaseBuilder(context, MemoryDb::class.java, name).addMigrations(NAMES_OF_PRESETS, IDS_OF_PRESETS).build()
     }
 }

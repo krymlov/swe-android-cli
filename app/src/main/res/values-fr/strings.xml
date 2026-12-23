@@ -36,6 +36,7 @@
     <string name="copy_too_large">La sortie est trop volumineuse pour le presse-papiers\u00A0: enregistrez-la dans un fichier</string>
     <string name="saved">Enregistré</string>
     <string name="save_failed">Échec de l\'enregistrement</string>
+    <string name="storage_failed">Erreur de stockage\u00A0: %1$s. Votre dernière modification n\'a peut-être pas été enregistrée.</string>
     <string name="no_app">Aucune application disponible pour cette action sur l\'appareil</string>
     <string name="ephe_preparing">Décompression des fichiers d\'éphémérides…</string>
     <string name="ephe_failed">Impossible de décompresser les fichiers d\'éphémérides\u00A0: %1$s. Tant que ce n\'est pas résolu, swetest utilise les éphémérides Moshier, moins précises.</string>
@@ -211,6 +212,7 @@
     <string name="note_MissingFile">Pas de fichier %1$s\u00A0: swetest y utilise Moshier</string>
     <string name="note_OutsideMoshier">Hors de 3000 av. J.-C. – 3000 apr. J.-C., Moshier n\'est pas précis</string>
     <string name="note_LineLimit">swetest s\'arrête après %1$s lignes</string>
+    <string name="note_ManyEvents">-n%1$s\u00A0: cela peut prendre longtemps, et une commande lancée ne peut pas être arrêtée</string>
     <string name="note_SkippedBody">Non calculé pour cet observateur\u00A0: %1$s</string>
     <string name="note_LatNotConverted">LAT ne convertit l\'heure que pour les événements</string>
     <string name="note_LmtReadAsUt">Les événements lisent LMT et LAT comme UT</string>

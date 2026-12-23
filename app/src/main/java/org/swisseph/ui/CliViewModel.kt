@@ -14,9 +14,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -58,6 +62,8 @@ import org.swisseph.data.RegionPlace
 import org.swisseph.data.regionOf
 import org.swisseph.data.RunRow
 import org.swisseph.data.StoreException
+import org.swisseph.data.isStorage
+import org.swisseph.data.retryStorage
 import org.swisseph.data.StoreProblem
 import org.swisseph.runner.CommandLine
 import org.swisseph.runner.Engine
@@ -72,12 +78,19 @@ data class OutputState(val running: List<String> = emptyList(), val finished: Fi
 
 data class ImportState(val active: String? = null, val bytes: Long = 0, val messages: List<String> = emptyList())
 
-/** the preset a line comes from. @param change what "only the changes" shows of its output first */
+/**
+ * The preset a line comes from.
+ *
+ * @param id of the user's own
+ * @param change what "only the changes" shows of its output first
+ * @param key of a built-in one
+ */
 data class ActivePreset(
     val id: Long? = null,
     val name: String,
     val originalLine: String,
     val change: Change? = null,
+    val key: String? = null,
 )
 
 /**
@@ -98,8 +111,27 @@ data class DownloadAsk(
 class CliViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as CliApplication
 
+    private val problemState = MutableStateFlow<String?>(null)
+
+    /** why something was not kept or not read: a phone without space must not stop the app */
+    val problem = problemState.asStateFlow()
+    fun dismissProblem() { problemState.value = null }
+
+    private fun storageFailed(e: Throwable) {
+        Log.e(CliApplication.TAG, "storage", e)
+        problemState.value = app.getString(R.string.storage_failed, app.describe(e))
+    }
+
+    /** Every coroutine of the screens. Only a failure of the storage is told; any other is a mistake of the app and still ends it. */
+    private val scope: CoroutineScope = viewModelScope + CoroutineExceptionHandler { _, e ->
+        if (e.isStorage()) storageFailed(e) else Thread.currentThread().let { it.uncaughtExceptionHandler?.uncaughtException(it, e) }
+    }
+
+    /** what a screen shows of a database */
+    private fun <T> Flow<T>.stored(empty: T): StateFlow<T> = retryStorage { storageFailed(it) }.stateIn(scope, SharingStarted.Eagerly, empty)
+
     val epheState = app.epheState
-    val engine: StateFlow<Engine?> = app.settings.engine.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val engine: StateFlow<Engine?> = app.settings.engine.stateIn(scope, SharingStarted.Eagerly, null)
 
     var draft by mutableStateOf(saved.get<String>(DRAFT) ?: DEFAULT_LINE)
         private set
@@ -126,13 +158,13 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     private val memory = app.memory
 
     /** stage 6: runs, places, moments and the user's presets live in Room; the pinned and the favourites first */
-    val history: StateFlow<List<RunRow>> = memory.runs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val places: StateFlow<List<PlaceRow>> = memory.places().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val moments: StateFlow<List<MomentRow>> = memory.moments().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val commands: StateFlow<List<CommandRow>> = memory.commands().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val history: StateFlow<List<RunRow>> = memory.runs().stored(emptyList())
+    val places: StateFlow<List<PlaceRow>> = memory.places().stored(emptyList())
+    val moments: StateFlow<List<MomentRow>> = memory.moments().stored(emptyList())
+    val commands: StateFlow<List<CommandRow>> = memory.commands().stored(emptyList())
 
     private fun remembering(what: suspend MemoryDao.() -> Unit) {
-        viewModelScope.launch { memory.what() }
+        scope.launch { memory.what() }
     }
 
     fun pin(run: RunRow) = remembering { pinRun(run.id, !run.pinned) }
@@ -171,6 +203,8 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
                 id = saved.get<Long>(ACTIVE_PRESET_ID),
                 name = name,
                 originalLine = saved.get<String>(ACTIVE_PRESET_LINE).orEmpty(),
+                change = builtIn(saved[ACTIVE_PRESET_KEY])?.change,
+                key = saved[ACTIVE_PRESET_KEY],
             )
         }
     )
@@ -181,6 +215,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         saved[ACTIVE_PRESET_NAME] = preset?.name
         saved[ACTIVE_PRESET_LINE] = preset?.originalLine
         saved[ACTIVE_PRESET_ID] = preset?.id
+        saved[ACTIVE_PRESET_KEY] = preset?.key
     }
 
     /** the place of the built-in presets: by the language and the country of the device (holidates-regions) */
@@ -199,13 +234,25 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     /** where a command is when it does not say it: the region of the device, the prime meridian without one */
     val defaultPlace: Place get() = region.let { Place(it.longitude, it.latitude, it.altitude) }
 
-    /** the preset a run of the history came from, by its name; null if it had none */
-    fun presetOf(run: RunRow): ActivePreset? = run.presetName?.let { name ->
-        ActivePreset(
-            commands.value.firstOrNull { it.name == name }?.id, name, run.line,
-            PRESETS.firstOrNull { app.getString(it.title) == name }?.change,
-        )
+    private fun builtIn(key: String?): Preset? = key?.let { PRESETS.firstOrNull { p -> p.key == it } }
+
+    /**
+     * The preset a run of the history came from; null if it had none. A run of before 23.12.2026 has only the name: a built-in
+     * preset if the line is its own, else the user's one of this name, but only if there is just one, else none: "Save" would
+     * write over the wrong one.
+     */
+    fun presetOf(run: RunRow): ActivePreset? {
+        val name = run.presetName ?: return null
+        val titled = PRESETS.filter { app.getString(it.title) == name }
+        val made = builtIn(run.presetKey) ?: titled.firstOrNull { run.presetId == null && it.makes(run.line, region) }
+        if (made != null) return ActivePreset(null, app.getString(made.title), run.line, made.change, made.key)
+        val own = commands.value.let { all -> if (run.presetId != null) all.find { it.id == run.presetId } else all.filter { it.name == name }.singleOrNull() }
+        // a deleted one keeps its id: "Save" makes it anew
+        return ActivePreset(own?.id ?: run.presetId, own?.name ?: name, run.line, titled.firstOrNull()?.change)
     }
+
+    /** the title of a run: a built-in preset in the language of now, one of the user's own as it was called then; null if it had none */
+    fun titleOf(run: RunRow): String? = builtIn(run.presetKey)?.let { app.getString(it.title) } ?: run.presetName
 
     /**
      * A line brought into the builder from elsewhere (history, output, a tile). The banner of the preset stays only if
@@ -228,36 +275,25 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun saveActivePreset(line: String) {
         val current = activePreset ?: return
         val trimmedLine = line.trim()
-        val commandId = current.id
-        val presetName = current.name
-        viewModelScope.launch {
-            if (commandId != null) {
-                val existing = memory.commands().first().find { it.id == commandId }
-                if (existing != null) {
-                    memory.update(existing.copy(line = trimmedLine))
-                } else {
-                    val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    updateActivePreset(current.copy(id = newId, originalLine = trimmedLine))
-                    return@launch
-                }
+        scope.launch {
+            val all = memory.commands().first()
+            // by its id; a built-in one becomes the user's own of the same name. Two of that name: neither is known to be meant, a new one is made
+            val existing = if (current.id != null) all.find { it.id == current.id }
+            else all.filter { it.name.equals(current.name, ignoreCase = true) }.singleOrNull()
+            val id = if (existing != null) {
+                memory.update(existing.copy(line = trimmedLine))
+                existing.id
             } else {
-                val existingByName = memory.commands().first().find { it.name.equals(presetName, ignoreCase = true) }
-                if (existingByName != null) {
-                    memory.update(existingByName.copy(line = trimmedLine))
-                } else {
-                    val newId = memory.insert(CommandRow(name = presetName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
-                    updateActivePreset(current.copy(id = newId, originalLine = trimmedLine))
-                    return@launch
-                }
+                memory.insert(CommandRow(name = current.name, line = trimmedLine, position = (all.maxOfOrNull { it.position } ?: 0) + 1))
             }
-            updateActivePreset(current.copy(originalLine = trimmedLine))
+            updateActivePreset(current.copy(id = id, originalLine = trimmedLine, key = null))
         }
     }
 
     /** only a preset of the user's own: a built-in one has no id and nothing to delete */
     fun deleteActivePreset() {
         val commandId = activePreset?.id ?: return
-        viewModelScope.launch {
+        scope.launch {
             memory.deleteCommand(commandId)
             updateActivePreset(null)
         }
@@ -273,7 +309,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun save(name: String, line: String) {
         val trimmedName = name.trim()
         val trimmedLine = line.trim()
-        viewModelScope.launch {
+        scope.launch {
             val newId = memory.insert(CommandRow(name = trimmedName, line = trimmedLine, position = (commands.value.maxOfOrNull { it.position } ?: 0) + 1))
             updateActivePreset(ActivePreset(newId, trimmedName, trimmedLine, activePreset?.change))
         }
@@ -420,7 +456,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     }
 
     fun choose(engine: Engine) {
-        viewModelScope.launch { app.settings.setEngine(engine) }
+        scope.launch { app.settings.setEngine(engine) }
     }
 
     fun retryEphe() = app.prepareEphe()
@@ -435,7 +471,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
             return
         }
         outputState.update { it.copy(running = it.running + shown) }
-        viewModelScope.launch {
+        scope.launch {
             val finished = try {
                 val args = effective(typed)
                 val result = app.runner.run(args)
@@ -455,7 +491,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
 
     fun loadHelp() {
         if (helpState.value != null) return
-        viewModelScope.launch {
+        scope.launch {
             helpState.value = try {
                 splitOutput(app.runner.run(listOf("-h")).text)
             } catch (e: LinkageError) {
@@ -466,17 +502,17 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     }
 
     fun loadFiles() {
-        viewModelScope.launch {
+        scope.launch {
             app.awaitEphe()
             filesState.value = withContext(Dispatchers.IO) { app.ephe.list() }
         }
     }
 
-    val downloads: StateFlow<DownloadList> = app.downloads.flow.stateIn(viewModelScope, SharingStarted.Eagerly, DownloadList())
+    val downloads: StateFlow<DownloadList> = app.downloads.flow.stored(DownloadList())
     val freeSpace: Long get() = app.ephe.free
 
     init {
-        viewModelScope.launch {
+        scope.launch {
             downloads.map { it.done }.distinctUntilChanged().filter { it.isNotEmpty() }.collect { loadFiles() }
         }
     }
@@ -489,7 +525,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun ask(files: List<CatalogFile>, jpl: String? = null) {
         asking?.cancel()
         askState.value = DownloadAsk(files, jpl, loading = true)
-        asking = viewModelScope.launch {
+        asking = scope.launch {
             askState.value = try {
                 val sized = files.map { app.downloader.sized(it) }
                 val network = app.getSystemService(ConnectivityManager::class.java)
@@ -524,14 +560,14 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     }
 
     fun cancel(list: List<Download>) {
-        viewModelScope.launch { list.forEach { app.downloads.cancel(it) } }
+        scope.launch { list.forEach { app.downloads.cancel(it) } }
     }
 
     /** "-ejpl" alone means DE441: another file is named in the line */
     fun useJpl(file: String) = change { it.copy(ephemeris = Ephemeris.Jpl(file)) }
 
     fun delete(path: String) {
-        viewModelScope.launch {
+        scope.launch {
             try {
                 withContext(Dispatchers.IO) { app.ephe.delete(path) }
             } catch (e: IOException) {
@@ -544,7 +580,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun import(uris: List<Uri>) {
         if (uris.isEmpty() || importState.value.active != null) return
         importState.value = ImportState(active = "")
-        viewModelScope.launch {
+        scope.launch {
             app.awaitEphe()
             for (uri in uris) {
                 val message = withContext(Dispatchers.IO) { importOne(uri) }
@@ -598,8 +634,8 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     private fun remember(line: String, typed: List<String>, result: SwetestResult, preset: ActivePreset?) {
         val at = System.currentTimeMillis()
         val zone = zone
-        viewModelScope.launch {
-            memory.insert(RunRow(line = line, at = at, millis = result.millis, exitCode = result.exitCode, presetName = preset?.name))
+        scope.launch {
+            memory.insert(RunRow(line = line, at = at, millis = result.millis, exitCode = result.exitCode, presetName = preset?.name, presetId = preset?.id, presetKey = preset?.key))
             memory.trimRuns(HISTORY_LIMIT)
             // a place or a moment is kept only when swetest took the line
             if (result.exitCode == 0) {
@@ -619,6 +655,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         private const val ZONE = "zone"
         private const val ACTIVE_PRESET_ID = "active_preset_id"
         private const val ACTIVE_PRESET_NAME = "active_preset_name"
+        private const val ACTIVE_PRESET_KEY = "active_preset_key"
         private const val ACTIVE_PRESET_LINE = "active_preset_line"
         private const val OPEN_CARD = "open_card"
         private const val LINE_OPEN = "line_open"

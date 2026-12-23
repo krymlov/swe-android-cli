@@ -115,6 +115,19 @@ object Catalog {
     fun isEvent(task: Task) = task is Task.SolarEclipse || task is Task.LunarEclipse || task is Task.Occultation ||
         task is Task.RiseSet || task is Task.MeridianTransit || task is Task.Heliacal
 
+    /**
+     * How many events (days for a rise or a transit) take about ten seconds: measured on 23.12.2026, one of them takes from
+     * 0.4 ms (a sunrise) to 0.5 s (a heliacal rising). [LINE_LIMIT] does not stop events, and a run cannot be stopped. Null = not an event.
+     */
+    fun eventLimit(task: Task): Int? = when (task) {
+        is Task.SolarEclipse -> if (task.local) 400 else 1000
+        is Task.LunarEclipse -> if (task.scope != LunarScope.Global) 1000 else 3000
+        is Task.Occultation -> if (task.local) 100 else 600
+        is Task.RiseSet, is Task.MeridianTransit -> if (target(task) == 'f') 1000 else 20_000
+        is Task.Heliacal -> 20
+        else -> null
+    }
+
     fun target(task: Task): Char? = when (task) {
         is Task.Occultation -> task.target
         is Task.RiseSet -> task.target

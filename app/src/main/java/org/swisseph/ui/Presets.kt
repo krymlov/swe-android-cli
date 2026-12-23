@@ -19,10 +19,11 @@ enum class PresetSet { Tropical, Sidereal, Transits }
  * A built-in preset: a line of swetest made for today and for the place of the device's region (21.12.2026, the author:
  * two sets, tropical and sidereal True Chitra, each of at most 20 practical ones — what Jagannatha Hora is opened for).
  *
+ * @param key its name in the history: never change one, a run would lose its preset. The title is in the language of the day
  * @param about what the command does, for the page of the output: `%1$s` the bodies, `%2$s` the body of `-d` or the Ascendant, `%3$s` the step
  * @param change what "only the changes" shows of its output first, null for a line whose output is short anyway
  */
-class Preset(@param:StringRes val title: Int, @param:StringRes val about: Int, val set: PresetSet, val change: Change? = null, val make: (Today) -> String) {
+class Preset(val key: String, @param:StringRes val title: Int, @param:StringRes val about: Int, val set: PresetSet, val change: Change? = null, val make: (Today) -> String) {
     /**
      * Whether [line] is what this preset makes on some day at [place]: nothing in it is changed. The day is looked for by the
      * date of the line, so a run of the history is known too. The ephemeris, which the app adds itself, does not count.
@@ -103,95 +104,95 @@ private const val LAST = 2050
 private const val SID = "-sid27 -true"
 
 private val TROPICAL = listOf(
-    Preset(R.string.preset_chart_now, R.string.about_chart, PresetSet.Tropical) { "swetest ${it.current()} -p0123456789t -fPZs -house${it.geo},P" },
-    Preset(R.string.preset_ascendants_today, R.string.about_ascendant, PresetSet.Tropical, Change.Lagna) {
+    Preset("chart_now", R.string.preset_chart_now, R.string.about_chart, PresetSet.Tropical) { "swetest ${it.current()} -p0123456789t -fPZs -house${it.geo},P" },
+    Preset("ascendants_today", R.string.preset_ascendants_today, R.string.about_ascendant, PresetSet.Tropical, Change.Lagna) {
         "swetest ${it.midnight(it.date)} -p0 -fTPZ -n289 -s5m -house${it.geo},P -g"
     },
-    Preset(R.string.preset_moon_signs_month, R.string.about_month, PresetSet.Tropical, Change.Sign) {
+    Preset("moon_signs_month", R.string.preset_moon_signs_month, R.string.about_month, PresetSet.Tropical, Change.Sign) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_moon_nakshatras_month, R.string.about_month, PresetSet.Tropical, Change.Nakshatra) {
+    Preset("moon_nakshatras_month", R.string.preset_moon_nakshatras_month, R.string.about_month, PresetSet.Tropical, Change.Nakshatra) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_tithis_month, R.string.about_difference_month, PresetSet.Tropical, Change.Tithi) {
+    Preset("tithis_month", R.string.preset_tithis_month, R.string.about_difference_month, PresetSet.Tropical, Change.Tithi) {
         "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_karanas_month, R.string.about_difference_month, PresetSet.Tropical, Change.Karana) {
+    Preset("karanas_month", R.string.preset_karanas_month, R.string.about_difference_month, PresetSet.Tropical, Change.Karana) {
         "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_yogas_month, R.string.about_month, PresetSet.Tropical, Change.Yoga) {
+    Preset("yogas_month", R.string.preset_yogas_month, R.string.about_month, PresetSet.Tropical, Change.Yoga) {
         "swetest ${it.midnight(it.monthStart)} -p01 -fTPl -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_moon_phases_year, R.string.about_difference_year, PresetSet.Tropical, Change.Phase) {
+    Preset("moon_phases_year", R.string.preset_moon_phases_year, R.string.about_difference_year, PresetSet.Tropical, Change.Phase) {
         "swetest ${it.midnight(LocalDate.of(it.year, 1, 1))} -p1 -d0 -fTPl -n${(it.daysFrom(it.year, it.year + 1) - 1) * 12 + 1} -s120m -g"
     },
-    Preset(R.string.preset_sun_signs_year, R.string.about_year, PresetSet.Tropical, Change.Sign) {
+    Preset("sun_signs_year", R.string.preset_sun_signs_year, R.string.about_year, PresetSet.Tropical, Change.Sign) {
         "swetest -b1.1.${it.year} -ut0:00 -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} -g"
     },
-    Preset(R.string.preset_planet_signs_3y, R.string.about_years_3, PresetSet.Tropical, Change.Sign) {
+    Preset("planet_signs_3y", R.string.preset_planet_signs_3y, R.string.about_years_3, PresetSet.Tropical, Change.Sign) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p023456789t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
-    Preset(R.string.preset_retrograde_3y, R.string.about_speed, PresetSet.Tropical, Change.Motion) {
+    Preset("retrograde_3y", R.string.preset_retrograde_3y, R.string.about_speed, PresetSet.Tropical, Change.Motion) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456789 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
-    Preset(R.string.preset_graha_nakshatras_2y, R.string.about_years_2, PresetSet.Tropical, Change.Nakshatra) {
+    Preset("graha_nakshatras_2y", R.string.preset_graha_nakshatras_2y, R.string.about_years_2, PresetSet.Tropical, Change.Nakshatra) {
         "swetest -b1.1.${it.year} -ut0:00 -p023456789t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} -g"
     },
-    Preset(R.string.preset_padas_2y, R.string.about_years_2, PresetSet.Tropical, Change.Pada) {
+    Preset("padas_2y", R.string.preset_padas_2y, R.string.about_years_2, PresetSet.Tropical, Change.Pada) {
         "swetest -b1.1.${it.year} -ut0:00 -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} -g"
     },
-    Preset(R.string.preset_sun_rise_month, R.string.about_rise, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_moon_rise_month, R.string.about_rise, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_noon_month, R.string.about_meridian, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
-    Preset(R.string.preset_solar_eclipses_3y, R.string.about_solar_eclipses, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
-    Preset(R.string.preset_lunar_eclipses_3y, R.string.about_lunar_eclipses, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
-    Preset(R.string.preset_solar_eclipses_here, R.string.about_solar_eclipses_here, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
+    Preset("sun_rise_month", R.string.preset_sun_rise_month, R.string.about_rise, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset("moon_rise_month", R.string.preset_moon_rise_month, R.string.about_rise, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset("noon_month", R.string.preset_noon_month, R.string.about_meridian, PresetSet.Tropical) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
+    Preset("solar_eclipses_3y", R.string.preset_solar_eclipses_3y, R.string.about_solar_eclipses, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
+    Preset("lunar_eclipses_3y", R.string.preset_lunar_eclipses_3y, R.string.about_lunar_eclipses, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
+    Preset("solar_eclipses_here", R.string.preset_solar_eclipses_here, R.string.about_solar_eclipses_here, PresetSet.Tropical) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
 )
 
 private val SIDEREAL = listOf(
-    Preset(R.string.preset_chart_now_sidereal, R.string.about_chart_sidereal, PresetSet.Sidereal) { "swetest ${it.current()} -p0123456t -fPZs -house${it.geo},W $SID" },
-    Preset(R.string.preset_lagnas_today, R.string.about_ascendant, PresetSet.Sidereal, Change.Lagna) {
+    Preset("chart_now_sidereal", R.string.preset_chart_now_sidereal, R.string.about_chart_sidereal, PresetSet.Sidereal) { "swetest ${it.current()} -p0123456t -fPZs -house${it.geo},W $SID" },
+    Preset("lagnas_today", R.string.preset_lagnas_today, R.string.about_ascendant, PresetSet.Sidereal, Change.Lagna) {
         "swetest ${it.midnight(it.date)} -p0 -fTPZ -n289 -s5m -house${it.geo},W $SID -g"
     },
-    Preset(R.string.preset_moon_signs_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Sign) {
+    Preset("moon_signs_month_sidereal", R.string.preset_moon_signs_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Sign) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m $SID -g"
     },
-    Preset(R.string.preset_moon_nakshatras_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Nakshatra) {
+    Preset("moon_nakshatras_month_sidereal", R.string.preset_moon_nakshatras_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Nakshatra) {
         "swetest ${it.midnight(it.monthStart)} -p1 -fTPZ -n${it.monthHours} -s60m $SID -g"
     },
-    Preset(R.string.preset_tithis_month_sidereal, R.string.about_difference_month, PresetSet.Sidereal, Change.Tithi) {
+    Preset("tithis_month_sidereal", R.string.preset_tithis_month_sidereal, R.string.about_difference_month, PresetSet.Sidereal, Change.Tithi) {
         "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_karanas_month_sidereal, R.string.about_difference_month, PresetSet.Sidereal, Change.Karana) {
+    Preset("karanas_month_sidereal", R.string.preset_karanas_month_sidereal, R.string.about_difference_month, PresetSet.Sidereal, Change.Karana) {
         "swetest ${it.midnight(it.monthStart)} -p1 -d0 -fTPl -n${it.monthHours} -s60m -g"
     },
-    Preset(R.string.preset_yogas_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Yoga) {
+    Preset("yogas_month_sidereal", R.string.preset_yogas_month_sidereal, R.string.about_month, PresetSet.Sidereal, Change.Yoga) {
         "swetest ${it.midnight(it.monthStart)} -p01 -fTPl -n${it.monthHours} -s60m $SID -g"
     },
-    Preset(R.string.preset_moon_phases_year_sidereal, R.string.about_difference_year, PresetSet.Sidereal, Change.Phase) {
+    Preset("moon_phases_year_sidereal", R.string.preset_moon_phases_year_sidereal, R.string.about_difference_year, PresetSet.Sidereal, Change.Phase) {
         "swetest ${it.midnight(LocalDate.of(it.year, 1, 1))} -p1 -d0 -fTPl -n${(it.daysFrom(it.year, it.year + 1) - 1) * 12 + 1} -s120m $SID -g"
     },
-    Preset(R.string.preset_sankranti_year_sidereal, R.string.about_year, PresetSet.Sidereal, Change.Sign) {
+    Preset("sankranti_year_sidereal", R.string.preset_sankranti_year_sidereal, R.string.about_year, PresetSet.Sidereal, Change.Sign) {
         "swetest -b1.1.${it.year} -ut0:00 -p0 -fTPZ -n${it.daysFrom(it.year, it.year + 1)} $SID -g"
     },
-    Preset(R.string.preset_graha_signs_3y_sidereal, R.string.about_years_3, PresetSet.Sidereal, Change.Sign) {
+    Preset("graha_signs_3y_sidereal", R.string.preset_graha_signs_3y_sidereal, R.string.about_years_3, PresetSet.Sidereal, Change.Sign) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p023456t -fTPZ -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_retrograde_3y_sidereal, R.string.about_speed, PresetSet.Sidereal, Change.Motion) {
+    Preset("retrograde_3y_sidereal", R.string.preset_retrograde_3y_sidereal, R.string.about_speed, PresetSet.Sidereal, Change.Motion) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPs -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
-    Preset(R.string.preset_graha_nakshatras_2y_sidereal, R.string.about_years_2, PresetSet.Sidereal, Change.Nakshatra) {
+    Preset("graha_nakshatras_2y_sidereal", R.string.preset_graha_nakshatras_2y_sidereal, R.string.about_years_2, PresetSet.Sidereal, Change.Nakshatra) {
         "swetest -b1.1.${it.year} -ut0:00 -p023456t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_padas_2y_sidereal, R.string.about_years_2, PresetSet.Sidereal, Change.Pada) {
+    Preset("padas_2y_sidereal", R.string.preset_padas_2y_sidereal, R.string.about_years_2, PresetSet.Sidereal, Change.Pada) {
         "swetest -b1.1.${it.year} -ut0:00 -p56t -fTPZ -n${it.daysFrom(it.year, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_sun_rise_month_sidereal, R.string.about_rise, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_moon_rise_month_sidereal, R.string.about_rise, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
-    Preset(R.string.preset_noon_month_sidereal, R.string.about_meridian, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
-    Preset(R.string.preset_solar_eclipses_3y_sidereal, R.string.about_solar_eclipses, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
-    Preset(R.string.preset_lunar_eclipses_3y_sidereal, R.string.about_lunar_eclipses, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
-    Preset(R.string.preset_solar_eclipses_here_sidereal, R.string.about_solar_eclipses_here, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
+    Preset("sun_rise_month_sidereal", R.string.preset_sun_rise_month_sidereal, R.string.about_rise, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p0 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset("moon_rise_month_sidereal", R.string.preset_moon_rise_month_sidereal, R.string.about_rise, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -rise -p1 -n${it.monthDays} ${it.geopos} ${it.atmosphere}" },
+    Preset("noon_month_sidereal", R.string.preset_noon_month_sidereal, R.string.about_meridian, PresetSet.Sidereal) { "swetest ${it.midnight(it.monthStart)} -metr -p0 -n${it.monthDays} ${it.geopos}" },
+    Preset("solar_eclipses_3y_sidereal", R.string.preset_solar_eclipses_3y_sidereal, R.string.about_solar_eclipses, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -n8" },
+    Preset("lunar_eclipses_3y_sidereal", R.string.preset_lunar_eclipses_3y_sidereal, R.string.about_lunar_eclipses, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -lunecl -n8" },
+    Preset("solar_eclipses_here_sidereal", R.string.preset_solar_eclipses_here_sidereal, R.string.about_solar_eclipses_here, PresetSet.Sidereal) { "swetest -b1.1.${it.year - 1} -solecl -local -n3 ${it.geopos}" },
 )
 
 /**
@@ -200,69 +201,69 @@ private val SIDEREAL = listOf(
  */
 private val TRANSITS = listOf(
     // Tropical transits
-    Preset(R.string.preset_jupiter_saturn, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("jupiter_saturn", R.string.preset_jupiter_saturn, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 -g"
     },
-    Preset(R.string.preset_saturn_nodes, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("saturn_nodes", R.string.preset_saturn_nodes, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -dt -fTPls -n${it.century(5)} -s5 -g"
     },
-    Preset(R.string.preset_jupiter_nodes, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("jupiter_nodes", R.string.preset_jupiter_nodes, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p5 -dt -fTPls -n${it.century(3)} -s3 -g"
     },
-    Preset(R.string.preset_same_sign, R.string.about_years_30, PresetSet.Transits, Change.SameSign) {
+    Preset("same_sign", R.string.preset_same_sign, R.string.about_years_30, PresetSet.Transits, Change.SameSign) {
         "swetest -b1.1.${it.past} -ut0:00 -p56t -fTPZ -n${it.decades(10)} -s10 -g"
     },
-    Preset(R.string.preset_sun_transits_3y, R.string.about_difference_years_3, PresetSet.Transits, Change.Conjunction) {
+    Preset("sun_transits_3y", R.string.preset_sun_transits_3y, R.string.about_difference_years_3, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456t -d0 -fTPls -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
-    Preset(R.string.preset_saturn_drishti_3y, R.string.about_difference_years_3, PresetSet.Transits, Change.Drishti) {
+    Preset("saturn_drishti_3y", R.string.preset_saturn_drishti_3y, R.string.about_difference_years_3, PresetSet.Transits, Change.Drishti) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p02345t -d6 -fTPl -n${it.daysFrom(it.year - 1, it.year + 2)} -g"
     },
-    Preset(R.string.preset_combustion, R.string.about_difference_years_6, PresetSet.Transits, Change.Combustion) {
+    Preset("combustion", R.string.preset_combustion, R.string.about_difference_years_6, PresetSet.Transits, Change.Combustion) {
         "swetest -b1.1.${it.year - 4} -ut0:00 -p23456 -d0 -fTPls -n${it.daysFrom(it.year - 4, it.year + 2)} -g"
     },
-    Preset(R.string.preset_war_3y, R.string.about_latitudes, PresetSet.Transits, Change.War) {
+    Preset("war_3y", R.string.preset_war_3y, R.string.about_latitudes, PresetSet.Transits, Change.War) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPlb -n${it.daysFrom(it.year - 1, it.year + 2) * 2 - 1} -s720m -g"
     },
-    Preset(R.string.preset_exchange, R.string.about_years_10, PresetSet.Transits, Change.Exchange) {
+    Preset("exchange", R.string.preset_exchange, R.string.about_years_10, PresetSet.Transits, Change.Exchange) {
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} -g"
     },
-    Preset(R.string.preset_stellium, R.string.about_century, PresetSet.Transits, Change.Stellium) {
+    Preset("stellium", R.string.preset_stellium, R.string.about_century, PresetSet.Transits, Change.Stellium) {
         "swetest -b1.1.$FIRST -ut0:00 -p023456t -fTPl -n${it.century(2)} -s2 -g -hor"
     },
-    Preset(R.string.preset_obliquity_today, R.string.about_obliquity, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -po -fPTL" },
+    Preset("obliquity_today", R.string.preset_obliquity_today, R.string.about_obliquity, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -po -fPTL" },
     // Sidereal transits
-    Preset(R.string.preset_jupiter_saturn_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("jupiter_saturn_sidereal", R.string.preset_jupiter_saturn_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -d5 -fTPls -n${it.century(10)} -s10 $SID -g"
     },
-    Preset(R.string.preset_saturn_nodes_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("saturn_nodes_sidereal", R.string.preset_saturn_nodes_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p6 -dt -fTPls -n${it.century(5)} -s5 $SID -g"
     },
-    Preset(R.string.preset_jupiter_nodes_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
+    Preset("jupiter_nodes_sidereal", R.string.preset_jupiter_nodes_sidereal, R.string.about_difference_century, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.$FIRST -ut0:00 -p5 -dt -fTPls -n${it.century(3)} -s3 $SID -g"
     },
-    Preset(R.string.preset_same_sign_sidereal, R.string.about_years_30, PresetSet.Transits, Change.SameSign) {
+    Preset("same_sign_sidereal", R.string.preset_same_sign_sidereal, R.string.about_years_30, PresetSet.Transits, Change.SameSign) {
         "swetest -b1.1.${it.past} -ut0:00 -p56t -fTPZ -n${it.decades(10)} -s10 $SID -g"
     },
-    Preset(R.string.preset_sun_transits_3y_sidereal, R.string.about_difference_years_3, PresetSet.Transits, Change.Conjunction) {
+    Preset("sun_transits_3y_sidereal", R.string.preset_sun_transits_3y_sidereal, R.string.about_difference_years_3, PresetSet.Transits, Change.Conjunction) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456t -d0 -fTPls -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_saturn_drishti_3y_sidereal, R.string.about_difference_years_3, PresetSet.Transits, Change.Drishti) {
+    Preset("saturn_drishti_3y_sidereal", R.string.preset_saturn_drishti_3y_sidereal, R.string.about_difference_years_3, PresetSet.Transits, Change.Drishti) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p02345t -d6 -fTPl -n${it.daysFrom(it.year - 1, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_combustion_sidereal, R.string.about_difference_years_6, PresetSet.Transits, Change.Combustion) {
+    Preset("combustion_sidereal", R.string.preset_combustion_sidereal, R.string.about_difference_years_6, PresetSet.Transits, Change.Combustion) {
         "swetest -b1.1.${it.year - 4} -ut0:00 -p23456 -d0 -fTPls -n${it.daysFrom(it.year - 4, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_war_3y_sidereal, R.string.about_latitudes, PresetSet.Transits, Change.War) {
+    Preset("war_3y_sidereal", R.string.preset_war_3y_sidereal, R.string.about_latitudes, PresetSet.Transits, Change.War) {
         "swetest -b1.1.${it.year - 1} -ut0:00 -p23456 -fTPlb -n${it.daysFrom(it.year - 1, it.year + 2) * 2 - 1} -s720m $SID -g"
     },
-    Preset(R.string.preset_exchange_sidereal, R.string.about_years_10, PresetSet.Transits, Change.Exchange) {
+    Preset("exchange_sidereal", R.string.preset_exchange_sidereal, R.string.about_years_10, PresetSet.Transits, Change.Exchange) {
         "swetest -b1.1.${it.year - 8} -ut0:00 -p023456 -fTPl -n${it.daysFrom(it.year - 8, it.year + 2)} $SID -g"
     },
-    Preset(R.string.preset_stellium_sidereal, R.string.about_century, PresetSet.Transits, Change.Stellium) {
+    Preset("stellium_sidereal", R.string.preset_stellium_sidereal, R.string.about_century, PresetSet.Transits, Change.Stellium) {
         "swetest -b1.1.$FIRST -ut0:00 -p023456t -fTPl -n${it.century(2)} -s2 $SID -g -hor"
     },
-    Preset(R.string.preset_ayanamsa_today, R.string.about_ayanamsa, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
+    Preset("ayanamsa_today", R.string.preset_ayanamsa_today, R.string.about_ayanamsa, PresetSet.Transits) { "swetest -b${it.date.dayOfMonth}.${it.date.monthValue}.${it.year} -ut0:00 -pb -fPTL -sid27" },
 )
 
 /** sidereal first: the app is mostly opened for Jyotisha */

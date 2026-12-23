@@ -42,6 +42,7 @@
     <string name="copy_too_large">The output is too large for the clipboard: save it to a file</string>
     <string name="saved">Saved</string>
     <string name="save_failed">Could not save</string>
+    <string name="storage_failed">Storage error: %1$s. What you did last may not have been saved.</string>
     <string name="no_app">No app for this action on the device</string>
     <string name="ephe_preparing">Unpacking the ephemeris files…</string>
     <string name="ephe_failed">The ephemeris files could not be unpacked: %1$s. Until this is solved swetest uses the less precise Moshier ephemeris.</string>
@@ -219,6 +220,7 @@
     <string name="note_MissingFile">No file %1$s: swetest uses Moshier there</string>
     <string name="note_OutsideMoshier">Outside 3000 BC – 3000 AD Moshier is not precise</string>
     <string name="note_LineLimit">swetest stops after %1$s lines</string>
+    <string name="note_ManyEvents">-n%1$s: this may take a long time, and a started command cannot be stopped</string>
     <string name="note_SkippedBody">Not computed for this observer: %1$s</string>
     <string name="note_LatNotConverted">LAT converts the time only in events</string>
     <string name="note_LmtReadAsUt">Events read LMT and LAT as UT</string>
