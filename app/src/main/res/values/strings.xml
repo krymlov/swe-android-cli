@@ -233,6 +233,7 @@
     <string name="note_RelationInList">%1$s is both in the list and the second body</string>
     <string name="note_MonthOverflow">A day past the 28th runs over into the next month</string>
     <string name="note_FrameWithSidereal">J2000 or ICRS with a sidereal zodiac</string>
+    <string name="note_SiderealElements">Only the position is sidereal: the elements of the orbit stay as they are</string>
     <string name="note_ConflictKept">A later option wins over %1$s</string>
     <string name="note_RawDate">swetest reads the date %1$s in its own way</string>
     <string name="note_NoDate">Choose a date</string>
@@ -410,7 +411,7 @@
     <string name="ay_all">All ayanamsas…</string>
     <string name="ay_hint">The value of the ayanamsa for each moment.</string>
     <string name="astpos_lon">Longitude, °</string>
-    <string name="astpos_orb">Orb, °</string>
+    <string name="astpos_orb">Orb, ° (up to 1)</string>
     <string name="aa_year">Year</string>
     <string name="aa_hint">Date, bodies, columns and DE200 are built into the test.</string>
     <string name="help_all">All</string>

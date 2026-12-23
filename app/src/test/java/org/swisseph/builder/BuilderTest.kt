@@ -304,6 +304,20 @@ class BuilderTest {
         for (line in listOf("-lunecl -how", "-hev1 -p3", "-astpos30,1")) assertEquals(line, false to false, acts(line))
     }
 
+    /** 23.12.2026: `-sid` acts on the position beside the elements of the orbit, not on them; a card must not take it away */
+    @Test
+    fun theOrbitalElementsKeepTheirZodiac() {
+        for (sid in listOf("-sid1", "-sidt027", "-sidsp1", "-sidudef2451545,25")) {
+            val c = Rules.check(state("-b1.1.2027 -p4 -orbel $sid"))
+            assertTrue(sid, sid in Writer.write(c.state))
+            assertEquals(sid, setOf(Note.Code.SiderealElements), c.notes.map { it.code }.toSet())
+            assertTrue(sid, c.runnable)
+            assertTrue(sid, Card.Zodiac in Cards.of(c.state))
+        }
+        assertEquals(emptySet<Note.Code>(), notes("-b1.1.2027 -p4 -orbel"))
+        assertFalse(Note.Code.SiderealElements in notes("-b1.1.2027 -p4 -sid1"))
+    }
+
     /** 1e300 as a day kills the process: `%f` into 256 bytes of the library */
     @Test
     fun aWildDayIsAnError() {

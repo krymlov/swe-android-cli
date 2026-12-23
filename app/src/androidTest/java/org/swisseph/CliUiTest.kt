@@ -302,6 +302,26 @@ class CliUiTest {
         shows("annular solar| 6.02.2027|  18: 1:38.4|")
     }
 
+    /** 23.12.2026: swetest ignores an orb wider than 1 degree, so the card does not give one */
+    @Test
+    fun theOrbOfTheAsteroidsEndsAtOneDegree() {
+        type("-b1.1.2027 -astpos30,0.9")
+        openCard(R.string.card_event)
+        val more = hasContentDescription(rule.activity.getString(R.string.value_more, text(R.string.astpos_orb)))
+        pressForLine(more)
+        effectiveShows("-astpos30,1")
+        rule.onNode(more).performScrollTo().performClick()
+        rule.waitForIdle()
+        effectiveShows("-astpos30,1")
+        rule.onNode(hasContentDescription(rule.activity.getString(R.string.value_change, text(R.string.astpos_orb)), substring = true)).performScrollTo().performClick()
+        write("value", "1.5")
+        rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+        shows(text(R.string.dialog_bad))
+        write("value", "0,25")
+        rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+        effectiveShows("-astpos30,0.25")
+    }
+
     /** an error does not run: Run opens the card that can settle it */
     @Test
     fun runOnAnErrorOpensItsCard() {

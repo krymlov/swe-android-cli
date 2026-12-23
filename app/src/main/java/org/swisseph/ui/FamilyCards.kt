@@ -262,7 +262,7 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
             }, { set { (it as Task.AsteroidsNear).copy(longitude = (t.longitude + 1) % 360) } }) { dialog = "lon" }
             Stepper(stringResource(R.string.astpos_orb), Writer.num(t.orb), {
                 set { (it as Task.AsteroidsNear).copy(orb = maxOf(0.1, Math.round((t.orb - 0.1) * 10) / 10.0)) }
-            }, { set { (it as Task.AsteroidsNear).copy(orb = Math.round((t.orb + 0.1) * 10) / 10.0) } }) { dialog = "orb" }
+            }, { set { (it as Task.AsteroidsNear).copy(orb = minOf(Catalog.MAX_ORB, Math.round((t.orb + 0.1) * 10) / 10.0)) } }) { dialog = "orb" }
         }
         is Task.AaTest -> {
             Label(stringResource(R.string.aa_year))
@@ -280,7 +280,7 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
             if (t == null) dialog = null else ValueDialog(
                 stringResource(if (dialog == "lon") R.string.astpos_lon else R.string.astpos_orb),
                 Writer.num(if (dialog == "lon") t.longitude else t.orb), null,
-                read = { it.trim().replace(',', '.').toDoubleOrNull()?.takeIf { d -> d.isFinite() && d >= 0 } },
+                read = { it.trim().replace(',', '.').toDoubleOrNull()?.takeIf { d -> d.isFinite() && d >= 0 && (dialog == "lon" || d <= Catalog.MAX_ORB) } },
                 onDone = { d ->
                     val which = dialog
                     dialog = null

@@ -107,7 +107,7 @@ object Cards {
         Code.LmtHeader, Code.LmtWithoutHeader -> Card.Layout
         Code.NeedsFile -> Card.Ephemeris
         Code.BadHouseSystem -> Card.Houses
-        Code.BadAyanamsa -> Card.Zodiac
+        Code.BadAyanamsa, Code.SiderealElements -> Card.Zodiac
         Code.FrameWithSidereal -> Card.Precision
         Code.HinduDisc, Code.BadTarget, Code.BadHeliacalEvent -> Card.Event
         Code.DroppedPart, Code.ConflictKept, Code.IllegalOption -> Card.Text

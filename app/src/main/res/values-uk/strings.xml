@@ -225,6 +225,7 @@
     <string name="note_RelationInList">%1$s і в списку, і друге тіло</string>
     <string name="note_MonthOverflow">День після 28-го переходить у наступний місяць</string>
     <string name="note_FrameWithSidereal">J2000 чи ICRS із сидеричним зодіаком</string>
+    <string name="note_SiderealElements">Сидеричне лише положення: елементи орбіти не змінюються</string>
     <string name="note_ConflictKept">Пізніший ключ перемагає %1$s</string>
     <string name="note_RawDate">swetest читає дату %1$s по-своєму</string>
     <string name="note_NoDate">Оберіть дату</string>
@@ -400,7 +401,7 @@
     <string name="ay_all">Усі айанамші…</string>
     <string name="ay_hint">Значення айанамші на кожен момент.</string>
     <string name="astpos_lon">Довгота, °</string>
-    <string name="astpos_orb">Орб, °</string>
+    <string name="astpos_orb">Орб, ° (до 1)</string>
     <string name="aa_year">Рік</string>
     <string name="aa_hint">Дата, тіла, стовпці й DE200 вбудовані в тест.</string>
     <string name="help_all">Уся</string>

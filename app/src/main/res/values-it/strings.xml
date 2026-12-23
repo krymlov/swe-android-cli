@@ -225,6 +225,7 @@
     <string name="note_RelationInList">%1$s è sia nell\'elenco sia il secondo corpo</string>
     <string name="note_MonthOverflow">Un giorno dopo il 28 passa al mese successivo</string>
     <string name="note_FrameWithSidereal">J2000 o ICRS con uno zodiaco siderale</string>
+    <string name="note_SiderealElements">Solo la posizione è siderale: gli elementi dell\'orbita non cambiano</string>
     <string name="note_ConflictKept">Un\'opzione successiva prevale su %1$s</string>
     <string name="note_RawDate">swetest legge la data %1$s a modo suo</string>
     <string name="note_NoDate">Scegli una data</string>
@@ -402,7 +403,7 @@
     <string name="ay_all">Tutte le ayanamsa…</string>
     <string name="ay_hint">Il valore dell\'ayanamsa per ogni momento.</string>
     <string name="astpos_lon">Longitudine, °</string>
-    <string name="astpos_orb">Orbita di tolleranza, °</string>
+    <string name="astpos_orb">Orbita di tolleranza, ° (fino a 1)</string>
     <string name="aa_year">Anno</string>
     <string name="aa_hint">Data, corpi, colonne e DE200 sono incorporati nel test.</string>
     <string name="help_all">Tutto</string>

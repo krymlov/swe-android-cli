@@ -68,6 +68,9 @@ object Catalog {
     /** `-hevN` */
     val HELIACAL_EVENTS = 0..4
 
+    /** `-astposD,orb`: `swetest` ignores a wider orb and takes 0.5 */
+    const val MAX_ORB = 1.0
+
     /** `-testaaNN` */
     val AA_TESTS = mapOf(95 to 2449975.5, 96 to 2450442.5, 97 to 2450482.5)
     const val AA_COLUMNS = "PADRu"
@@ -96,7 +99,7 @@ object Catalog {
             Part.Ephemeris, Part.Corrections, Part.Speed, Part.Columns, Part.Layout, Part.Atmosphere,
         )
         is Task.OrbitalElements -> setOf(
-            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Observer, Part.Ephemeris, Part.Corrections,
+            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Observer, Part.Zodiac, Part.Ephemeris, Part.Corrections,
             Part.Layout,
         )
         is Task.Ayanamsa -> setOf(Part.Moment, Part.Steps, Part.StepSize, Part.Ephemeris, Part.Corrections, Part.Columns, Part.Layout)

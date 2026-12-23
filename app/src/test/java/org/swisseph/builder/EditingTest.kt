@@ -144,7 +144,7 @@ class EditingTest {
         for (line in listOf(
             "-b1.1.2000 -solecl -total -central -local -bwd -n3 -geopos10,50,0",
             "-b1.1.2000 -lunecl -penumbral -how -geopos10,50,0",
-            "-b1.1.2000 -lmt12 -solecl -geopos10,50,0 -g|", "-b1.1.2000 -p4 -orbel -hor -roundsec -ep -g;",
+            "-b1.1.2000 -lmt12 -solecl -geopos10,50,0 -g|", "-b1.1.2000 -p4 -orbel -sid1 -hor -roundsec -ep -g;",
             "-b1.1.2000 -occult -p4 -partial -local -geopos10,50,0",
             "-b1.1.2000 -rise -p0 -hindu -discbottom -geopos10,50,0 -at1000,10,40,0",
             "-b1.1.2000 -rise -p1 -disccenter -norefrac -geopos10,50,0",

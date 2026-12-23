@@ -16,7 +16,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
         MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
-        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
+        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse,
@@ -236,6 +236,7 @@ object Rules {
         }
 
         // the zodiac
+        if (task is Task.OrbitalElements && s.zodiac != Zodiac.Tropical) warn(Note.Code.SiderealElements)
         when (val z = s.zodiac) {
             is Zodiac.Sidereal -> {
                 if (z.mode !in 0 until Catalog.AYANAMSAS) error(Note.Code.BadAyanamsa, z.mode.toString())

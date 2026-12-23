@@ -296,8 +296,8 @@ object Parser {
                     val x1 = sc.dbl()
                     val x2 = if (x1 != null && sc.lit(',')) sc.dbl() else null
                     if (x1 != null && x1 >= 0 && x1 < 360) astpos = x1
-                    if (x2 != null && x2 >= 0 && x2 <= 1) orb = x2
-                    misreadUnless(x1 != null && x1 >= 0 && x1 < 360 && sc.rest().isEmpty() && (x2 == null || x2 in 0.0..1.0), a, "-astpos")
+                    if (x2 != null && x2 >= 0 && x2 <= Catalog.MAX_ORB) orb = x2
+                    misreadUnless(x1 != null && x1 >= 0 && x1 < 360 && sc.rest().isEmpty() && (x2 == null || x2 in 0.0..Catalog.MAX_ORB), a, "-astpos")
                 }
                 a == "-orbel" -> orbel = true
                 a == "-bwd" -> backward = true
