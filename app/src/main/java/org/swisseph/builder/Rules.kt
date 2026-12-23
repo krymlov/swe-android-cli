@@ -16,7 +16,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
         MissingFile, AsteroidFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
-        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate, SecondBodyIsZero,
+        JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, SiderealGates, ConflictKept, RawDate, SecondBodyIsZero,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadHouseMethod, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier,
@@ -251,6 +251,8 @@ object Rules {
 
         // the zodiac
         if (task is Task.OrbitalElements && s.zodiac != Zodiac.Tropical) warn(Note.Code.SiderealElements)
+        // swetest takes the gate from the longitude it prints; the wheel of Human Design is tropical
+        if (task is Task.Positions && s.zodiac != Zodiac.Tropical && s.output.columns.any { it in Catalog.COLUMNS_GATES }) warn(Note.Code.SiderealGates)
         when (val z = s.zodiac) {
             is Zodiac.Sidereal -> {
                 if (z.mode !in 0 until Catalog.AYANAMSAS) error(Note.Code.BadAyanamsa, z.mode.toString())

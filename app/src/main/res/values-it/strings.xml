@@ -188,6 +188,7 @@
     <string name="colgroup_vector">Vettori</string>
     <string name="colgroup_orbit">Nodi e apsidi</string>
     <string name="colgroup_phase">Fase e luminosità</string>
+    <string name="colgroup_gates">Human Design</string>
     <string name="layout_header">Intestazione</string>
     <string name="header_first">Una volta</string>
     <string name="header_never">Mai</string>
@@ -230,6 +231,7 @@
     <string name="note_MonthOverflow">Un giorno dopo il 28 passa al mese successivo</string>
     <string name="note_FrameWithSidereal">J2000 o ICRS con uno zodiaco siderale</string>
     <string name="note_SiderealElements">Solo la posizione è siderale: gli elementi dell\'orbita non cambiano</string>
+    <string name="note_SiderealGates">Lo Human Design conta le porte nello zodiaco tropicale: qui seguono la longitudine siderale e sono diverse</string>
     <string name="note_ConflictKept">Un\'opzione successiva prevale su %1$s</string>
     <string name="note_RawDate">swetest legge la data %1$s a modo suo</string>
     <string name="note_NoDate">Scegli una data</string>
@@ -359,6 +361,8 @@
         <item>Elongazione</item>
         <item>Diametro apparente</item>
         <item>Magnitudine</item>
+        <item>Porta e linea</item>
+        <item>Porta e linea con percentuale</item>
     </string-array>
 
     <!-- stage 5: the other tasks -->

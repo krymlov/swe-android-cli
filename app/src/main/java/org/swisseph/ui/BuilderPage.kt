@@ -461,6 +461,7 @@ private fun noteText(n: Note): String? {
         Note.Code.MonthOverflow -> R.string.note_MonthOverflow
         Note.Code.FrameWithSidereal -> R.string.note_FrameWithSidereal
         Note.Code.SiderealElements -> R.string.note_SiderealElements
+        Note.Code.SiderealGates -> R.string.note_SiderealGates
         Note.Code.ConflictKept -> R.string.note_ConflictKept
         Note.Code.RawDate -> R.string.note_RawDate
         Note.Code.NoDate -> R.string.note_NoDate

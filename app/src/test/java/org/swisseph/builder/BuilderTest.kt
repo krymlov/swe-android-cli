@@ -349,6 +349,21 @@ class BuilderTest {
         assertFalse(Note.Code.SiderealElements in notes("-b1.1.2027 -p4 -sid1"))
     }
 
+    /** 24.12.2026: `v` and `V` print the gates of Human Design; swetest takes them from the sidereal longitude after `-sid` */
+    @Test
+    fun theGatesAreColumns() {
+        val p = Parser.parse("-b1.1.2000 -ut12 -p4 -fPlvV")
+        assertEquals(emptyList<Issue>(), p.issues)
+        assertEquals("PlvV", p.state.output.columns)
+        assertEquals(emptySet<Note.Code>(), notes("-b1.1.2000 -ut12 -p4 -fPlvV"))
+        for (sid in listOf("-sid1", "-sidt027", "-sidudef2451545,25")) {
+            val c = Rules.check(state("-b1.1.2000 -ut12 -p4 -fPV $sid"))
+            assertEquals(sid, setOf(Note.Code.SiderealGates), c.notes.map { it.code }.toSet())
+            assertTrue(sid, c.runnable)
+        }
+        assertFalse(Note.Code.SiderealGates in notes("-b1.1.2000 -ut12 -p4 -fPl -sid1"))
+    }
+
     /** 1e300 as a day kills the process: `%f` into 256 bytes of the library */
     @Test
     fun aWildDayIsAnError() {

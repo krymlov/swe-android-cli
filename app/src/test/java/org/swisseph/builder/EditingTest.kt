@@ -109,6 +109,8 @@ class EditingTest {
         for (c in Catalog.COLUMNS) if (c != 'Q') assertNotNull("$c", ColumnList.SAMPLES["$c"])
         assertEquals("Mars           ,  0.7756740", ColumnList.sample("Ps", ","))
         assertNull(ColumnList.sample("Pss", null))
+        assertEquals("Mars            30.4 30.4 69%", ColumnList.sample("PvV", null))
+        assertEquals("PVv", ColumnList.move("PvV", 1, 1))
     }
 
     @Test

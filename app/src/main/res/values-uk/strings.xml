@@ -188,6 +188,7 @@
     <string name="colgroup_vector">Вектори</string>
     <string name="colgroup_orbit">Вузли й апсиди</string>
     <string name="colgroup_phase">Фаза й яскравість</string>
+    <string name="colgroup_gates">Human Design</string>
     <string name="layout_header">Заголовок</string>
     <string name="header_first">Один раз</string>
     <string name="header_never">Без нього</string>
@@ -230,6 +231,7 @@
     <string name="note_MonthOverflow">День після 28-го переходить у наступний місяць</string>
     <string name="note_FrameWithSidereal">J2000 чи ICRS із сидеричним зодіаком</string>
     <string name="note_SiderealElements">Сидеричне лише положення: елементи орбіти не змінюються</string>
+    <string name="note_SiderealGates">Human Design рахує ворота в тропічному зодіаку: тут вони йдуть за сидеричною довготою й будуть іншими</string>
     <string name="note_ConflictKept">Пізніший ключ перемагає %1$s</string>
     <string name="note_RawDate">swetest читає дату %1$s по-своєму</string>
     <string name="note_NoDate">Оберіть дату</string>
@@ -357,6 +359,8 @@
         <item>Елонгація</item>
         <item>Видимий діаметр</item>
         <item>Зоряна величина</item>
+        <item>Ворота й лінія</item>
+        <item>Ворота й лінія з відсотком</item>
     </string-array>
 
     <!-- stage 5: the other tasks -->

@@ -188,6 +188,7 @@
     <string name="colgroup_vector">Vektoren</string>
     <string name="colgroup_orbit">Knoten und Apsiden</string>
     <string name="colgroup_phase">Phase und Helligkeit</string>
+    <string name="colgroup_gates">Human Design</string>
     <string name="layout_header">Kopfzeile</string>
     <string name="header_first">Einmal</string>
     <string name="header_never">Nie</string>
@@ -230,6 +231,7 @@
     <string name="note_MonthOverflow">Ein Tag nach dem 28. läuft in den nächsten Monat über</string>
     <string name="note_FrameWithSidereal">J2000 oder ICRS mit siderischem Tierkreis</string>
     <string name="note_SiderealElements">Siderisch ist nur die Position: Die Bahnelemente ändern sich nicht</string>
+    <string name="note_SiderealGates">Human Design zählt die Tore im tropischen Tierkreis: Hier folgen sie der siderischen Länge und weichen ab</string>
     <string name="note_ConflictKept">Eine spätere Option hat Vorrang vor %1$s</string>
     <string name="note_RawDate">swetest liest das Datum %1$s auf seine eigene Weise</string>
     <string name="note_NoDate">Wählen Sie ein Datum</string>
@@ -359,6 +361,8 @@
         <item>Elongation</item>
         <item>Scheinbarer Durchmesser</item>
         <item>Helligkeit</item>
+        <item>Tor und Linie</item>
+        <item>Tor und Linie mit Prozent</item>
     </string-array>
 
     <!-- stage 5: the other tasks -->

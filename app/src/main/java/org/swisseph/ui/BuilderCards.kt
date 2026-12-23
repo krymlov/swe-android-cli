@@ -88,7 +88,7 @@ const val BODY_LETTERS = "0123456789mtABcgCDEFGHIJKLMNOPQRSTUVWXYZwsfvznoqyxbe"
 val COLUMN_KEYS = listOf(
     "y", "Y", "p", "P", "J", "T", "t", "L", "l", "Z", "S", "s", "ss", "B", "b", "R", "r", "W", "w", "q",
     "A", "a", "D", "d", "m", "z", "I", "i", "H", "h", "K", "k", "G", "g", "j", "X", "x", "U", "u", "Q",
-    "n", "N", "f", "F", "+", "-", "*", "/", "=",
+    "n", "N", "f", "F", "+", "-", "*", "/", "=", "v", "V",
 )
 
 private val BODY_GROUPS = listOf(
@@ -111,6 +111,7 @@ private val COLUMN_GROUPS = listOf(
     R.string.colgroup_vector to listOf("X", "x", "U", "u", "Q"),
     R.string.colgroup_orbit to listOf("n", "N", "f", "F"),
     R.string.colgroup_phase to listOf("+", "-", "*", "/", "="),
+    R.string.colgroup_gates to listOf("v", "V"),
 )
 
 /** a ready set of columns; [csv] also sets a comma and no header */

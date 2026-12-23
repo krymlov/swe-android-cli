@@ -80,7 +80,9 @@ object Catalog {
     }
 
     /** `-f` letters; `SS` and `ss` are doubled letters */
-    const val COLUMNS = "yYpPJTtLlZSsBbRrWwqAamzDdIiHhKkGgjXxUuQnNfF+-*/="
+    const val COLUMNS = "yYpPJTtLlZSsBbRrWwqAamzDdIiHhKkGgjXxUuQnNfF+-*/=vV"
+    /** gate and line of Human Design, `V` with the percent of the line; the help of `swetest` calls them "reserved" */
+    const val COLUMNS_GATES = "vV"
     /** columns that need a place */
     const val COLUMNS_PLACE = "IiHhKkmzGgj"
     /** columns that need a house system */

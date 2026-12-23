@@ -196,6 +196,7 @@
     <string name="colgroup_vector">Vectors</string>
     <string name="colgroup_orbit">Nodes and apsides</string>
     <string name="colgroup_phase">Phase and brightness</string>
+    <string name="colgroup_gates">Human Design</string>
     <string name="layout_header">Header</string>
     <string name="header_first">Once</string>
     <string name="header_never">Never</string>
@@ -238,6 +239,7 @@
     <string name="note_MonthOverflow">A day past the 28th runs over into the next month</string>
     <string name="note_FrameWithSidereal">J2000 or ICRS with a sidereal zodiac</string>
     <string name="note_SiderealElements">Only the position is sidereal: the elements of the orbit stay as they are</string>
+    <string name="note_SiderealGates">Human Design counts the gates in the tropical zodiac: here they follow the sidereal longitude and differ</string>
     <string name="note_ConflictKept">A later option wins over %1$s</string>
     <string name="note_RawDate">swetest reads the date %1$s in its own way</string>
     <string name="note_NoDate">Choose a date</string>
@@ -367,6 +369,8 @@
         <item>Elongation</item>
         <item>Apparent diameter</item>
         <item>Magnitude</item>
+        <item>Gate and line</item>
+        <item>Gate and line with percent</item>
     </string-array>
 
     <!-- stage 5: the other tasks -->
