@@ -573,6 +573,18 @@ class CliUiTest {
         rule.onAllNodesWithTag("offer").assertCountEquals(0)
     }
 
+    /** 23.12.2026: Moshier is no way out for an asteroid, and one download brings both files */
+    @Test
+    fun anAsteroidWithoutItsFileIsNotLeftToMoshier() {
+        type("-b1.1.1700 -pD")
+        shows(rule.activity.getString(R.string.note_AsteroidFile, "seas_12.se1"))
+        rule.onAllNodesWithText(text(R.string.download_moshier)).assertCountEquals(0)
+        pressUntil(hasTestTag("offer")) { isShown("seas_12.se1") && isShown("sepl_12.se1") }
+        rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
+        type("-b1.1.1700 -pD -emos")
+        shows(rule.activity.getString(R.string.note_AsteroidFile, "seas_12.se1"))
+    }
+
     /** stage 8: JPL without its file offers DE440 */
     @Test
     fun jplOffersDe440() {

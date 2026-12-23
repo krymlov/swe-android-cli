@@ -15,7 +15,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         // Auto
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
-        MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
+        MissingFile, AsteroidFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
         JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate, SecondBodyIsZero,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
@@ -292,23 +292,26 @@ object Rules {
         val start = Julian.of(s.moment.date) ?: return
         val end = lastDay(s, start)
         val range = minOf(start, end)..maxOf(start, end)
+        // the bodies of the list or the target; an asteroid of the main files is one of them
+        val number = s.objects.asteroid?.let(C::atoi)
+        val main = number?.let(Catalog::mainBody)
+        val bodies = letters(s.task).map { if (it == 's' && main != null) main else it }
+        val second = (s.task as? Task.Positions)?.relation?.body?.toString().orEmpty()
+        val center = (s.observer as? Observer.Planetocentric)?.takeIf { s.task is Task.Positions }
+            ?.let { o -> Catalog.CENTERS.filterValues { it == o.center }.keys.joinToString("") }.orEmpty()
         if (engine == Ephemeris.Moshier) {
             if (range.start < MOSHIER_START || range.endInclusive > MOSHIER_END) {
                 notes += Note(Note.Level.Warning, Note.Code.OutsideMoshier)
             }
-            return
         }
         if (env.files.isEmpty()) return
         if (engine is Ephemeris.Jpl) {
             val f = engine.file ?: Catalog.DEFAULT_JPL
             if (f !in env.files) notes += Note(Note.Level.Error, Note.Code.NeedsFile, f)
-            return
         }
-        val second = (s.task as? Task.Positions)?.relation?.body?.toString().orEmpty()
-        val center = (s.observer as? Observer.Planetocentric)?.takeIf { s.task is Task.Positions }
-            ?.let { o -> Catalog.CENTERS.filterValues { it == o.center }.keys.joinToString("") }.orEmpty()
-        val letters = letters(s.task).ifEmpty { Catalog.SUN.toString() } + second + center
+        val letters = bodies.ifEmpty { listOf(Catalog.SUN) } + (second + center).toList()
         val needed = linkedSetOf<String>()
+        val asteroids = linkedSetOf<String>()
         // every file holds six centuries: half of it as the step misses none; the list ends where the files do
         val first = range.start.coerceIn(FILES_START, FILES_END)
         val last = range.endInclusive.coerceIn(FILES_START, FILES_END)
@@ -317,12 +320,17 @@ object Rules {
         for (jd in days) {
             needed += Julian.fileName("sepl", jd)
             if (letters.any { it in Catalog.MOON_FILE }) needed += Julian.fileName("semo", jd)
-            if (letters.any { it in Catalog.ASTEROID_FILE }) needed += Julian.fileName("seas", jd)
+            if (letters.any { it in Catalog.ASTEROID_FILE }) asteroids += Julian.fileName("seas", jd)
         }
-        needed.filter { it !in env.files }.forEach { notes += Note(Note.Level.Warning, Note.Code.MissingFile, it) }
-        // asteroids and planetary moons have no Moshier: without the file there is an error line
-        if ('s' in letters) s.objects.asteroid?.let { text ->
-            val n = C.atoi(text)
+        if (engine == Ephemeris.Swiss) needed.filter { it !in env.files }.forEach { notes += Note(Note.Level.Warning, Note.Code.MissingFile, it) }
+        // no engine computes Chiron to Vesta without their file: an error line and zeros
+        val missing = asteroids.filter { it !in env.files }
+        // nothing useful is left: no other body, or the numbers of the others need this one
+        val useless = missing.size == asteroids.size &&
+            (bodies.isNotEmpty() && bodies.all { it in Catalog.ASTEROID_FILE } || (second + center).any { it in Catalog.ASTEROID_FILE })
+        missing.forEach { notes += Note(if (useless) Note.Level.Error else Note.Level.Warning, Note.Code.AsteroidFile, it) }
+        // the same for the other asteroids and the planetary moons
+        if ('s' in letters) number?.let { n ->
             // the short file ends in 2100
             val short = range.start >= SHORT_START && range.endInclusive <= SHORT_END
             if (asteroidFile(n) !in env.files && !(short && asteroidFile(n, true) in env.files)) {

@@ -211,6 +211,7 @@
     <string name="panel_more">+%1$d altri</string>
     <string name="panel_edit">Modifica la riga</string>
     <string name="note_MissingFile">Manca il file %1$s: lì swetest usa Moshier</string>
+    <string name="note_AsteroidFile">Manca il file %1$s: per Chirone, Folo, Cerere, Pallade, Giunone e Vesta swetest stampa un errore e zeri</string>
     <string name="note_OutsideMoshier">Fuori dal 3000 a.C. – 3000 d.C. Moshier non è preciso</string>
     <string name="note_LineLimit">swetest si ferma dopo %1$s righe</string>
     <string name="note_ManyEvents">-n%1$s: può richiedere molto tempo e un comando avviato non si può fermare</string>

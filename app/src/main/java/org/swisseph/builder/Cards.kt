@@ -100,7 +100,7 @@ object Cards {
     /** where a remark can be settled */
     fun of(code: Code): Card = when (code) {
         Code.NoDate, Code.BadDate, Code.RawDate, Code.JulianDayClock, Code.OddClock, Code.LatNotConverted,
-        Code.LmtReadAsUt, Code.LocalTimeOfEvents, Code.LatOfLocalEclipse, Code.HousesInTT, Code.MissingFile, Code.OutsideMoshier -> Card.Moment
+        Code.LmtReadAsUt, Code.LocalTimeOfEvents, Code.LatOfLocalEclipse, Code.HousesInTT, Code.MissingFile, Code.AsteroidFile, Code.OutsideMoshier -> Card.Moment
         Code.BadCount, Code.LineLimit, Code.ManyEvents, Code.FractionalStep, Code.MonthOverflow -> Card.Steps
         Code.BadBody, Code.NoBodies, Code.NeedsNumber, Code.SkippedBody, Code.RelationInList, Code.SecondBodyIsZero, Code.UnusedObject -> Card.Bodies
         Code.NeedsPlace -> Card.Place

@@ -211,6 +211,7 @@
     <string name="panel_more">ще %1$d</string>
     <string name="panel_edit">Змінити рядок</string>
     <string name="note_MissingFile">Немає файлу %1$s: там swetest рахує за Moshier</string>
+    <string name="note_AsteroidFile">Немає файлу %1$s: для Хірона, Фола, Церери, Паллади, Юнони й Вести swetest друкує помилку й нулі</string>
     <string name="note_OutsideMoshier">Поза 3000 р. до н. е. – 3000 р. н. е. Moshier неточний</string>
     <string name="note_LineLimit">swetest зупиняється після %1$s рядків</string>
     <string name="note_ManyEvents">-n%1$s: це може тривати довго, а запущену команду не можна зупинити</string>

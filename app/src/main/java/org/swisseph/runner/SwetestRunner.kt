@@ -32,6 +32,7 @@ class InProcessSwetestRunner(
 
     override suspend fun run(args: List<String>): SwetestResult = withContext(dispatcher) {
         val start = System.nanoTime()
+        folderOf(args)?.let(native)
         val bytes = native(args.toTypedArray())
         SwetestResult(
             exitCode = bytes[0].toInt(),
@@ -41,6 +42,15 @@ class InProcessSwetestRunner(
     }
 
     override suspend fun <T> exclusive(block: () -> T): T = withContext(dispatcher) { block() }
+
+    /**
+     * `swetest -emos` does not tell the library the folder of the files, and the library keeps the one of the command
+     * before: asteroids, moons and most stars were computed after a command with `-eswe` and were an error without it.
+     * The table of delta T is even read only once, by the first command. This short command sets the folder, so that
+     * the result does not depend on what was run before.
+     */
+    private fun folderOf(args: List<String>): Array<String>? =
+        args.lastOrNull { it.startsWith("-edir") }?.takeIf { "-emos" in args }?.let { arrayOf("-eswe", it, "-b1.1.2000", "-p0", "-head") }
 
     private companion object {
         const val STACK_BYTES = 8L * 1024 * 1024

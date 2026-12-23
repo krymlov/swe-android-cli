@@ -219,6 +219,7 @@
     <string name="panel_more">+%1$d more</string>
     <string name="panel_edit">Edit the line</string>
     <string name="note_MissingFile">No file %1$s: swetest uses Moshier there</string>
+    <string name="note_AsteroidFile">No file %1$s: for Chiron, Pholus, Ceres, Pallas, Juno and Vesta swetest prints an error and zeros</string>
     <string name="note_OutsideMoshier">Outside 3000 BC – 3000 AD Moshier is not precise</string>
     <string name="note_LineLimit">swetest stops after %1$s lines</string>
     <string name="note_ManyEvents">-n%1$s: this may take a long time, and a started command cannot be stopped</string>

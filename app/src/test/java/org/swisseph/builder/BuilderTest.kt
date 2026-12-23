@@ -415,11 +415,11 @@ class BuilderTest {
     fun files() {
         val env = Env(files = setOf("sepl_18.se1", "semo_18.se1"))
         assertFalse(Note.Code.MissingFile in notes("-b1.1.2000 -p01", env))
-        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -pD", env))
+        assertTrue(Note.Code.AsteroidFile in notes("-b1.1.2000 -pD", env))
         assertTrue(Note.Code.MissingFile in notes("-b1.1.1700 -p0", env))
         // the second body and the center are read from the files too
-        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -dD", env))
-        assertTrue(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -pc18", env))
+        assertTrue(Note.Code.AsteroidFile in notes("-b1.1.2000 -p0 -dD", env))
+        assertTrue(Note.Code.AsteroidFile in notes("-b1.1.2000 -p0 -pc18", env))
         assertFalse(Note.Code.MissingFile in notes("-b1.1.2000 -p0 -d1 -pc4", env))
         assertTrue(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env))
         assertFalse(Note.Code.NeedsFile in notes("-b1.1.2000 -ps -xs433", env + "se00433s.se1"))
@@ -433,6 +433,30 @@ class BuilderTest {
         assertEquals("seplm54.se1", Julian.fileName("sepl", Julian.day(-5000, 1, 1, 0.0, false)))
         assertEquals("sepl_18.se1", Julian.fileName("sepl", Julian.day(2399, 12, 31)))
         assertEquals("sepl_24.se1", Julian.fileName("sepl", Julian.day(2400, 1, 1)))
+    }
+
+    /** 23.12.2026: Chiron to Vesta without their file are zeros, not Moshier; nothing to run if there is no other body */
+    @Test
+    fun theFileOfTheAsteroids() {
+        val env = Env(files = setOf("sepl_18.se1", "semo_18.se1", "seas_18.se1", "de440.eph"))
+        fun level(line: String) = Rules.check(state(line), env).notes.filter { it.code == Note.Code.AsteroidFile }.map { it.level }.distinct().singleOrNull()
+        val (warning, error) = Note.Level.Warning to Note.Level.Error
+        for (line in listOf("-b1.1.2027 -pD", "-b1.1.2027 -p4 -dD", "-b1.1.2027 -ps -xs1", "-b1.1.1700 -p0", "-b1.1.1700 -pJ", "-b1.1.1700 -ps -xs134340")) {
+            assertEquals(line, null, level(line))
+            assertTrue(line, Rules.check(state(line), env).runnable)
+        }
+        for (line in listOf("-pD", "-p4 -dD", "-p4 -dhF", "-p4 -pc17", "-pF -orbel", "-occult -pF", "-rise -pF -geopos30,50", "-ps -xs1", "-pD -ejplde440.eph", "-pD -emos", "-p4 -dD -emos")) {
+            assertEquals(line, error, level("-b1.1.1700 $line"))
+        }
+        assertEquals(warning, level("-b1.1.1700 -p0D"))
+        assertEquals(warning, level("-b1.1.2399 -pF -n4 -s1y"))
+        // with JPL the planets are not read from these files
+        assertEquals(setOf(Note.Code.AsteroidFile), notes("-b1.1.1700 -p0D -ejplde440.eph", env))
+        assertEquals(setOf(Note.Code.AsteroidFile), notes("-b1.1.1700 -p0D -emos", env))
+        assertEquals(emptySet<Note.Code>(), notes("-b1.1.2027 -p0D -emos", env))
+        assertEquals(setOf(Note.Code.NeedsFile), notes("-b1.1.2027 -ps -xs433 -emos", env))
+        assertTrue(Note.Code.NeedsFile in notes("-b1.1.2027 -ps -xs433 -ejplde440.eph", env))
+        assertFalse(Note.Code.NeedsFile in notes("-b1.1.2027 -ps -xs4", env))
     }
 
     @Test

@@ -41,6 +41,13 @@ object Catalog {
     const val MOON_FILE = "1tBcg"
     /** the letters of the main asteroid file */
     const val ASTEROID_FILE = "DEFGHI"
+    /** `-xsN` that are bodies of the main files: Ceres to Vesta, Pluto; any other has a file of its own */
+    fun mainBody(asteroid: Int): Char? = when (asteroid) {
+        in 1..4 -> 'F' + (asteroid - 1)
+        134340 -> '9'
+        else -> null
+    }
+
     /** skipped by `swetest` for each observer */
     const val NOT_HELIOCENTRIC = "0mtAB"
     const val NOT_BARYCENTRIC = "mtAB"

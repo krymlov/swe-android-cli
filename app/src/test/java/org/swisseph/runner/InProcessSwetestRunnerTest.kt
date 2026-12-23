@@ -35,6 +35,20 @@ class InProcessSwetestRunnerTest {
     }
 
     @Test
+    fun `a command with Moshier gets the folder of the files first`() = runBlocking {
+        val calls = mutableListOf<List<String>>()
+        val runner = InProcessSwetestRunner { args ->
+            calls += args.toList()
+            byteArrayOf(0) + "run ${calls.size}".toByteArray()
+        }
+        assertEquals("run 1", runner.run(listOf("-eswe", "-edir/e", "-pF")).text)
+        assertEquals("run 3", runner.run(listOf("-edir/e", "-pF", "-emos")).text)
+        assertEquals("run 4", runner.run(listOf("-emos", "-pF")).text)
+        assertEquals(listOf("-eswe", "-edir/e", "-b1.1.2000", "-p0", "-head"), calls[1])
+        assertEquals(listOf("-edir/e", "-pF", "-emos"), calls[2])
+    }
+
+    @Test
     fun `the first byte is the exit code, the rest is UTF-8`() = runBlocking {
         val result = InProcessSwetestRunner { byteArrayOf(1) + "Δ°".toByteArray() }.run(emptyList())
         assertEquals(1, result.exitCode)

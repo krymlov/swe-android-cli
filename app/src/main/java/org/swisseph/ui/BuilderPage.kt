@@ -385,26 +385,38 @@ private fun issueText(i: Issue): String = when (i.kind) {
 @Composable
 private fun remarks(vm: CliViewModel, checked: Checked, issues: List<Issue>): Map<Card, List<Remark>> {
     val out = mutableMapOf<Card, MutableList<Remark>>()
-    val (files, notes) = checked.notes.filter { it.level != Note.Level.Auto }.partition { it.code == Note.Code.MissingFile }
+    val (files, notes) = checked.notes.filter { it.level != Note.Level.Auto }
+        .partition { it.code == Note.Code.MissingFile || it.code == Note.Code.AsteroidFile }
     notes.forEach { n ->
         val text = noteText(n) ?: return@forEach
         out.getOrPut(Cards.of(n, checked.state.task)) { mutableListOf() } +=
             Remark(text, n.level == Note.Level.Error, if (n.code == Note.Code.NeedsFile) neededFile(vm, n.detail) else null)
     }
     // a long table may need dozens of files: one remark for all that can be downloaded, one for the others
-    val (known, unknown) = files.map { it.detail to EpheCatalog.find(it.detail) }.partition { it.second != null }
+    val (asteroids, planets) = files.partition { it.code == Note.Code.AsteroidFile }
+    val (known, unknown) = planets.map { it.detail to EpheCatalog.find(it.detail) }.partition { it.second != null }
     val missing = known.mapNotNull { it.second }
+    val missingAsteroids = asteroids.mapNotNull { EpheCatalog.find(it.detail) }
+    fun names(all: List<String>) = all.take(3).joinToString(", ") + if (all.size > 3) ", …" else ""
     val place = Cards.of(Note.Code.MissingFile, checked.state.task)
     if (missing.isNotEmpty()) {
         val starts = missing.mapNotNull { EpheCatalog.startYear(it.name) }
         out.getOrPut(place) { mutableListOf() } += Remark(
             stringResource(R.string.note_MissingYears, years(starts.min(), starts.max() + 599)), false,
-            { FilesOffer(vm, missing) { vm.change { it.copy(ephemeris = Ephemeris.Moshier) } } },
+            {
+                // one download for both; Moshier has no asteroids
+                val moshier = { vm.change { it.copy(ephemeris = Ephemeris.Moshier) } }
+                FilesOffer(vm, missing + missingAsteroids, onMoshier = moshier.takeIf { asteroids.isEmpty() })
+            },
         )
     }
     if (unknown.isNotEmpty()) {
-        val text = unknown.take(3).joinToString(", ") { it.first } + if (unknown.size > 3) ", …" else ""
-        out.getOrPut(place) { mutableListOf() } += Remark(stringResource(R.string.note_MissingFile, text), false)
+        out.getOrPut(place) { mutableListOf() } += Remark(stringResource(R.string.note_MissingFile, names(unknown.map { it.first })), false)
+    }
+    if (asteroids.isNotEmpty()) {
+        val offer: (@Composable () -> Unit)? = if (missing.isEmpty() && missingAsteroids.isNotEmpty()) ({ FilesOffer(vm, missingAsteroids) }) else null
+        out.getOrPut(place) { mutableListOf() } +=
+            Remark(stringResource(R.string.note_AsteroidFile, names(asteroids.map { it.detail })), asteroids.any { it.level == Note.Level.Error }, offer)
     }
     if (issues.isNotEmpty()) out.getOrPut(Card.Text) { mutableListOf() }
     return out
@@ -430,6 +442,7 @@ private fun neededFile(vm: CliViewModel, name: String): (@Composable () -> Unit)
 private fun noteText(n: Note): String? {
     val id = when (n.code) {
         Note.Code.MissingFile -> R.string.note_MissingFile
+        Note.Code.AsteroidFile -> R.string.note_AsteroidFile
         Note.Code.OutsideMoshier -> R.string.note_OutsideMoshier
         Note.Code.LineLimit -> R.string.note_LineLimit
         Note.Code.ManyEvents -> R.string.note_ManyEvents
