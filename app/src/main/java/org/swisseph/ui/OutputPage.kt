@@ -56,6 +56,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
@@ -102,14 +103,14 @@ fun OutputPage(
     val possible = remember(done) { if (output != null) Changes.possible(done.line, output.text) else emptyList() }
     var change by remember(done) { mutableStateOf(done?.preset?.change?.takeIf { it in possible }) }
     // 22.12.2026 (the author): what the command does, in words, while it is the one a preset makes
-    val context = LocalContext.current
+    val resources = LocalResources.current
     // a built-in one by its key, whatever the language; one of the user's own, or an old run, by the name
-    val from: (Preset) -> Boolean = { p -> done?.preset?.let { if (it.key != null) p.key == it.key else context.getString(p.title) == it.name } == true }
-    val preset = remember(done, context) {
+    val from: (Preset) -> Boolean = { p -> done?.preset?.let { if (it.key != null) p.key == it.key else resources.getString(p.title) == it.name } == true }
+    val preset = remember(done, resources) {
         if (output == null) null else Explain.presetOf(done.line, vm.region, from)
     }
     // the tithis have no "-sid" in their line: they are the same in both zodiacs, only the words differ, by the tile they come from
-    val sidereal = remember(done, context) {
+    val sidereal = remember(done, resources) {
         done != null && ("-sid" in done.line || (preset ?: PRESETS.firstOrNull(from))?.set == PresetSet.Sidereal)
     }
     val names = changeNames(sidereal)

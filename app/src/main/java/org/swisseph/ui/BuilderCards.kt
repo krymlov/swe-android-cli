@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -593,6 +595,7 @@ fun placeUnused(s: CommandState): Boolean {
 @Composable
 fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val p = s.place
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
@@ -602,7 +605,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
 
     val located: (Location?) -> Unit = { loc ->
         if (loc == null) {
-            status = context.getString(R.string.place_no_location)
+            status = resources.getString(R.string.place_no_location)
         } else {
             status = null
             set { it.copy(longitude = Degrees.round(loc.longitude, 4), latitude = Degrees.round(loc.latitude, 4), altitude = if (loc.hasAltitude()) Math.round(loc.altitude).toDouble() else it.altitude) }
@@ -612,13 +615,13 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         val lm = context.getSystemService(LocationManager::class.java) ?: return located(null)
         val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { lm.isProviderEnabled(it) }
             ?: return located(lm.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER))
-        status = context.getString(R.string.place_locating)
+        status = resources.getString(R.string.place_locating)
         LocationManagerCompat.getCurrentLocation(lm, provider, null as android.os.CancellationSignal?, ContextCompat.getMainExecutor(context)) {
             located(it ?: lm.getLastKnownLocation(provider))
         }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.any { it }) locate() else status = context.getString(R.string.place_denied)
+        if (granted.values.any { it }) locate() else status = resources.getString(R.string.place_denied)
     }
     fun gps() {
         val have = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -706,11 +709,11 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
             read = { it.trim().takeIf { t -> t.isNotEmpty() } },
             onDone = { name ->
                 dialog = null
-                status = context.getString(R.string.place_searching)
+                status = resources.getString(R.string.place_searching)
                 scope.launch {
                     @Suppress("DEPRECATION")
                     val list = withContext(Dispatchers.IO) { runCatching { Geocoder(context).getFromLocationName(name, 8) }.getOrNull() }
-                    status = if (list.isNullOrEmpty()) context.getString(R.string.place_nothing) else null
+                    status = if (list.isNullOrEmpty()) resources.getString(R.string.place_nothing) else null
                     found = list?.takeIf { it.isNotEmpty() }
                 }
             },
@@ -746,7 +749,7 @@ fun ColumnsCard(s: CommandState, vm: CliViewModel) {
     val names = columnNames()
     val format = s.output.columns
     val cols = ColumnList.split(format)
-    var pick by rememberSaveable { mutableStateOf(-1) }
+    var pick by rememberSaveable { mutableIntStateOf(-1) }
     fun set(how: (Output) -> Output) = vm.change { it.copy(output = how(it.output)) }
 
     Label(stringResource(R.string.columns_presets))

@@ -41,11 +41,9 @@ android {
     }
 
     lint {
-        abortOnError false
-        checkReleaseBuilds false
-        checkDependencies false
-        ignoreWarnings true
-        quiet true
+        // an error stops the build, that of a release too; warnings are shown and stop nothing
+        abortOnError true
+        checkReleaseBuilds true
     }
 }
 

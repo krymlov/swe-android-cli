@@ -358,7 +358,8 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
     if (saving) {
         val context = LocalContext.current
         val baseName = activePreset?.name ?: stringResource(taskName(s.task)).replaceFirstChar { it.uppercase() }
-        val suggestedName = remember(baseName, vm.commands.value) {
+        val commands by vm.commands.collectAsStateWithLifecycle()
+        val suggestedName = remember(baseName, commands) {
             vm.generateSuggestedPresetName(baseName, context)
         }
         ValueDialog(
