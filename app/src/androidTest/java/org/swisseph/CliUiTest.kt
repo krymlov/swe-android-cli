@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -118,7 +119,17 @@ class CliUiTest {
             rule.waitUntil(5_000) { rule.onAllNodes(writable).fetchSemanticsNodes().isNotEmpty() }
         }
         rule.onNodeWithTag(tag).performTextReplacement(line)
-        if (isTv) Espresso.closeSoftKeyboard()
+        // on a phone it rises some time after the text is in, moves the cards and takes the press meant for one of them
+        Espresso.closeSoftKeyboard()
+    }
+
+    private fun effective() = rule.onAllNodesWithTag("effective").fetchSemanticsNodes()
+        .map { it.config.getOrNull(SemanticsProperties.Text)?.joinToString() }
+
+    /** a press that has to change the line; pressed again only while the line is as it was, so "+1 day" is never two days */
+    private fun pressForLine(button: SemanticsMatcher) {
+        val before = effective()
+        pressUntil(button) { effective() != before }
     }
 
     private fun run() {
@@ -242,17 +253,16 @@ class CliUiTest {
     fun theCardsWriteTheLine() {
         type("-b1.1.2000 -ut12 -p0")
         openCard(R.string.card_moment)
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.value_more, text(R.string.moment_day)))
-            .performScrollTo().performClick()
+        pressForLine(hasContentDescription(rule.activity.getString(R.string.value_more, text(R.string.moment_day))))
         effectiveShows("-b2.1.2000 -ut12:00 -p0")
         openCard(R.string.card_bodies)
-        rule.onNodeWithText(rule.activity.resources.getStringArray(R.array.body_names)[1]).performScrollTo().performClick()
+        pressForLine(hasText(rule.activity.resources.getStringArray(R.array.body_names)[1]))
         effectiveShows("-p01")
         openCard(R.string.card_steps)
-        rule.onNodeWithText("10").performScrollTo().performClick()
+        pressForLine(hasText("10"))
         effectiveShows("-n10")
         openCard(R.string.card_columns)
-        rule.onNodeWithText(text(R.string.cols_csv)).performScrollTo().performClick()
+        pressForLine(hasText(text(R.string.cols_csv)))
         effectiveShows("-fTPlbrs")
         effectiveShows("-g,")
         effectiveShows("-head")
@@ -264,15 +274,15 @@ class CliUiTest {
     fun theTaskCardSwitchesAndGoesBack() {
         type("-b1.1.2027 -p0 -n7 -geopos30.52,50.45,180")
         openCard(R.string.card_task)
-        rule.onNodeWithTag("task_rise").performScrollTo().performClick()
+        pressForLine(hasTestTag("task_rise"))
         effectiveShows("-b1.1.2027 -rise -p0 -n7 -geopos30.52,50.45,180")
         openCard(R.string.card_event)
-        rule.onNodeWithText(text(R.string.rise_hindu)).performScrollTo().performClick()
+        pressForLine(hasText(text(R.string.rise_hindu)))
         effectiveShows("-rise -p0 -hindu")
         openCard(R.string.card_task)
-        rule.onNodeWithTag("task_solecl").performScrollTo().performClick()
+        pressForLine(hasTestTag("task_solecl"))
         effectiveShows("-b1.1.2027 -solecl -n7")
-        rule.onNodeWithText(text(R.string.task_back)).performScrollTo().performClick()
+        pressForLine(hasText(text(R.string.task_back)))
         effectiveShows("-rise -p0 -hindu -n7 -geopos30.52,50.45,180")
     }
 
