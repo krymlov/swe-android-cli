@@ -165,6 +165,29 @@ class CliUiTest {
         rule.onNodeWithTag("output_preset").assertTextContains(title)
     }
 
+    /** 23.12.2026 (author): the system presets have a switch of their own in the menu, apart from the two zodiacs */
+    @Test
+    fun theSystemPresetsHaveASwitch() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        val check = text(R.string.preset_check_spica)
+        fun flip(vararg names: Int) {
+            rule.onNodeWithContentDescription(text(R.string.action_menu)).performClick()
+            names.forEach { rule.onNodeWithText(text(it)).performClick() }
+            Espresso.pressBack()
+            rule.waitForIdle()
+        }
+        // a sidereal check stays without the zodiacs: only its own switch hides it
+        flip(R.string.preset_toggle_tropical, R.string.preset_toggle_sidereal)
+        rule.onAllNodesWithText(text(R.string.presets_sidereal)).assertCountEquals(0)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(check))
+        flip(R.string.preset_toggle_system)
+        rule.onAllNodesWithText(check).assertCountEquals(0)
+        flip(R.string.preset_toggle_system, R.string.preset_toggle_tropical, R.string.preset_toggle_sidereal)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(check))
+        rule.onNodeWithText(check).performClick()
+        rule.waitUntil(30_000) { vm.output.value.finished?.line?.contains("-xfSpica") == true }
+    }
+
     /** 23.12.2026: the page may have been drawn yesterday; "now" is the moment of the press, to run and to edit */
     @Test
     fun aPresetIsMadeWhenItIsPressed() {

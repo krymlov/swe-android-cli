@@ -566,6 +566,7 @@
     <!-- 21.12.2026: two sets of presets made for today, and "only the changes" -->
     <string name="presets_sidereal">Sidereal</string>
     <string name="presets_tropical">Tropical</string>
+    <string name="presets_system">System</string>
     <string name="presets_transits">Transits</string>
     <string name="preset_jupiter_saturn">Jupiter and Saturn: conjunctions and oppositions</string>
     <string name="preset_saturn_nodes">Saturn with Lunar Nodes</string>
@@ -649,6 +650,7 @@
     <string name="preset_solar_eclipses_here_sidereal">Surya grahana seen here</string>
     <string name="preset_toggle_tropical">Show tropical presets</string>
     <string name="preset_toggle_sidereal">Show sidereal presets</string>
+    <string name="preset_toggle_system">Show system presets</string>
     <string name="aspect_sextile">sextile (60°)</string>
     <string name="aspect_square">square (90°)</string>
     <string name="aspect_trine">trine (120°)</string>

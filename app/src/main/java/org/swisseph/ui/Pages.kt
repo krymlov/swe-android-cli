@@ -54,6 +54,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -120,7 +121,14 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
     val mineKey: (CommandRow) -> Any = { "mine_${it.id}" }
     // at the top the top stays in view: the memory answers after the first frame, and the grid would otherwise keep the
     // first tile it saw there and hide the tiles of the user's own above it
-    if (grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset == 0) grid.requestScrollToItem(0)
+    // once for each change of the tiles, and without reading the position for the composition: asked at every drawing of the page,
+    // the scroll drew the page again, without end (23.12.2026)
+    remember(mine, vm.showTropicalPresets, vm.showSiderealPresets, vm.showSystemPresets) {
+        Snapshot.withoutReadObservation {
+            if (grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset == 0) grid.requestScrollToItem(0)
+        }
+        true
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = maxWidth - GAP * 2
         val tile = maxOf(MIN_TILE_WIDTH, MIN_TILE_WIDTH_PER_SCALE * LocalDensity.current.fontScale)
@@ -213,11 +221,14 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             if (left > 0) item(span = { GridItemSpan(left) }, key = "mine_rest") { Spacer(Modifier) }
             // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
             val allMade = vm.presetsForNow()
-            val made = allMade.filter { m ->
+            // 23.12.2026 (author): the checks have a switch, and so a section, of their own below the two zodiacs
+            val (allChecks, ofZodiacs) = allMade.partition { it.preset.set == PresetSet.Checks }
+            val checks = if (vm.showSystemPresets) allChecks else emptyList()
+            val made = ofZodiacs.filter { m ->
                 if (m.sidereal) vm.showSiderealPresets else vm.showTropicalPresets
             }
             val place = vm.region.name
-            val first = made.firstOrNull { !it.sidereal } ?: made.firstOrNull()
+            val first = made.firstOrNull { !it.sidereal } ?: made.firstOrNull() ?: checks.firstOrNull()
             val tile: @Composable (MadePreset) -> Unit = { m ->
                 val title = stringResource(m.preset.title)
                 // made anew at each press: "now" and "today" are not those of the drawing of the page
@@ -248,8 +259,6 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             } else {
                 listOf(made)
             }
-            if (sides.all { it.isEmpty() }) return@LazyVerticalGrid
-
             val label: @Composable (Int) -> Unit = { sideIndex ->
                 val isSidereal = if (showBoth) sideIndex == 1 else vm.showSiderealPresets
                 val zodiac = stringResource(if (isSidereal) R.string.presets_sidereal else R.string.presets_tropical)
@@ -275,6 +284,10 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                         }
                     }
                 }
+            }
+            if (checks.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "label_system") { Label(stringResource(R.string.presets_system), heading = true) }
+                items(checks, key = { "system_${it.preset.key}" }) { tile(it) }
             }
         }
     }

@@ -217,6 +217,12 @@ private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen)
                 modifier = Modifier.checked(vm.showSiderealPresets),
                 leadingIcon = { Text(if (vm.showSiderealPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.preset_toggle_system), style = MaterialTheme.typography.bodyMedium) },
+                onClick = { vm.toggleShowSystemPresets() },
+                modifier = Modifier.checked(vm.showSystemPresets),
+                leadingIcon = { Text(if (vm.showSystemPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
+            )
             HorizontalDivider()
             Screen.entries.forEach {
                 DropdownMenuItem(text = { Text(stringResource(it.title)) }, onClick = { menu = false; onOpen(it) })

@@ -142,6 +142,10 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     var showSiderealPresets by mutableStateOf(saved["showSiderealPresets"] ?: true)
         private set
 
+    /** 23.12.2026 (author): the checks of the library, whatever their zodiac */
+    var showSystemPresets by mutableStateOf(saved["showSystemPresets"] ?: true)
+        private set
+
     fun toggleShowTropicalPresets() {
         showTropicalPresets = !showTropicalPresets
         saved["showTropicalPresets"] = showTropicalPresets
@@ -150,6 +154,11 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun toggleShowSiderealPresets() {
         showSiderealPresets = !showSiderealPresets
         saved["showSiderealPresets"] = showSiderealPresets
+    }
+
+    fun toggleShowSystemPresets() {
+        showSystemPresets = !showSystemPresets
+        saved["showSystemPresets"] = showSystemPresets
     }
 
     private val outputState = MutableStateFlow(OutputState())
