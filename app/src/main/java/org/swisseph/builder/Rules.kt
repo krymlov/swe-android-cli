@@ -45,6 +45,12 @@ data class Checked(val state: CommandState, val notes: List<Note>) {
 object Rules {
     private const val MOSHIER_START = 625000.5
     private const val MOSHIER_END = 2818000.5
+
+    /**
+     * The ephemerides end at day 8 million. The library writes a day it cannot compute with `%f` into 256 bytes: 1e300 kills
+     * the process. Everything below this limit is short.
+     */
+    private const val DAY_LIMIT = 1e9
     private val TIME_ONLY = setOf("-utc", "-lat", "-lmt")
 
     fun check(state: CommandState, env: Env = Env()): Checked {
@@ -123,6 +129,33 @@ object Rules {
         return r
     }
 
+    /**
+     * The day a command must not be run with, however it is asked for: beyond [DAY_LIMIT] at its first or last step.
+     * Null = safe.
+     */
+    fun wildDay(s: CommandState): Double? {
+        val start = when (val d = s.moment.date) {
+            is Date.Raw -> if (d.text.trimStart().startsWith("j")) C.atof(d.text.trimStart().drop(1).replaceFirst(',', '.')) else 0.0
+            else -> Julian.of(d) ?: 0.0
+        } + hours(s.moment.clock) / 24
+        return listOf(start, lastDay(s, start)).firstOrNull { it.isNaN() || kotlin.math.abs(it) > DAY_LIMIT }
+    }
+
+    /** `H:M:S` as `main()` adds it up: whole hours and minutes, the seconds with a fraction */
+    private fun hours(clock: String?): Double {
+        val parts = clock.orEmpty().split(':', limit = 3)
+        return C.atoi(parts[0]) + C.atoi(parts.getOrElse(1) { "" }) / 60.0 + C.atof(parts.getOrElse(2) { "" }) / 3600
+    }
+
+    /** the day of the last step; an event has none */
+    private fun lastDay(s: CommandState, start: Double): Double = if (Catalog.isEvent(s.task)) start else when (s.steps.unit) {
+        StepUnit.Days -> start + s.steps.step * (s.steps.count - 1)
+        StepUnit.Minutes -> start + s.steps.step * (s.steps.count - 1) / 1440
+        StepUnit.Seconds -> start + s.steps.step * (s.steps.count - 1) / 86400
+        StepUnit.Months -> start + 30.6 * s.steps.step * (s.steps.count - 1)
+        StepUnit.Years -> start + 365.25 * s.steps.step * (s.steps.count - 1)
+    }
+
     /** the letters of `-p` the command computes */
     fun letters(task: Task): String = when (task) {
         is Task.Positions -> Catalog.expand(task.bodies)
@@ -140,6 +173,7 @@ object Rules {
             else -> Unit
         }
         val event = Catalog.isEvent(task)
+        wildDay(s)?.let { error(Note.Code.BadDate, "JD $it") }
 
         // the moment
         val m = s.moment
@@ -240,13 +274,7 @@ object Rules {
     private fun files(s: CommandState, env: Env, notes: MutableList<Note>) {
         val engine = s.ephemeris ?: env.engine
         val start = Julian.of(s.moment.date) ?: return
-        val end = when (s.steps.unit) {
-            StepUnit.Days -> start + s.steps.step * (s.steps.count - 1)
-            StepUnit.Minutes -> start + s.steps.step * (s.steps.count - 1) / 1440
-            StepUnit.Seconds -> start + s.steps.step * (s.steps.count - 1) / 86400
-            StepUnit.Months -> start + 30.6 * s.steps.step * (s.steps.count - 1)
-            StepUnit.Years -> start + 365.25 * s.steps.step * (s.steps.count - 1)
-        }.takeIf { !Catalog.isEvent(s.task) } ?: start
+        val end = lastDay(s, start)
         val range = minOf(start, end)..maxOf(start, end)
         if (engine == Ephemeris.Moshier) {
             if (range.start < MOSHIER_START || range.endInclusive > MOSHIER_END) {

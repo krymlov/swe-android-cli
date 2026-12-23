@@ -1,0 +1,11 @@
+C:\Swisseph\bin\swetest64.exe -edirc:\Swisseph/ephe -b1.1.2026 -ut0 -p1 -fTPl -n6 -s3 -sid27 -true -g 
+date (dmy) 1.1.2026 greg.   0:00:00 UT		version 2.10.04
+UT:  2461041.500000000     delta t: 69.110046 sec
+TT:  2461041.500799885   ayanamsa =   24°12'20.7783 (True Citra)
+Epsilon (m)       23°26' 9.2285
+01.01.2026	Moon           	 42.5100732
+04.01.2026	Moon           	 87.4331974
+07.01.2026	Moon           	 129.7607499
+10.01.2026	Moon           	 168.1716873
+13.01.2026	Moon           	 204.1669566
+16.01.2026	Moon           	 239.8664171

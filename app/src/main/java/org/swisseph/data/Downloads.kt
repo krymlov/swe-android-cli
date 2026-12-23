@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
 import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
@@ -60,7 +61,14 @@ class Downloads(context: Context, private val downloader: EpheDownloader) {
 
     /** stops it, or takes a failed one off the list; what has arrived is deleted */
     suspend fun cancel(download: Download) {
-        if (download.problem == null) manager.cancelUniqueWork(PATH + download.path) else manager.pruneWork()
+        val name = PATH + download.path
+        if (download.problem != null) {
+            // pruneWork() would take every finished work off the list, other failed files with their "Retry" too. A new work
+            // of the same name deletes just this one; without TAG it is never shown, and it is cancelled before it starts.
+            val blank = OneTimeWorkRequestBuilder<DownloadWorker>().setInitialDelay(1, TimeUnit.DAYS).build()
+            manager.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, blank).await()
+        }
+        manager.cancelUniqueWork(name).await()
         downloader.discard(download.path)
     }
 

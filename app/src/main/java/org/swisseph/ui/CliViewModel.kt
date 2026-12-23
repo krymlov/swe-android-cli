@@ -429,6 +429,11 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun run(line: String, preset: ActivePreset? = null) {
         val typed = CommandLine.parse(line)
         val shown = CommandLine.display(typed)
+        // also "Run as written", the history and the user's own tiles: such a day would kill the process, not just the run
+        Rules.wildDay(Parser.parse(typed).state)?.let { day ->
+            outputState.update { it.copy(finished = Finished(shown, null, -1, 0, app.getString(R.string.note_BadDate, "JD $day"), preset)) }
+            return
+        }
         outputState.update { it.copy(running = it.running + shown) }
         viewModelScope.launch {
             val finished = try {

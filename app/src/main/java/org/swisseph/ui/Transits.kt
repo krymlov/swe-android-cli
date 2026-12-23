@@ -132,7 +132,7 @@ internal object Transits {
             val angles = if (sidereal && drishti) drishti(x) else if (!sidereal && drishti) westernAspects() else listOf(0.0, 180.0)
             val sides = if (drishti && sidereal && isNode(p)) listOf(p to 0.0, names.ketu to 180.0) else listOf(p to 0.0)
             for ((who, shift) in sides) for (a in angles) {
-                for (t in crossings(series.map { it.time to it.value + shift }, a)) {
+                for (t in crossings(series.map { it.time to it.value + shift }, a, wobbles(p) || wobbles(x))) {
                     out += if (drishti) {
                         if (sidereal) Event(t, null, "${label(x, names)} → ${label(who, names)}", names.drishti(house(a)))
                         else westernAspectEvent(t, x, who, a, names)
@@ -168,8 +168,14 @@ internal object Transits {
     /** the house from X where p stands when λ(p) − λ(X) = [a] */
     private fun house(a: Double) = floor(norm(a) / 30).toInt() + 1
 
-    /** the moments a series of (time, λ(p) − λ(X)) passes [angle] */
-    private fun crossings(series: List<Pair<LocalDateTime, Double>>, angle: Double): List<LocalDateTime> {
+    /** the true node swings about the mean one, up to 1.5° within days; the mean node and the planets do not */
+    private fun wobbles(body: String) = body == "true Node"
+
+    /**
+     * The moments a series of (time, λ(p) − λ(X)) passes [angle]. Near a station a planet passes the same angle twice within
+     * days: these are two events. Only the swing of a true node is [glue]d into one.
+     */
+    private fun crossings(series: List<Pair<LocalDateTime, Double>>, angle: Double, glue: Boolean): List<LocalDateTime> {
         val out = ArrayList<LocalDateTime>()
         for (i in 1 until series.size) {
             val (t0, v0) = series[i - 1]
@@ -179,14 +185,14 @@ internal object Transits {
             if (abs(d0) >= 90 || abs(d1) >= 90) continue
             if ((d0 < 0 && d1 >= 0) || (d0 > 0 && d1 <= 0)) {
                 val t = lerp(t0, t1, d0 / (d0 - d1))
-                // a true node wobbles: near a station Jupiter crosses it twice within days (23 and 29.01.2016) — one event
-                if (out.isEmpty() || ChronoUnit.DAYS.between(out.last(), t) >= GLUE_DAYS) out += t
+                // near a station Jupiter crosses a true node twice within days (23 and 29.01.2016) — one event
+                if (!glue || out.isEmpty() || ChronoUnit.DAYS.between(out.last(), t) >= GLUE_DAYS) out += t
             }
         }
         return out
     }
 
-    /** crossings of the same angle closer than this are one event (JH start, 21.12.2026) */
+    /** crossings of the same angle by a true node closer than this are one event (JH start, 21.12.2026) */
     private const val GLUE_DAYS = 15L
 
     // ------------------------------------------------------------------------------------------------------------------ periods
@@ -356,7 +362,7 @@ internal object Transits {
         val out = ArrayList<Event>()
         for ((body, series) in rows.filter { it.body == "Jupiter" || it.body == "Saturn" || isNode(it.body) }.groupBy { it.body }) {
             val natal = series.first().value
-            crossings(series.drop(1).map { it.time to wrap(it.value - natal) }, 0.0).forEach { out += Event(it, null, label(body, names), names.returned) }
+            crossings(series.drop(1).map { it.time to wrap(it.value - natal) }, 0.0, wobbles(body)).forEach { out += Event(it, null, label(body, names), names.returned) }
         }
         return out
     }

@@ -265,6 +265,21 @@ class BuilderTest {
         assertTrue(Note.Code.JulianDayClock in notes("-bj2451545 -ut12"))
     }
 
+    /** 1e300 as a day kills the process: `%f` into 256 bytes of the library */
+    @Test
+    fun aWildDayIsAnError() {
+        for (line in listOf("-bj1e300", "-bj-1e300 -p0", "-bj1e300greg", "-bj1e300x", "-bj1e10 -rise -geopos30,50", "-bj2451545 -n2 -s1e300",
+            "-b1.1.2000 -n2 -s-1e300m", "-b1.1.2000 -n3 -s1e300s", "-b1.1.2000 -ut1:1:1e300", "-bj2451545 -bj1e300")) {
+            assertTrue(line, Note.Code.BadDate in notes(line))
+            assertFalse(line, Rules.check(state(line)).runnable)
+            assertTrue(line, Rules.wildDay(state(line)) != null)
+        }
+        // far outside the ephemerides swetest answers by itself; the step of a single row, or of an event, does nothing
+        for (line in listOf("-bj1e8", "-bj-3100015.5", "-b1.1.17000 -n10 -s100y", "-bj2451545 -s1e300", "-b1.1.2000 -solecl -n2 -s1e300", "-b+20", "-bj1e300 -bj2451545")) {
+            assertEquals(line, null, Rules.wildDay(state(line)))
+        }
+    }
+
     @Test
     fun stepsOfMonthsAndYearsAreWhole() {
         assertTrue(Note.Code.FractionalStep in notes("-b1.1.2000 -n5 -s0.5y"))

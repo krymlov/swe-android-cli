@@ -45,6 +45,26 @@ class ChangesTest {
         )
     }
 
+    /** the Moon every 3 days (real output): several nakshatras a step, so no moment, only the two steps; one sign a step is a moment, two are not */
+    @Test
+    fun aStepOverSeveralParts() {
+        val moon = javaClass.getResource("/transits/moon_3days_2026.txt")!!.readText()
+        assertEquals(
+            listOf(
+                "01.01.2026–04.01.2026  Moon  N4 → N7", "04.01.2026–07.01.2026  Moon  N7 → N10", "07.01.2026–10.01.2026  Moon  N10 → N13",
+                "10.01.2026–13.01.2026  Moon  N13 → N16", "13.01.2026–16.01.2026  Moon  N16 → N18",
+            ),
+            Changes.format(moon, Change.Nakshatra, names, null).lines(),
+        )
+        assertEquals(
+            listOf("02.01.2026             Moon  Ta → Ge", "04.01.2026–07.01.2026  Moon  Ge → Le", "08.01.2026             Moon  Le → Vi",
+                "10.01.2026             Moon  Vi → Li", "13.01.2026             Moon  Li → Sc"),
+            Changes.format(moon, Change.Sign, names, null).lines(),
+        )
+        // backwards over 0° by one part it is a moment still
+        assertEquals("01.01.2026 12:00  Mars  Ar → Pi", Changes.format("01.01.2026\tMars\t 0.5\n02.01.2026\tMars\t 359.5", Change.Sign, names, null))
+    }
+
     @Test
     fun theNoteIsCutBetweenWords() {
         assertEquals("one two\nthree\nfour", Changes.folded("one two three four", 8))

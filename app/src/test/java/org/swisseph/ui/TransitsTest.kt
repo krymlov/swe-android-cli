@@ -48,6 +48,27 @@ class TransitsTest {
         assertEquals(listOf("23.01.2016  Jupiter – Rahu  conjunction"), shown("jupiter_node_2016", Change.Conjunction))
     }
 
+    /** Mercury at its station passes the same angle to Saturn twice within a week: planets do not wobble, these are two events */
+    @Test
+    fun mercurySaturnTwiceIsTwice() {
+        assertEquals(
+            listOf("12.05.2023", "19.05.2023"),
+            shown("mercury_saturn_2023", Change.Drishti).filter { it.endsWith("drishti 3") }.map { it.take(10) },
+        )
+    }
+
+    /** a planet back at its place of birth twice within days, too; a true node there is one event */
+    @Test
+    fun returnsOfAPlanetAreNotGlued() {
+        fun returns(body: String) = Transits.events(
+            listOf(10.0, 9.0, 9.5, 10.5, 10.5, 9.5, 9.0).mapIndexed { i, v -> "%02d.01.2026\t$body\t %s".format(java.util.Locale.ROOT, i + 1, v) }.joinToString("\n"),
+            Change.Return, names,
+        ).size
+        assertEquals(2, returns("Saturn"))
+        assertEquals(2, returns("mean Node"))
+        assertEquals(1, returns("true Node"))
+    }
+
     /** -d6: Saturn looks at the 3rd, 7th and 10th sign from itself */
     @Test
     fun saturnDrishti() {

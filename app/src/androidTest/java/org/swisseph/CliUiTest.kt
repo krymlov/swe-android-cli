@@ -283,6 +283,14 @@ class CliUiTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(text(R.string.set_d))).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** "Run as written" goes past the rules, but not with a day that kills the process */
+    @Test
+    fun aWildDayIsNotRunEvenAsWritten() {
+        type("-bj1e300 -pt -emos")
+        rule.onNodeWithText(text(R.string.text_run_anyway)).performScrollTo().performClick()
+        shows(rule.activity.getString(R.string.note_BadDate, "JD 1.0E300"))
+    }
+
     /** stage 6: a place is typed once; after a run it is a chip of the card */
     @Test
     fun aPlaceOfARunComesBackAsAChip() {

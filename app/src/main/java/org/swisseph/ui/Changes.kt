@@ -11,7 +11,8 @@ import kotlin.math.floor
 /**
  * "Only the changes" of a table that swetest prints with a step: swetest does not look for the moment a body enters a sign or
  * a nakshatra, so the screen keeps the first row of each body and the rows where its sign, nakshatra, pada, direction,
- * tithi, karana, yoga or phase is no longer the one of the step before. The moment is interpolated between the two steps (the Ascendant: both steps are shown).
+ * tithi, karana, yoga or phase is no longer the one of the step before. The moment is interpolated between the two steps
+ * (the Ascendant, and a step so long that parts were skipped in it: both steps are shown).
  *
  * Reads only the tab-separated rows of `-g`: the time (`-fT`), the body (`-fP`) and one value — `Z` (sign, degrees,
  * minutes, seconds), `l` (decimal degrees) or `s` (speed). Nakshatras, tithis and the rest are plain arithmetic on the
@@ -111,6 +112,7 @@ object Changes {
     /** [more] — the column after [value]: the speed of `-fTPls`, the latitude of `-fTPlb` */
     internal class Row(val time: LocalDateTime, val timed: Boolean, val body: String, val value: Double, val more: Double?)
 
+    /** at [to], or, with [from], somewhere between the two */
     class Event(val body: String, val from: LocalDateTime?, val to: LocalDateTime, val timed: Boolean, val old: Int?, val new: Int)
 
     /**
@@ -177,12 +179,17 @@ object Changes {
                         change.part != null && change != Change.Lagna -> {
                             val p = change.part!!
                             val total = (360.0 / p).toInt()
-                            val boundaryPart = if ((part - oldPart + total) % total == 1) part else oldPart
-                            val angle = boundaryPart * p
-                            val d0 = wrap(before.value - angle)
-                            val d1 = wrap(row.value - angle)
-                            val denom = d1 - d0
-                            if (kotlin.math.abs(denom) > 1e-6) lerp(before.time, row.time, -d0 / denom) else row.time
+                            val moved = (part - oldPart + total) % total
+                            if (moved != 1 && moved != total - 1) {
+                                // more than one border in a step: there is no one moment, only "between these two"
+                                null
+                            } else {
+                                val angle = (if (moved == 1) part else oldPart) * p
+                                val d0 = wrap(before.value - angle)
+                                val d1 = wrap(row.value - angle)
+                                val denom = d1 - d0
+                                if (kotlin.math.abs(denom) > 1e-6) lerp(before.time, row.time, -d0 / denom) else row.time
+                            }
                         }
                         else -> null
                     }
