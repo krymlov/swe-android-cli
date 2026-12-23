@@ -206,6 +206,36 @@ class BuilderTest {
         assertEquals('0', (state("-b1.1.2000 -rise -pd").task as Task.RiseSet).target)
     }
 
+    /** 23.12.2026, checked with swetest: at the time it prints each of them is on the horizon or the meridian */
+    @Test
+    fun theNodesAndTheApsidesRiseAndPassTheMeridian() {
+        for (event in listOf("-rise", "-metr")) {
+            for (c in "mtABg") {
+                val line = "-b1.1.2027 $event -p$c -n3 -geopos30,50,0"
+                val checked = Rules.check(state(line))
+                assertEquals(line, emptyList<Note>(), checked.notes)
+                assertEquals(line, Writer.write(checked.state).joinToString(" "))
+                assertTrue(line, c in Catalog.targets(checked.state.task))
+            }
+            assertTrue(event, Note.Code.BadTarget in notes("-b1.1.2027 $event -pC -geopos30,50,0"))
+            // `-pc` is `-pcN` without its number: the target is the Sun
+            val center = parse("-b1.1.2027 $event -pc -geopos30,50,0")
+            assertEquals(event, '0', Catalog.target(center.state.task))
+            assertTrue(event, Issue.Kind.Misread in center.issues.map { it.kind })
+            assertFalse(event, 'c' in Catalog.targets(center.state.task))
+        }
+        assertTrue(Rules.check(state("-b1.1.2027 -geopos30,50,0").copy(task = Task.RiseSet('c'))).notes.any { it.code == Note.Code.BadTarget })
+        for (task in listOf(Task.Occultation(), Task.Heliacal())) assertTrue("$task", Catalog.targets(task).none { it in Catalog.ONLY_GEOCENTRIC })
+    }
+
+    /** the file of the Moon is for the true node and the osculating apogee too */
+    @Test
+    fun theTargetBringsTheFileOfTheMoon() {
+        val env = Env(files = setOf("sepl_18.se1"))
+        for (c in "tBg") assertTrue("$c", Note.Code.MissingFile in notes("-b1.1.2027 -rise -p$c -geopos30,50,0", env))
+        for (c in "mA") assertFalse("$c", Note.Code.MissingFile in notes("-b1.1.2027 -rise -p$c -geopos30,50,0", env))
+    }
+
     @Test
     fun noOccultationOfTheMoonByTheMoon() {
         assertEquals('2', (state("-b1.1.2000 -occult -p1").task as Task.Occultation).target)
@@ -484,7 +514,8 @@ class BuilderTest {
         for ((line, limit) in listOf(
             "-solecl" to 1000, "-solecl -local -geopos30,50" to 400, "-lunecl" to 3000, "-occult -p2" to 600,
             "-occult -p2 -local -geopos30,50" to 100, "-rise -p0 -geopos30,50" to 20_000, "-metr -p1 -geopos30,50" to 20_000,
-            "-rise -pf -xfSirius -geopos30,50" to 1000, "-hev1 -p2 -geopos30,50" to 20,
+            "-rise -pf -xfSirius -geopos30,50" to 1000, "-rise -pt -geopos30,50" to 20_000, "-rise -pA -geopos30,50" to 1000,
+            "-rise -pg -geopos30,50" to 500, "-metr -pg -geopos30,50" to 20_000, "-hev1 -p2 -geopos30,50" to 20,
         )) {
             assertFalse(line, Note.Code.ManyEvents in notes("-b1.1.2000 $line -n$limit"))
             assertTrue(line, Note.Code.ManyEvents in notes("-b1.1.2000 $line -n${limit + 1}"))

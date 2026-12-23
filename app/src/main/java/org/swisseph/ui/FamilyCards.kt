@@ -82,19 +82,21 @@ private fun taskName(kind: String): Int = when (kind) {
 }
 
 /** a new task keeps what the old one had in common with it: the bodies, the target, the ayanamsa */
-private fun switchTo(kind: String, s: CommandState): Task {
+internal fun switchTo(kind: String, s: CommandState): Task {
     val bodies = s.task.bodies() ?: Catalog.MAIN_SET
     val target = Catalog.target(s.task)
+    // the Moon does not hide its nodes and apsides, and they are not seen at dawn
+    val seen = target?.takeIf { it !in Catalog.ONLY_GEOCENTRIC }
     return when (kind) {
         "positions" -> Task.Positions(bodies)
         "orbel" -> Task.OrbitalElements(bodies)
         "ayanamsa" -> Task.Ayanamsa((s.zodiac as? Zodiac.Sidereal)?.mode ?: 1)
         "solecl" -> Task.SolarEclipse()
         "lunecl" -> Task.LunarEclipse()
-        "occult" -> Task.Occultation(target?.takeIf { it != Catalog.MOON } ?: '3')
+        "occult" -> Task.Occultation(seen?.takeIf { it != Catalog.MOON } ?: '3')
         "rise" -> Task.RiseSet(target ?: Catalog.SUN)
         "metr" -> Task.MeridianTransit(target ?: Catalog.SUN)
-        "hev" -> Task.Heliacal(target?.takeIf { it != Catalog.SUN } ?: '3')
+        "hev" -> Task.Heliacal(seen?.takeIf { it != Catalog.SUN } ?: '3')
         "astpos" -> Task.AsteroidsNear(0.0)
         "testaa" -> Task.AaTest(95)
         else -> Task.Help()
@@ -124,9 +126,6 @@ fun TaskCard(s: CommandState, vm: CliViewModel) {
 }
 
 // ---------------------------------------------------------------- Event
-
-/** the bodies an event can be about; `s` and `f` ask for a number or a name */
-private const val TARGETS = "0123456789DEFGHIsf"
 
 @Composable
 fun eventSummary(s: CommandState): String {
@@ -193,9 +192,9 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
     val names = bodyNames()
 
     @Composable
-    fun target(current: Char, allowed: String, put: (Task, Char) -> Task) {
+    fun target(current: Char, put: (Task, Char) -> Task) {
         Label(stringResource(R.string.ev_target))
-        Choice(allowed.map { it to (names[it] ?: it.toString()) }, current) { c ->
+        Choice(Catalog.targets(s.task).map { it to (names[it] ?: it.toString()) }, current) { c ->
             set { put(it, c) }
             if (c == 's' || c == 'f') dialog = c.toString()
         }
@@ -229,14 +228,14 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
             Toggle(stringResource(R.string.ev_backward), t.backward) { b -> set { (it as Task.LunarEclipse).copy(backward = b) } }
         }
         is Task.Occultation -> {
-            target(t.target, TARGETS.filter { it != Catalog.MOON }) { x, c -> (x as Task.Occultation).copy(target = c) }
+            target(t.target) { x, c -> (x as Task.Occultation).copy(target = c) }
             Hint(stringResource(R.string.occult_hint))
             types(listOf(EclipseType.Total, EclipseType.Annular, EclipseType.Partial), t.types) { x, n -> (x as Task.Occultation).copy(types = n) }
             Toggle(stringResource(R.string.ev_local), t.local) { b -> set { (it as Task.Occultation).copy(local = b) } }
             Toggle(stringResource(R.string.ev_backward), t.backward) { b -> set { (it as Task.Occultation).copy(backward = b) } }
         }
         is Task.RiseSet -> {
-            target(t.target, TARGETS) { x, c -> (x as Task.RiseSet).copy(target = c) }
+            target(t.target) { x, c -> (x as Task.RiseSet).copy(target = c) }
             Toggle(stringResource(R.string.rise_hindu), t.hindu) { b -> set { (it as Task.RiseSet).copy(hindu = b) } }
             if (!t.hindu) {
                 Toggle(stringResource(R.string.rise_center), t.center) { b -> set { (it as Task.RiseSet).copy(center = b) } }
@@ -244,9 +243,9 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
             }
             Toggle(stringResource(R.string.rise_bottom), t.bottom) { b -> set { (it as Task.RiseSet).copy(bottom = b) } }
         }
-        is Task.MeridianTransit -> target(t.target, TARGETS) { x, c -> (x as Task.MeridianTransit).copy(target = c) }
+        is Task.MeridianTransit -> target(t.target) { x, c -> (x as Task.MeridianTransit).copy(target = c) }
         is Task.Heliacal -> {
-            target(t.target, TARGETS.filter { it != Catalog.SUN && it != 's' }) { x, c -> (x as Task.Heliacal).copy(target = c) }
+            target(t.target) { x, c -> (x as Task.Heliacal).copy(target = c) }
             Label(stringResource(R.string.hev_event))
             Choice(HEV_EVENTS.mapIndexed { i, r -> i to stringResource(r) }, t.event) { e -> set { (it as Task.Heliacal).copy(event = e) } }
             Toggle(stringResource(R.string.hev_av), t.arcusVisionis) { b -> set { (it as Task.Heliacal).copy(arcusVisionis = b) } }

@@ -326,6 +326,29 @@ class CliUiTest {
         effectiveShows("-dh4")
     }
 
+    /** 23.12.2026: a node and an apogee rise and pass the meridian; another task that cannot have them takes a planet */
+    @Test
+    fun aNodeIsTheTargetOfARise() {
+        val names = rule.activity.resources.getStringArray(R.array.body_names)
+        fun name(c: Char) = hasText(names[BODY_LETTERS.indexOf(c)]) and hasClickAction()
+        type("-b1.1.2027 -ut0 -rise -p0 -geopos30,50,0")
+        openCard(R.string.card_event)
+        rule.onNode(name('c')).assertDoesNotExist()
+        pressForLine(name('A'))
+        effectiveShows("-rise -pA")
+        pressForLine(name('t'))
+        effectiveShows("-rise -pt")
+        openCard(R.string.card_task)
+        pressForLine(hasTestTag("task_metr"))
+        effectiveShows("-metr -pt")
+        run()
+        shows("itransit  1.01.2027")
+        type("-b1.1.2027 -ut0 -metr -pt -geopos30,50,0")
+        openCard(R.string.card_task)
+        pressForLine(hasTestTag("task_occult"))
+        effectiveShows("-occult -p3")
+    }
+
     /** 23.12.2026: swetest ignores an orb wider than 1 degree, so the card does not give one */
     @Test
     fun theOrbOfTheAsteroidsEndsAtOneDegree() {

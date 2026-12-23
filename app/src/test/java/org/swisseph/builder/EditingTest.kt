@@ -148,7 +148,7 @@ class EditingTest {
             "-b1.1.2000 -occult -p4 -partial -local -geopos10,50,0",
             "-b1.1.2000 -rise -p0 -hindu -discbottom -geopos10,50,0 -at1000,10,40,0",
             "-b1.1.2000 -rise -p1 -disccenter -norefrac -geopos10,50,0",
-            "-b1.1.2000 -metr -p2 -geopos10,50,0",
+            "-b1.1.2000 -metr -p2 -geopos10,50,0", "-b1.1.2000 -metr -pt -geopos10,50,0", "-b1.1.2000 -rise -pA -geopos10,50,0",
             "-b1.1.2000 -hev1AV -p3 -geopos10,50,0 -obs36,1",
             "-b1.1.2000 -ay1", "-b1.1.2000 -astpos30,1", "-b1.1.2000 -p0 -orbel -hel",
             "-b1.1.2000 -p0 -house10,50,P -hsyK3 -sid27 -bary -true -nospeed -cob",

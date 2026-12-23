@@ -236,7 +236,9 @@ object Rules {
         }
         Catalog.target(task)?.let { t ->
             val ok = Catalog.hasNumber(t) || t == 'f' || t == 's'
-            if (!ok || task is Task.Occultation && t == Catalog.MOON) error(Note.Code.BadTarget, t.toString())
+            // the Earth rises and sets at the start of the search, and `-pc` is no target but a center
+            val never = (task is Task.RiseSet || task is Task.MeridianTransit) && (t == Catalog.EARTH || t == 'c')
+            if (!ok || never || task is Task.Occultation && t == Catalog.MOON) error(Note.Code.BadTarget, t.toString())
             if (t == 's' && s.objects.asteroid.isNullOrEmpty()) error(Note.Code.NeedsNumber, "s")
             if (t == 'f' && s.objects.star.isNullOrEmpty()) error(Note.Code.NeedsNumber, "f")
         }

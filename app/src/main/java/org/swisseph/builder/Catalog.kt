@@ -53,6 +53,8 @@ object Catalog {
     const val NOT_BARYCENTRIC = "mtAB"
     /** the nodes and the apsides of the Moon: only geocentric */
     const val ONLY_GEOCENTRIC = "mtABcg"
+    /** those of them that rise and pass the meridian: `-pc` is the center of `-pcN` to `swetest`, and the target is the Sun */
+    const val RISING_POINTS = "mtABg"
     const val EARTH = 'C'
     const val SUN = '0'
     const val MOON = '1'
@@ -158,7 +160,12 @@ object Catalog {
         is Task.SolarEclipse -> if (task.local) 400 else 1000
         is Task.LunarEclipse -> if (task.scope != LunarScope.Global) 1000 else 3000
         is Task.Occultation -> if (task.local) 100 else 600
-        is Task.RiseSet, is Task.MeridianTransit -> if (target(task) == 'f') 1000 else 20_000
+        is Task.RiseSet -> when (task.target) {
+            'g' -> 500
+            'A', 'B', 'f' -> 1000
+            else -> 20_000
+        }
+        is Task.MeridianTransit -> if (task.target == 'f') 1000 else 20_000
         is Task.Heliacal -> 20
         else -> null
     }
@@ -171,6 +178,14 @@ object Catalog {
 
     /** `-hor`, `-round…` and `-ep` act */
     fun hasNumbers(task: Task) = task is Task.OrbitalElements || Part.Columns in parts(task)
+
+    /** the bodies an event can be about, as the card offers them; `s` and `f` ask for a number or a name */
+    fun targets(task: Task): String = when (task) {
+        is Task.RiseSet, is Task.MeridianTransit -> "0123456789${RISING_POINTS}DEFGHIsf"
+        is Task.Occultation -> "023456789DEFGHIsf"
+        is Task.Heliacal -> "123456789DEFGHIf"
+        else -> ""
+    }
 
     fun target(task: Task): Char? = when (task) {
         is Task.Occultation -> task.target
