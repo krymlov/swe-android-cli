@@ -114,9 +114,10 @@ internal object Transits {
         // the step of the table: the first two moments of it
         val times = Changes.rows(text).map { it.time }.distinct().take(2).toList()
         val timed = times.size < 2 || if (change.stepped) Duration.between(times[0], times[1]) < Changes.DAY else Changes.clock(times[0], times[1])
+        val calendar = Changes.Calendar(text, zone)
         val moments = events.map { e ->
-            val a = Changes.at(e.from, timed, zone)
-            if (e.to == null) a else "$a–${Changes.at(e.to, timed, zone)}"
+            val a = calendar.at(e.from, timed)
+            if (e.to == null) a else "$a–${calendar.at(e.to, timed)}"
         }
         val first = moments.maxOfOrNull { it.length } ?: 0
         val width = events.maxOfOrNull { it.who.length } ?: 0

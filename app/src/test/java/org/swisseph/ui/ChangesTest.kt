@@ -65,6 +65,46 @@ class ChangesTest {
         assertEquals("01.01.2026 12:00  Mars  Ar → Pi", Changes.format("01.01.2026\tMars\t 0.5\n02.01.2026\tMars\t 359.5", Change.Sign, names, null))
     }
 
+    /** 23.12.2026, swetest 2.10.04: up to 4.10.1582 a date ends in "j"; 29 February of 1500 is a day, and its clock counts */
+    @Test
+    fun julianDatesStayJulian() {
+        val day = "28.02.1500j\tMoon\t 331.5815540\n29.02.1500j\tMoon\t 345.5179563\n01.03.1500j\tMoon\t 359.1858458\n02.03.1500j\tMoon\t 12.6"
+        assertEquals(4, Changes.rows(day).count())
+        assertEquals("01.03.1500j 01:27  Moon  Pi → Ar", Changes.format(day, Change.Sign, names, null))
+        assertEquals("28.02.1500j 03:01  Moon  N25 → N26", Changes.format(day, Change.Nakshatra, names, null).lines()[0])
+
+        val hours = "29.02.1500j 12:00:00 UT\tMoon\t 352.4361657\n29.02.1500j 18:00:00 UT\tMoon\t 355.8438829\n01.03.1500j 0:00:00 UT\tMoon\t 359.2318579"
+        assertEquals(listOf(12, 18, 0), Changes.rows(hours).map { it.time.hour }.toList())
+        assertEquals("29.02.1500j 13:34  Moon  N27 2 → N27 3", Changes.format(hours, Change.Pada, names, null).lines()[0])
+        // two steps instead of a moment are Julian too
+        assertEquals("28.02.1500j–02.03.1500j  Moon  Pi → Ta",
+            Changes.format("28.02.1500j\tMoon\t 331\n02.03.1500j\tMoon\t 31", Change.Sign, names, null))
+    }
+
+    /** 4.10.1582 (Julian) is followed by 15.10.1582: one day, so the time of day is told, each date in its own calendar */
+    @Test
+    fun theReformIsADay() {
+        val text = "03.10.1582j\tMoon\t 25\n04.10.1582j\tMoon\t 50.5\n15.10.1582\tMoon\t 65.5\n16.10.1582\tMoon\t 95.5"
+        assertEquals(
+            listOf("03.10.1582j 04:42  Moon  Ar → Ta", "04.10.1582j 15:12  Moon  Ta → Ge", "15.10.1582 19:36   Moon  Ge → Cn"),
+            Changes.format(text, Change.Sign, names, null).lines(),
+        )
+    }
+
+    /** `-b…jul`: Julian after 1582 too; `-b…greg`: never; years before Christ as swetest writes them */
+    @Test
+    fun theCalendarOfTheRowsIsKept() {
+        fun one(a: String, b: String) = Changes.format("$a\tSun\t 29.5\n$b\tSun\t 30.5", Change.Sign, names, null)
+        assertEquals("29.02.1900j 12:00  Sun  Ar → Ta", one("29.02.1900j", "01.03.1900j"))
+        assertEquals("01.01.1500 12:00  Sun  Ar → Ta", one("01.01.1500", "02.01.1500"))
+        assertEquals("29.02.-100j 12:00  Sun  Ar → Ta", one("29.02.-100j", "01.03.-100j"))
+        assertEquals("28.02.0000j 12:00  Sun  Ar → Ta", one("28.02.0000j", "29.02.0000j"))
+        // the last half second of a day is printed as 24:00:00
+        assertEquals("02.01.2026 00:30  Sun  Ar → Ta", one("01.01.2026 24:00:00 UT", "02.01.2026 1:00:00 UT"))
+        val pair = "28.02.1500j\tMoo-Sun\t 358\n29.02.1500j\tMoo-Sun\t 10\n01.03.1500j\tMoo-Sun\t 22"
+        assertEquals("28.02.1500j 04:00", Changes.format(pair, Change.Conjunction, names, null).lines()[0].take(17))
+    }
+
     @Test
     fun theNoteIsCutBetweenWords() {
         assertEquals("one two\nthree\nfour", Changes.folded("one two three four", 8))

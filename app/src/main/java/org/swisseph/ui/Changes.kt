@@ -5,8 +5,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import kotlin.math.floor
+import org.swisseph.builder.Julian
 
 /**
  * "Only the changes" of a table that swetest prints with a step: swetest does not look for the moment a body enters a sign or
@@ -104,12 +105,12 @@ class ChangeNames(
 object Changes {
     private val SIGNS = listOf("ar", "ta", "ge", "cn", "le", "vi", "li", "sc", "sa", "cp", "aq", "pi")
     private val ZODIAC = Regex("""^(\d+)\s+([a-z]{2})\s+(\d+)'\s*([\d.]+)""")
-    private val TIME = Regex("""^(\d{1,2})\.(\d{1,2})\.(-?\d+)(?:\s+(\d{1,2}):(\d{2}):(\d{2})(?:\.\d+)?)?""")
+    private val TIME = Regex("""^(\d{1,2})\.(\d{1,2})\.(-?\d+)(j?)(?:\s+(\d{1,2}):(\d{2}):(\d{2})(?:\.\d+)?)?""")
     private const val ELONGATION = "Moo-Sun"
     private const val ASCENDANT = "Ascendant"
     private const val YOGA = "Sun+Moon"
 
-    /** [more] — the column after [value]: the speed of `-fTPls`, the latitude of `-fTPlb` */
+    /** [time] counts in the Gregorian calendar whatever the row says ([Calendar] writes it back); [more] — the column after [value]: the speed of `-fTPls`, the latitude of `-fTPlb` */
     internal class Row(val time: LocalDateTime, val timed: Boolean, val body: String, val value: Double, val more: Double?)
 
     /** at [to], or, with [from], somewhere between the two */
@@ -223,7 +224,8 @@ object Changes {
     fun format(text: String, change: Change, names: ChangeNames, zone: ZoneId?, threshold: Int = 5): String {
         if (change.transit) return Transits.format(text, change, names, zone, threshold)
         val events = events(text, change).filter { it.old != null }
-        val moments = events.map { e -> if (e.from == null) at(e.to, e.timed, zone) else between(e.from, e.to, e.timed, zone) }
+        val calendar = Calendar(text, zone)
+        val moments = events.map { e -> if (e.from == null) calendar.at(e.to, e.timed) else calendar.between(e.from, e.to, e.timed) }
         val first = moments.maxOfOrNull { it.length } ?: 0
         val width = events.maxOfOrNull { label(it.body, names).length } ?: 0
         return events.indices.joinToString("\n") { i ->
@@ -280,14 +282,11 @@ object Changes {
         val f = line.split('\t').map { it.trim() }.dropLastWhile { it.isEmpty() }
         if (f.size < 3) return@flatMap emptySequence<Row>()
         val t = TIME.find(f[0]) ?: return@flatMap emptySequence<Row>()
-        val (d, m, y) = Triple(t.groupValues[1].toInt(), t.groupValues[2].toInt(), t.groupValues[3].toInt())
-        val timed = t.groupValues[4].isNotEmpty()
+        val timed = t.groupValues[5].isNotEmpty()
         val time = runCatching {
-            LocalDate.of(y, m, d).atTime(
-                if (timed) t.groupValues[4].toInt() else 0,
-                if (timed) t.groupValues[5].toInt() else 0,
-                if (timed) t.groupValues[6].toInt() else 0,
-            )
+            val day = date(t).atStartOfDay()
+            // added, not set: swetest rounds the last half second of a day to 24:00:00
+            if (!timed) day else day.plusHours(t.groupValues[5].toLong()).plusMinutes(t.groupValues[6].toLong()).plusSeconds(t.groupValues[7].toLong())
         }.getOrNull() ?: return@flatMap emptySequence<Row>()
         // a name, then its values up to the next name
         val size = ((3 until f.size).firstOrNull { value(f[it]) == null } ?: f.size) - 1
@@ -295,6 +294,17 @@ object Changes {
             value(f[i + 1])?.let { Row(time, timed, f[i], it, if (size > 2) f.getOrNull(i + 2)?.toDoubleOrNull() else null) }
         }
     }
+
+    /** the day of a row, "29.02.1500j" (Julian) or "15.10.1582", in the Gregorian calendar */
+    private fun date(t: MatchResult): LocalDate {
+        val (d, m, y) = t.destructured.toList().take(3).map { it.toInt() }
+        if (t.groupValues[4].isEmpty()) return LocalDate.of(y, m, d)
+        return LocalDate.ofEpochDay((Julian.day(y, m, d, gregorian = false) - EPOCH).toLong())
+    }
+
+    /** the Julian day of 1.1.1970, 0:00 */
+    private const val EPOCH = 2440587.5
+    private val REFORM = LocalDate.of(1582, 10, 15)
 
     private fun value(s: String): Double? {
         ZODIAC.find(s)?.let { z ->
@@ -307,24 +317,44 @@ object Changes {
     private fun wrap(x: Double): Double = norm(x + 180) - 180
 
     private fun lerp(a: LocalDateTime, b: LocalDateTime, k: Double): LocalDateTime =
-        a.plusSeconds((java.time.temporal.ChronoUnit.SECONDS.between(a, b) * k.coerceIn(0.0, 1.0)).toLong())
+        a.plusSeconds((ChronoUnit.SECONDS.between(a, b) * k.coerceIn(0.0, 1.0)).toLong())
 
-    private val DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-    private val DATE_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
-    private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
+    /**
+     * Writes the moments of [text] in [zone] (null = UT) and in the calendar of its rows: swetest marks the Julian ones with
+     * a `j`, by itself up to 4.10.1582, with `-b…jul` all of them, with `-b…greg` none.
+     */
+    internal class Calendar(text: String, private val zone: ZoneId?) {
+        private val julianBefore: LocalDate = run {
+            val last = text.lineSequence().mapNotNull { TIME.find(it) }.filter { it.groupValues[4].isNotEmpty() }
+                .mapNotNull { runCatching { date(it) }.getOrNull() }.maxOrNull()
+            when {
+                last == null -> LocalDate.MIN
+                last < REFORM -> REFORM
+                else -> LocalDate.MAX
+            }
+        }
 
-    private fun local(t: LocalDateTime, zone: ZoneId?): LocalDateTime =
-        if (zone == null) t else t.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDateTime()
+        fun at(t: LocalDateTime, timed: Boolean): String = local(t).let { if (timed) "${day(it)} ${clock(it)}" else day(it) }
 
-    internal fun at(t: LocalDateTime, timed: Boolean, zone: ZoneId?): String =
-        local(t, zone).format(if (timed) DATE_TIME else DATE)
+        /** "21.12.2026 05:10–05:15", "05.01.2026–06.01.2026" */
+        fun between(a: LocalDateTime, b: LocalDateTime, timed: Boolean): String =
+            if (timed && local(a).toLocalDate() == local(b).toLocalDate()) "${at(a, true)}–${clock(local(b))}" else "${at(a, timed)}–${at(b, timed)}"
 
-    /** "21.12.2026 05:10–05:15", "05.01.2026–06.01.2026" */
-    private fun between(a: LocalDateTime, b: LocalDateTime, timed: Boolean, zone: ZoneId?): String {
-        val x = local(a, zone)
-        val y = local(b, zone)
-        if (!timed) return "${x.format(DATE)}–${y.format(DATE)}"
-        return if (x.toLocalDate() == y.toLocalDate()) "${x.format(DATE_TIME)}–${y.format(CLOCK)}"
-        else "${x.format(DATE_TIME)}–${y.format(DATE_TIME)}"
+        private fun local(t: LocalDateTime): LocalDateTime =
+            if (zone == null) t else t.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDateTime()
+
+        private fun clock(t: LocalDateTime) = "${two(t.hour)}:${two(t.minute)}"
+
+        /** as swetest prints it, years before Christ too: `%02d.%02d.%04d` */
+        private fun day(t: LocalDateTime): String {
+            val date = t.toLocalDate()
+            if (date >= julianBefore) return day(date.dayOfMonth, date.monthValue, date.year)
+            return Julian.date(date.toEpochDay() + EPOCH, gregorian = false).let { day(it.day, it.month, it.year) } + "j"
+        }
+
+        private fun day(d: Int, m: Int, y: Int) =
+            "${two(d)}.${two(m)}." + if (y < 0) "-" + (-y).toString().padStart(3, '0') else y.toString().padStart(4, '0')
+
+        private fun two(n: Int) = n.toString().padStart(2, '0')
     }
 }
