@@ -126,7 +126,7 @@ fun BuilderPage(
     val open = vm.openCard
     // the line has its own switch: it stays open beside a card
     val textOpen = vm.lineOpen
-    val cards = Cards.of(state.task)
+    val cards = Cards.of(state)
     // a card the task does not show sends to the line
     val show: (Card) -> Unit = { if (it == Card.Text || it !in cards) vm.openLine(true) else vm.open(it) }
 
@@ -436,6 +436,8 @@ private fun noteText(n: Note): String? {
         Note.Code.SkippedBody -> R.string.note_SkippedBody
         Note.Code.LatNotConverted -> R.string.note_LatNotConverted
         Note.Code.LmtReadAsUt -> R.string.note_LmtReadAsUt
+        Note.Code.LocalTimeOfEvents -> R.string.note_LocalTimeOfEvents
+        Note.Code.LatOfLocalEclipse -> R.string.note_LatOfLocalEclipse
         Note.Code.LmtWithoutHeader -> R.string.note_LmtWithoutHeader
         Note.Code.JulianDayClock -> R.string.note_JulianDayClock
         Note.Code.OddClock -> R.string.note_OddClock

@@ -426,7 +426,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         val now = Parser.parse(draft).state
         val wanted = how(now).let {
             // without a place swetest would take Greenwich for an event
-            if (it.place == null && Catalog.isEvent(it.task) && Catalog.Part.Place in Catalog.parts(it.task)) it.copy(place = defaultPlace) else it
+            if (it.place == null && Catalog.isEvent(it.task) && Catalog.Part.Place in Catalog.parts(it)) it.copy(place = defaultPlace) else it
         }
         val next = Rules.check(wanted, env()).state
         edit(CommandLine.display(Writer.write(next)))

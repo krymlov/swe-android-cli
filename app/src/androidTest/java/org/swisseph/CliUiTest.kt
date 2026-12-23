@@ -286,6 +286,22 @@ class CliUiTest {
         effectiveShows("-rise -p0 -hindu -n7 -geopos30.52,50.45,180")
     }
 
+    /** 23.12.2026: the local time of an eclipse of the whole Earth brings the card of the place; the separator is offered too */
+    @Test
+    fun anEclipseIsGivenInLocalTime() {
+        type("-b1.1.2027 -ut12 -solecl")
+        openCard(R.string.card_moment)
+        pressForLine(hasText("LMT"))
+        effectiveShows("-b1.1.2027 -lmt12 -solecl -geopos")
+        openCard(R.string.card_layout)
+        pressForLine(hasText("|"))
+        effectiveShows("-g|")
+        type("-b1.1.2027 -lmt12 -solecl -geopos30.5,50.45,180 -g|")
+        run()
+        // 15:59:38 UT and two hours and two minutes
+        shows("annular solar| 6.02.2027|  18: 1:38.4|")
+    }
+
     /** an error does not run: Run opens the card that can settle it */
     @Test
     fun runOnAnErrorOpensItsCard() {

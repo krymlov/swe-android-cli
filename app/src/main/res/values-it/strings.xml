@@ -216,6 +216,8 @@
     <string name="note_SkippedBody">Non calcolato per questo osservatore: %1$s</string>
     <string name="note_LatNotConverted">LAT converte l\'ora solo negli eventi</string>
     <string name="note_LmtReadAsUt">Gli eventi leggono LMT e LAT come UT</string>
+    <string name="note_LocalTimeOfEvents">L\'ora inserita viene letta come UT; gli eventi sono nell\'ora locale del luogo</string>
+    <string name="note_LatOfLocalEclipse">Con i file Swiss Ephemeris swetest non può dare un\'eclissi solare di un luogo in LAT: scegliere LMT o Moshier</string>
     <string name="note_LmtWithoutHeader">Senza intestazione LMT non viene convertito</string>
     <string name="note_JulianDayClock">swetest non aggiunge un\'ora a un giorno giuliano</string>
     <string name="note_OddClock">Un\'ora insolita: %1$s</string>

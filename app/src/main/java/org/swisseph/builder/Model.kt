@@ -132,7 +132,12 @@ sealed interface Date {
 
 enum class CalendarChoice(val suffix: String) { Auto(""), Julian("jul"), Gregorian("greg") }
 
-enum class TimeScale { TT, UT, UTC, LMT, LAT }
+enum class TimeScale {
+    TT, UT, UTC, LMT, LAT;
+
+    /** the time of a place */
+    val isLocal get() = this == LMT || this == LAT
+}
 
 /** `-nN -sS[unit]` */
 data class Steps(val count: Int = 1, val step: Double = 1.0, val unit: StepUnit = StepUnit.Days)

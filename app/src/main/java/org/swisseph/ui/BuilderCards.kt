@@ -241,14 +241,13 @@ fun MomentCard(s: CommandState, vm: CliViewModel) {
 
     // the scale: Local is UT shown in a zone
     Label(stringResource(R.string.moment_clock))
-    val event = Catalog.isEvent(s.task)
     val local = zoneId != null
     val scales = buildList {
         add("local" to stringResource(R.string.moment_local))
         add("UT" to "UT")
         add("TT" to "TT")
         add("UTC" to "UTC")
-        if (!event) {
+        if (!Catalog.isEvent(s.task) || Catalog.printsLocalTime(s.task)) {
             add("LMT" to "LMT")
             add("LAT" to "LAT")
         }
@@ -377,7 +376,7 @@ fun StepsCard(s: CommandState, vm: CliViewModel) {
     }
     Choice(COUNTS.map { it to it.toString() }, st.count) { n -> set { it.copy(count = n) } }
 
-    if (Catalog.Part.StepSize in Catalog.parts(s.task)) {
+    if (Catalog.Part.StepSize in Catalog.parts(s)) {
         fun by(d: Double) = set { val next = it.step + d; it.copy(step = if (next == 0.0) next + d else next) }
         Stepper(stringResource(R.string.steps_size), Writer.num(st.step), { by(-1.0) }, { by(1.0) }) { dialog = "step" }
         Choice(StepUnit.entries.map { it to unitName(it) }, st.unit) { u -> set { it.copy(unit = u) } }
@@ -680,7 +679,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         }
     }
 
-    if (Catalog.Part.Observer in Catalog.parts(s.task) && (s.observer == Observer.Geocentric || s.observer == Observer.Topocentric)) {
+    if (Catalog.Part.Observer in Catalog.parts(s) && (s.observer == Observer.Geocentric || s.observer == Observer.Topocentric)) {
         Toggle(stringResource(R.string.place_topo), s.observer == Observer.Topocentric) { on ->
             vm.change { it.copy(observer = if (on) Observer.Topocentric else Observer.Geocentric) }
         }
@@ -846,7 +845,7 @@ fun LayoutCard(s: CommandState, vm: CliViewModel) {
     fun set(how: (Output) -> Output) = vm.change { it.copy(output = how(it.output)) }
     Label(stringResource(R.string.layout_header))
     Choice(Header.entries.map { it to stringResource(headerName(it)) }, o.header) { h -> set { it.copy(header = h) } }
-    if (Catalog.Part.Columns in Catalog.parts(s.task)) {
+    if (Catalog.hasSeparator(s.task)) {
         Label(stringResource(R.string.layout_separator))
         Choice(
             listOf(
@@ -855,6 +854,8 @@ fun LayoutCard(s: CommandState, vm: CliViewModel) {
             ),
             o.separator,
         ) { sep -> set { it.copy(separator = sep) } }
+    }
+    if (Catalog.hasNumbers(s.task)) {
         Toggle(stringResource(R.string.layout_hor), o.horizontal) { v -> set { it.copy(horizontal = v) } }
         Label(stringResource(R.string.layout_rounding))
         Choice(
@@ -865,7 +866,7 @@ fun LayoutCard(s: CommandState, vm: CliViewModel) {
             o.rounding,
         ) { r -> set { it.copy(rounding = r) } }
         Toggle(stringResource(R.string.layout_ep), o.extraPrecision) { v -> set { it.copy(extraPrecision = v) } }
-        Toggle(stringResource(R.string.layout_dms), o.dms) { v -> set { it.copy(dms = v) } }
+        if (Catalog.Part.Columns in Catalog.parts(s)) Toggle(stringResource(R.string.layout_dms), o.dms) { v -> set { it.copy(dms = v) } }
     }
     Toggle(stringResource(R.string.layout_lim), o.fileLimits) { v -> set { it.copy(fileLimits = v) } }
     Toggle(stringResource(R.string.layout_short), o.short) { v -> set { it.copy(short = v) } }

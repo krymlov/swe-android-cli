@@ -87,7 +87,10 @@ object Catalog {
     /** what has a meaning for a task: the rest is neither shown nor written */
     enum class Part { Bodies, Moment, Steps, StepSize, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
 
-    fun parts(task: Task): Set<Part> = when (task) {
+    /** the parts of the task, and the place an event needs for its local time */
+    fun parts(s: CommandState): Set<Part> = parts(s.task) + placeIf(printsLocalTime(s.task) && s.moment.scale.isLocal)
+
+    private fun parts(task: Task): Set<Part> = when (task) {
         is Task.Positions -> setOf(
             Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Place, Part.Observer, Part.Zodiac,
             Part.Ephemeris, Part.Corrections, Part.Speed, Part.Columns, Part.Layout, Part.Atmosphere,
@@ -127,6 +130,15 @@ object Catalog {
         is Task.Heliacal -> 20
         else -> null
     }
+
+    /** `-lmt` and `-lat` give the times of the events in local time; `-lunecl -how` prints no time */
+    fun printsLocalTime(task: Task) = isEvent(task) && !(task is Task.LunarEclipse && task.scope == LunarScope.How)
+
+    /** `-g` acts: the columns of the positions, and the events but for `-hev` and `-lunecl -how` */
+    fun hasSeparator(task: Task) = hasNumbers(task) || printsLocalTime(task) && task !is Task.Heliacal
+
+    /** `-hor`, `-round…` and `-ep` act */
+    fun hasNumbers(task: Task) = task is Task.OrbitalElements || Part.Columns in parts(task)
 
     fun target(task: Task): Char? = when (task) {
         is Task.Occultation -> task.target

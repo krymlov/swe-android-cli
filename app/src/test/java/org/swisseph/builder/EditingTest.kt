@@ -144,6 +144,7 @@ class EditingTest {
         for (line in listOf(
             "-b1.1.2000 -solecl -total -central -local -bwd -n3 -geopos10,50,0",
             "-b1.1.2000 -lunecl -penumbral -how -geopos10,50,0",
+            "-b1.1.2000 -lmt12 -solecl -geopos10,50,0 -g|", "-b1.1.2000 -p4 -orbel -hor -roundsec -ep -g;",
             "-b1.1.2000 -occult -p4 -partial -local -geopos10,50,0",
             "-b1.1.2000 -rise -p0 -hindu -discbottom -geopos10,50,0 -at1000,10,40,0",
             "-b1.1.2000 -rise -p1 -disccenter -norefrac -geopos10,50,0",
@@ -153,7 +154,7 @@ class EditingTest {
             "-b1.1.2000 -p0 -house10,50,P -hsyK3 -sid27 -bary -true -nospeed -cob",
         )) {
             val st = state(line)
-            Writer.write(st).forEach { assertTrue("$it in $line", Cards.of(it, st.task) in Cards.of(st.task) - Card.Text) }
+            Writer.write(st).forEach { assertTrue("$it in $line", Cards.of(it, st.task) in Cards.of(st) - Card.Text) }
         }
         for (d in listOf("-dms", "-ep")) assertEquals(Card.Layout, Cards.of(d))
         Note.Code.entries.forEach(Cards::of)

@@ -360,7 +360,7 @@ fun ObserverCard(s: CommandState, vm: CliViewModel) {
     val o = s.observer
     val kinds = buildList {
         add(Observer.Geocentric to stringResource(R.string.obs_geo))
-        if (Catalog.Part.Place in Catalog.parts(s.task)) add(Observer.Topocentric to stringResource(R.string.obs_topo))
+        if (Catalog.Part.Place in Catalog.parts(s)) add(Observer.Topocentric to stringResource(R.string.obs_topo))
         add(Observer.Heliocentric to stringResource(R.string.obs_helio))
         add(Observer.Barycentric to stringResource(R.string.obs_bary))
         add((o as? Observer.Planetocentric ?: Observer.Planetocentric(4)) to stringResource(R.string.obs_planet))
@@ -438,7 +438,7 @@ fun precisionSummary(s: CommandState): String {
 
 @Composable
 fun PrecisionCard(s: CommandState, vm: CliViewModel) {
-    val parts = Catalog.parts(s.task)
+    val parts = Catalog.parts(s)
     if (Catalog.Part.Corrections in parts) {
         Correction.entries.forEach { c ->
             Toggle(stringResource(correctionName(c)), c in s.corrections) { on ->

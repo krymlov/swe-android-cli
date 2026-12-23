@@ -15,11 +15,11 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         // Auto
         DroppedPart, HinduDisc, LmtHeader, UnusedObject,
         // Warning
-        MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LmtWithoutHeader,
+        MissingFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
         JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, ConflictKept, RawDate,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
-        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent,
+        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse,
     }
 }
 
@@ -64,7 +64,7 @@ object Rules {
         val task = input.task
         if (task is Task.Raw) return input
         if (task is Task.Help) return CommandState(task = task)
-        val parts = Catalog.parts(task)
+        val parts = Catalog.parts(input)
         fun <T> keep(part: Catalog.Part, value: T, default: T): T {
             if (part in parts || value == default) return value
             notes += Note(Note.Level.Auto, Note.Code.DroppedPart, part.name)
@@ -188,7 +188,11 @@ object Rules {
             if (!C.isClock(c) || h !in 0..24) warn(Note.Code.OddClock, c)
         }
         if (m.scale == TimeScale.LAT && !event) warn(Note.Code.LatNotConverted)
-        if ((m.scale == TimeScale.LMT || m.scale == TimeScale.LAT) && event) warn(Note.Code.LmtReadAsUt)
+        if (m.scale.isLocal && event) warn(if (Catalog.printsLocalTime(task)) Note.Code.LocalTimeOfEvents else Note.Code.LmtReadAsUt)
+        // swetest converts a contact it has not computed too, and stops: "file 'seplm48.se1' not found", with that file as well
+        if (m.scale == TimeScale.LAT && task is Task.SolarEclipse && task.local && (s.ephemeris ?: env.engine) == Ephemeris.Swiss) {
+            error(Note.Code.LatOfLocalEclipse)
+        }
         if (m.scale == TimeScale.LMT && !event && s.output.header == Header.Never) warn(Note.Code.LmtWithoutHeader)
 
         // steps
@@ -207,7 +211,7 @@ object Rules {
         val needsPlace = task is Task.RiseSet || task is Task.MeridianTransit || task is Task.Heliacal ||
             task is Task.SolarEclipse && task.local || task is Task.Occultation && task.local ||
             task is Task.LunarEclipse && task.scope != LunarScope.Global ||
-            m.scale == TimeScale.LMT || m.scale == TimeScale.LAT ||
+            m.scale.isLocal ||
             task is Task.Positions && (task.houses != null || s.output.columns.any { it in Catalog.COLUMNS_PLACE })
         if (needsPlace && s.place == null) error(Note.Code.NeedsPlace)
 

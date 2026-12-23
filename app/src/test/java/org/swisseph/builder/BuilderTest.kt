@@ -261,8 +261,47 @@ class BuilderTest {
     @Test
     fun timesThatAreNotConverted() {
         assertTrue(Note.Code.LatNotConverted in notes("-b1.1.2000 -lat -t12 -geopos30,50"))
-        assertTrue(Note.Code.LmtReadAsUt in notes("-b1.1.2000 -rise -lmt6 -geopos30,50"))
+        assertTrue(Note.Code.LocalTimeOfEvents in notes("-b1.1.2000 -rise -lmt6 -geopos30,50"))
+        // it prints no time at all
+        assertTrue(Note.Code.LmtReadAsUt in notes("-b1.1.2000 -lunecl -how -lmt6 -geopos30,50"))
         assertTrue(Note.Code.JulianDayClock in notes("-bj2451545 -ut12"))
+    }
+
+    /** 23.12.2026: an eclipse of the whole Earth keeps the place its local time is of, and only for that */
+    @Test
+    fun localTimeOfAnEventNeedsItsPlace() {
+        for (event in listOf("-solecl", "-lunecl", "-occult -p2")) for (time in listOf("-lmt12", "-lat -t12")) {
+            val line = "-b1.1.2027 $time $event -geopos30,50,0"
+            val c = Rules.check(state(line))
+            assertTrue(line, c.runnable)
+            assertEquals(line, Place(30.0, 50.0, 0.0), c.state.place)
+            assertTrue(line, Card.Place in Cards.of(c.state))
+            assertTrue(line, Note.Code.NeedsPlace in notes("-b1.1.2027 $time $event"))
+            val ut = Rules.check(c.state.copy(moment = c.state.moment.copy(scale = TimeScale.UT))).state
+            assertEquals(line, null, ut.place)
+            assertFalse(line, Card.Place in Cards.of(ut))
+        }
+    }
+
+    /** `swetest` stops at a contact it has not computed; Moshier has no file to miss */
+    @Test
+    fun aSolarEclipseOfAPlaceHasNoApparentTime() {
+        val line = "-b1.1.2027 -lat -solecl -local -geopos30,50,0"
+        assertTrue(Note.Code.LatOfLocalEclipse in notes(line))
+        assertFalse(Note.Code.LatOfLocalEclipse in notes("$line -emos"))
+        assertFalse(Note.Code.LatOfLocalEclipse in notes(line, Env(engine = Ephemeris.Moshier)))
+        for (other in listOf(line.replace("-lat", "-lmt"), line.replace(" -local", ""), line.replace("-solecl", "-lunecl"), line.replace("-solecl", "-occult -p3"))) {
+            assertTrue(other, Rules.check(state(other)).runnable)
+        }
+    }
+
+    /** as swetest does: with an option that does not act the output is the same */
+    @Test
+    fun theLayoutOptionsThatAct() {
+        fun acts(line: String) = state("-b1.1.2027 $line -geopos30,50,0").task.let { Catalog.hasSeparator(it) to Catalog.hasNumbers(it) }
+        for (line in listOf("-p0", "-ay1", "-p4 -orbel")) assertEquals(line, true to true, acts(line))
+        for (line in listOf("-solecl", "-solecl -local", "-lunecl", "-lunecl -local", "-occult -p2", "-rise -p0", "-metr -p0")) assertEquals(line, true to false, acts(line))
+        for (line in listOf("-lunecl -how", "-hev1 -p3", "-astpos30,1")) assertEquals(line, false to false, acts(line))
     }
 
     /** 1e300 as a day kills the process: `%f` into 256 bytes of the library */

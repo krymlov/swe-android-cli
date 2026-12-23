@@ -216,6 +216,8 @@
     <string name="note_SkippedBody">Для цього спостерігача не рахується: %1$s</string>
     <string name="note_LatNotConverted">LAT перераховує час лише в подіях</string>
     <string name="note_LmtReadAsUt">Події читають LMT і LAT як UT</string>
+    <string name="note_LocalTimeOfEvents">Введений час читається як UT; події — за місцевим часом місця</string>
+    <string name="note_LatOfLocalEclipse">Сонячне затемнення для місця swetest не дає в LAT із файлами Swiss Ephemeris: виберіть LMT або Moshier</string>
     <string name="note_LmtWithoutHeader">Без заголовка LMT не перераховується</string>
     <string name="note_JulianDayClock">swetest не додає час до юліанського дня</string>
     <string name="note_OddClock">Незвичний час: %1$s</string>

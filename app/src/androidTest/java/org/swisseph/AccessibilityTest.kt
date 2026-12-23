@@ -123,7 +123,7 @@ class AccessibilityTest {
             "-b1.1.2000 -p",
         ).forEachIndexed { i, line ->
             rule.runOnUiThread { vm.open(line) }
-            val cards = Cards.of(Parser.parse(line).state.task)
+            val cards = Cards.of(Parser.parse(line).state)
             (if (i == 0) cards else cards.filter { it == Card.Event || it == Card.Atmosphere || it == Card.Eye || it == Card.Bodies }).forEach { card ->
                 rule.runOnUiThread { if (card == Card.Text) vm.openLine(true) else vm.open(card) }
                 rule.waitForIdle()
@@ -174,7 +174,7 @@ class AccessibilityTest {
         section(R.string.section_builder)
         rule.runOnUiThread { vm.open("-b1.1.2000 -p0") }
         val silent = mutableListOf<String>()
-        Cards.of(Parser.parse("-b1.1.2000 -p0").state.task).forEach { card ->
+        Cards.of(Parser.parse("-b1.1.2000 -p0").state).forEach { card ->
             rule.runOnUiThread { if (card == Card.Text) vm.openLine(true) else vm.open(card) }
             rule.waitForIdle()
             rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().forEach { n ->

@@ -224,6 +224,8 @@
     <string name="note_SkippedBody">Not computed for this observer: %1$s</string>
     <string name="note_LatNotConverted">LAT converts the time only in events</string>
     <string name="note_LmtReadAsUt">Events read LMT and LAT as UT</string>
+    <string name="note_LocalTimeOfEvents">The time typed is read as UT; the events are given in the local time of the place</string>
+    <string name="note_LatOfLocalEclipse">swetest cannot give a solar eclipse of a place in LAT with the Swiss Ephemeris files: choose LMT or Moshier</string>
     <string name="note_LmtWithoutHeader">Without a header LMT is not converted</string>
     <string name="note_JulianDayClock">swetest does not add a time to a Julian day</string>
     <string name="note_OddClock">An unusual time: %1$s</string>
