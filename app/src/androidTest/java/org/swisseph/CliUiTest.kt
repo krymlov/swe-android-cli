@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
@@ -320,6 +321,31 @@ class CliUiTest {
         effectiveShows("-g,")
         effectiveShows("-head")
         rule.onNodeWithTag("status").assertTextContains(text(R.string.panel_ready), substring = true)
+    }
+
+    /** 24.12.2026: the cursor stays in the command after typing; a chip far below must not send the page back up to it */
+    @Test
+    fun aChipKeepsThePageWhereItIs() {
+        type("-b1.1.2000 -ut12 -p4 -fPl")
+        openCard(R.string.card_columns)
+        val chip = hasText(rule.activity.resources.getStringArray(R.array.column_names).last()) and hasClickAction()
+        // on a TV the field is left with the first press of the remote; here the finger leaves the focus in it
+        if (!isTv) rule.onNodeWithTag("command").assertIsFocused()
+        val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyDescendant(chip)
+        fun scrolled(): Float {
+            rule.waitForIdle()
+            return rule.onNode(page).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        }
+        rule.onNode(chip).performScrollTo()
+        val before = scrolled()
+        assertTrue("the chip is below the first screen: $before", before > 0)
+        pressForLine(chip)
+        effectiveShows("-fPlV")
+        assertEquals(before, scrolled())
+        rule.onNodeWithTag("command").assertIsNotFocused()
+        // typing goes on as before
+        write("command", "-b1.1.2000 -ut12 -p4 -fPV")
+        effectiveShows("-fPV")
     }
 
     /** stage 5: another task keeps the date; its options are chips; "Back" returns the line before */

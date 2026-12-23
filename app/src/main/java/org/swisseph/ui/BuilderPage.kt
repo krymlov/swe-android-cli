@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -281,13 +282,20 @@ private fun OneCard(
 private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onRun: (String) -> Unit) {
     val focus = LocalFocusManager.current
     var typed by remember { mutableStateOf(TextFieldValue(vm.draft, TextRange(vm.draft.length))) }
-    // the line may also come from a card, a preset or the history
-    val field = if (typed.text == vm.draft) typed else TextFieldValue(vm.draft, TextRange(vm.draft.length))
+    var focused by remember { mutableStateOf(false) }
+    // The line may also come from a card, a preset or the history. A field with the focus scrolls the page to its cursor at
+    // every new text, and a chip far below would send the page up: the focus goes first, the text comes after it.
+    LaunchedEffect(vm.draft) {
+        if (typed.text != vm.draft) {
+            if (focused) focus.clearFocus()
+            typed = TextFieldValue(vm.draft, TextRange(vm.draft.length))
+        }
+    }
     val ready = CommandLine.parse(vm.draft).isNotEmpty()
     val edit = rememberRemoteEdit()
 
     OutlinedTextField(
-        value = field,
+        value = typed,
         onValueChange = {
             typed = it
             if (it.text != vm.draft) vm.edit(it.text)
@@ -295,13 +303,14 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
         modifier = Modifier
             .fillMaxWidth()
             .testTag("command")
+            .onFocusChanged { focused = it.isFocused }
             .remoteEdit(edit)
             // the cursor takes all arrows; without this a remote could never leave the field
             .onPreviewKeyEvent {
                 when {
-                    it.type != KeyEventType.KeyDown || !field.selection.collapsed -> false
-                    it.key == Key.DirectionDown && field.selection.end == field.text.length -> focus.moveFocus(FocusDirection.Down)
-                    it.key == Key.DirectionUp && field.selection.end == 0 -> focus.moveFocus(FocusDirection.Up)
+                    it.type != KeyEventType.KeyDown || !typed.selection.collapsed -> false
+                    it.key == Key.DirectionDown && typed.selection.end == typed.text.length -> focus.moveFocus(FocusDirection.Down)
+                    it.key == Key.DirectionUp && typed.selection.end == 0 -> focus.moveFocus(FocusDirection.Up)
                     else -> false
                 }
             },
