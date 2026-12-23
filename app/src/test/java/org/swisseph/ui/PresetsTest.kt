@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.swisseph.builder.Issue
+import org.swisseph.builder.Julian
 import org.swisseph.builder.Parser
 import org.swisseph.builder.Rules
 import org.swisseph.builder.Writer
@@ -14,6 +15,7 @@ import org.swisseph.runner.Engine
 import java.io.File
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.util.Locale
 
 class PresetsTest {
     private val kyiv = regionOf("uk", "UA")
@@ -117,6 +119,23 @@ class PresetsTest {
         assertEquals("30.516667,50.45", today.geo)
         assertEquals("-geopos30.516667,50.45,179", today.geopos)
         assertEquals("-at995.2,9,40,0", today.atmosphere)
+    }
+
+    /** 23.12.2026: the digits of an Arabic, Persian, Marathi… system are not ASCII, and swetest read "12:٣٤" as 12:00 */
+    @Test
+    fun linesDoNotDependOnTheLanguage() {
+        val before = Locale.getDefault()
+        try {
+            for (tag in listOf("ar-EG", "fa-IR", "mr-IN", "bn-BD", "ne-NP", "my-MM")) {
+                Locale.setDefault(Locale.forLanguageTag(tag))
+                assertEquals(tag, made.map { it.line }, makePresets(today).map { it.line })
+                assertEquals(tag, "sepl_18.se1", Julian.fileName("sepl", Julian.day(2026, 12, 23)))
+                assertEquals(tag, "seplm06.se1", Julian.fileName("sepl", Julian.day(-500, 1, 1, 0.0, false)))
+                assertEquals(tag, listOf("se00433.se1", "se00433s.se1", "s123456.se1"), listOf(Rules.asteroidFile(433), Rules.asteroidFile(433, true), Rules.asteroidFile(123456)))
+            }
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 
     @Test

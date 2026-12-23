@@ -88,7 +88,8 @@ class Today(val now: ZonedDateTime, val place: RegionPlace) {
 
     private fun moment(t: ZonedDateTime): String {
         val u: LocalDateTime = t.withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
-        return "-b${u.dayOfMonth}.${u.monthValue}.${u.year} -ut${u.hour}:${"%02d".format(u.minute)}"
+        // not format(): it writes the digits of the system's language, which swetest cannot read
+        return "-b${u.dayOfMonth}.${u.monthValue}.${u.year} -ut${u.hour}:${u.minute.toString().padStart(2, '0')}"
     }
 
     private fun num(x: Double) = BigDecimal.valueOf(x).stripTrailingZeros().toPlainString()

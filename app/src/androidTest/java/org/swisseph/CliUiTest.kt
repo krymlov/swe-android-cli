@@ -39,6 +39,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -144,6 +146,25 @@ class CliUiTest {
         rule.waitUntil(30_000) { vm.output.value.let { it.running.isEmpty() && it.finished?.line?.contains("-fPZ ") == true } }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("about").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithTag("output_preset").assertTextContains(title)
+    }
+
+    /** 23.12.2026: the page may have been drawn yesterday; "now" is the moment of the press, to run and to edit */
+    @Test
+    fun aPresetIsMadeWhenItIsPressed() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        val title = text(R.string.preset_chart_now)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+        rule.runOnUiThread { vm.now = { ZonedDateTime.of(2031, 5, 7, 9, 4, 0, 0, ZoneOffset.UTC) } }
+        rule.onNodeWithText(title).performClick()
+        rule.waitUntil(30_000) { vm.output.value.finished?.line?.contains("-b7.5.2031 -ut9:04 ") == true }
+
+        rule.onNodeWithText(text(R.string.section_presets)).performClick()
+        rule.waitUntil(5_000) { isShown(title) }
+        rule.runOnUiThread { vm.now = { ZonedDateTime.of(2031, 5, 8, 21, 40, 0, 0, ZoneOffset.UTC) } }
+        rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.act_more, title)).onFirst().performClick()
+        rule.onNodeWithText(text(R.string.action_edit)).performClick()
+        rule.waitUntil(5_000) { "-b8.5.2031 -ut21:40 " in vm.draft }
+        assertEquals(vm.draft, vm.activePreset?.originalLine)
     }
 
     /** 22.12.2026 (author): "lines: 6077" above a dozen events — the page says how many are shown and why; without the filter it does not */

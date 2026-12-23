@@ -70,6 +70,7 @@ object Julian {
         if (year < 0 && year % 100 != 0) century -= 1
         while (century % 6 != 0) century--
         val sign = if (century < 0) "m" else "_"
-        return "$prefix$sign%02d.se1".format(kotlin.math.abs(century))
+        // not format(): it writes the digits of the system's language
+        return prefix + sign + kotlin.math.abs(century).toString().padStart(2, '0') + ".se1"
     }
 }

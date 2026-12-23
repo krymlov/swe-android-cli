@@ -187,8 +187,14 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     val region: RegionPlace
         get() = java.util.Locale.getDefault().let { regionOf(it.language, it.country) }
 
-    /** the built-in presets made for now; a new day gives new lines */
-    fun presetsForNow(): List<MadePreset> = makePresets(Today(java.time.ZonedDateTime.now(), region))
+    /** the clock of the built-in presets; a test sets its own */
+    internal var now: () -> java.time.ZonedDateTime = java.time.ZonedDateTime::now
+
+    /** the built-in presets as the page lays them out; what a tile runs is [lineNow] */
+    fun presetsForNow(): List<MadePreset> = makePresets(Today(now(), region))
+
+    /** the line of a built-in preset for the moment of the press: the page may have been drawn hours or days ago */
+    fun lineNow(preset: Preset): String = preset.make(Today(now(), region))
 
     /** where a command is when it does not say it: the region of the device, the prime meridian without one */
     val defaultPlace: Place get() = region.let { Place(it.longitude, it.latitude, it.altitude) }

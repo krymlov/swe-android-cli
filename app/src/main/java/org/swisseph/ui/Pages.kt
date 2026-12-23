@@ -220,13 +220,17 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             val first = made.firstOrNull { !it.sidereal } ?: made.firstOrNull()
             val tile: @Composable (MadePreset) -> Unit = { m ->
                 val title = stringResource(m.preset.title)
-                val preset = ActivePreset(null, title, m.line, m.preset.change)
-                val open = { onEdit(m.line, preset) }
+                // made anew at each press: "now" and "today" are not those of the drawing of the page
+                fun press(what: (String, ActivePreset?) -> Unit) {
+                    val line = vm.lineNow(m.preset)
+                    what(line, ActivePreset(null, title, line, m.preset.change))
+                }
+                val open = { press(onEdit) }
                 CommandCard(
                     title = title,
                     line = m.line,
                     note = place.takeIf { "-geopos" in m.line || "-house" in m.line },
-                    onRun = { onRun(m.line, preset) },
+                    onRun = { press(onRun) },
                     onEdit = open,
                     focus = if (mine.isEmpty() && m === first) firstFocus else null,
                     menu = listOf(stringResource(R.string.action_edit) to open),

@@ -294,5 +294,5 @@ object Rules {
 
     /** `se00433.se1` (the long file); the app keeps imported files without their folder */
     fun asteroidFile(number: Int, short: Boolean = false): String =
-        (if (number > 99999) "s%06d" else "se%05d").format(number) + (if (short) "s" else "") + ".se1"
+        (if (number > 99999) "s" else "se") + number.toString().padStart(5, '0') + (if (short) "s" else "") + ".se1"
 }
