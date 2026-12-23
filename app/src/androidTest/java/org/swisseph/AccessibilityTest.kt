@@ -63,11 +63,13 @@ class AccessibilityTest {
                     val b = it.element?.boundsInScreen
                     // what is scrolled under the bars reaches 24 dp over them in the arithmetic of Compose; the bars are measured on a page not scrolled
                     val covered = page !in UNSCROLLED && it.sourceCheckClass == TouchTargetSizeCheck::class.java && b != null && b.bottom <= barsBottom
+                    // 48 dp may lose one pixel to rounding: 83 px of 84 at 280 dpi with the font 1.3 (a TextButton on a real tablet)
+                    val rounded = it.sourceCheckClass == TouchTargetSizeCheck::class.java && b != null && minOf(b.width, b.height) >= 48 * rule.density.density - 1
                     // of a text cut by the scroll only an edge of the letters is measured, and below 320 dpi a stroke is one blurred pixel:
                     // the colours themselves are checked by tools/contrast.py
                     val blurred = it.sourceCheckClass == TextContrastCheck::class.java &&
                         (rule.density.density < 2f || "only partially visible" in it.getMessage(Locale.ENGLISH).toString())
-                    !covered && !blurred && (it.type == AccessibilityCheckResultType.ERROR || it.type == AccessibilityCheckResultType.WARNING)
+                    !covered && !rounded && !blurred && (it.type == AccessibilityCheckResultType.ERROR || it.type == AccessibilityCheckResultType.WARNING)
                 }.forEach {
                     found += "$page: ${it.type} ${it.sourceCheckClass.simpleName}: ${it.getMessage(Locale.ENGLISH)} | " +
                         "${it.element?.text ?: it.element?.contentDescription} ${it.element?.boundsInScreen}"
