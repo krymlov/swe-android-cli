@@ -37,7 +37,7 @@ class CommandLineTest {
 
     @Test
     fun `a shown line gives the same arguments when it is run again`() {
-        for (line in listOf("-p0 \"-xfGalactic Center\"", "-g, -head", "'-x a\"b'")) {
+        for (line in listOf("-p0 \"-xfGalactic Center\"", "-g, -head", "'-x a\"b'", """"-g'|'" -head""", """-g'"' -x"'" -p0""", """"-xf a'"'" b"'""", "''")) {
             val args = CommandLine.parse(line)
             assertEquals(args, CommandLine.parse(CommandLine.display(args)))
         }

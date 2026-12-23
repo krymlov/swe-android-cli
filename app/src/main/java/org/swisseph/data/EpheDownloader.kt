@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 /** @param again worth another try without the user */
 enum class DownloadProblem(val again: Boolean) {
-    Network(true), Server(true), NotFound(false), NoSpace(false), Damaged(false)
+    Network(true), Server(true), NotFound(false), NoSpace(false), Damaged(false), NotWritten(false)
 }
 
 class DownloadException(val problem: DownloadProblem, message: String) : IOException("$problem: $message")
@@ -61,18 +61,14 @@ class EpheDownloader(
     suspend fun fetch(file: CatalogFile, onBytes: suspend (Long) -> Unit = {}) = lock(file.path).withLock {
         withContext(Dispatchers.IO) {
             val part = part(file.path)
-            if (!parts.isDirectory && !parts.mkdirs() && !parts.isDirectory) throw DownloadException(DownloadProblem.NoSpace, "$parts")
+            if (!parts.isDirectory && !parts.mkdirs() && !parts.isDirectory) throw refused("$parts")
             if (part.length() > file.size) forget(file.path)
             if (part.length() < file.size) receive(file, part, onBytes)
-            if (!whole(file, part)) {
+            if (!disk { whole(file, part) }) {
                 forget(file.path)
                 throw DownloadException(DownloadProblem.Damaged, file.path)
             }
-            try {
-                store.place(part, file.path)
-            } catch (e: IOException) {
-                throw DownloadException(DownloadProblem.NoSpace, e.message ?: file.path)
-            }
+            disk { store.place(part, file.path) }
             forget(file.path)
         }
     }
@@ -133,7 +129,7 @@ class EpheDownloader(
                     forget(file.path)
                     throw DownloadException(DownloadProblem.Damaged, "${start + left} of ${file.size} bytes")
                 }
-                c.getHeaderField("ETag")?.takeUnless { it.startsWith("W/") }.let { if (it != null) tag.writeText(it) else tag.delete() }
+                c.getHeaderField("ETag")?.takeUnless { it.startsWith("W/") }.let { if (it != null) disk { tag.writeText(it) } else tag.delete() }
                 c.inputStream.use { copy(it, part, start, file.size, onBytes) }
             } finally {
                 c.disconnect()
@@ -144,7 +140,7 @@ class EpheDownloader(
     private suspend fun copy(input: InputStream, part: File, start: Long, size: Long, onBytes: suspend (Long) -> Unit) {
         var total = start
         onBytes(total)
-        FileOutputStream(part, start > 0).use { out ->
+        disk { FileOutputStream(part, start > 0) }.use { out ->
             val buffer = ByteArray(1 shl 16)
             while (total < size) {
                 currentCoroutineContext().ensureActive()
@@ -160,10 +156,16 @@ class EpheDownloader(
         }
     }
 
-    private fun disk(write: () -> Unit) = try {
-        write()
+    private inline fun <T> disk(block: () -> T): T = try {
+        block()
     } catch (e: IOException) {
-        throw DownloadException(DownloadProblem.NoSpace, e.message ?: "write")
+        throw refused(e.message ?: e.toString())
+    }
+
+    /** the storage said no: for want of space, if the system says so or little is left, else for a reason of its own */
+    internal fun refused(message: String): DownloadException {
+        val full = NO_SPACE.any { it in message } || !store.fits(0)
+        return DownloadException(if (full) DownloadProblem.NoSpace else DownloadProblem.NotWritten, message)
     }
 
     private inline fun <T> network(block: () -> T): T = try {
@@ -201,5 +203,8 @@ class EpheDownloader(
     private companion object {
         const val TIMEOUT = 20_000
         const val HTTP_RANGE = 416
+
+        /** Android names the code (EDQUOT: the share of the app is used up), a JVM only says it in words */
+        val NO_SPACE = listOf("ENOSPC", "EDQUOT", "No space left")
     }
 }

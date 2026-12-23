@@ -132,6 +132,26 @@ class EpheDownloaderTest {
         assertEquals(DownloadProblem.Network, problem(gone))
     }
 
+    /** 23.12.2026: every refusal of the storage was "not enough free space", or even "no connection" */
+    @Test
+    fun `a file that cannot be written is not a lack of space or of a network`() {
+        server.body = data
+        // a folder stands where the file has to go, then where its part has to go
+        File(dir, "sat/sepm9401.se1/x").mkdirs()
+        assertEquals(DownloadProblem.NotWritten, problem(file()))
+        File(dir, "sat").deleteRecursively()
+        parts.deleteRecursively()
+        File(parts, "sat+sepm9401.se1/x").mkdirs()
+        assertEquals(DownloadProblem.NotWritten, problem(file()))
+        // a file instead of the folder of the parts
+        parts.deleteRecursively()
+        parts.writeText("x")
+        assertEquals(DownloadProblem.NotWritten, problem(file()))
+        // the network is not blamed on the storage, a full storage is still told from the rest
+        assertEquals(DownloadProblem.NoSpace, loader.refused("write failed: ENOSPC (No space left on device)").problem)
+        assertEquals(DownloadProblem.NotWritten, loader.refused("write failed: EIO (I/O error)").problem)
+    }
+
     @Test
     fun `a cancelled download stops, its part goes when the user gives up`() = runBlocking {
         server.body = data

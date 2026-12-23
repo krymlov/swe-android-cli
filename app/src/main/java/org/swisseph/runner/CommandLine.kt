@@ -63,9 +63,14 @@ object CommandLine {
     fun display(args: List<String>): String =
         (listOf(PROGRAM) + args.filterNot { it.startsWith("-edir") }).joinToString(" ", transform = ::quote)
 
+    /** a quote of the argument itself is always inside the other kind: left bare, [parse] would pair it with a later one */
     private fun quote(arg: String): String = when {
-        arg.isNotEmpty() && arg.none { it.isWhitespace() } -> arg
-        '"' in arg -> "'$arg'"
-        else -> "\"$arg\""
+        arg.isNotEmpty() && arg.none { it.isWhitespace() || it == '"' || it == '\'' } -> arg
+        '"' !in arg -> "\"$arg\""
+        '\'' !in arg -> "'$arg'"
+        // both kinds: piece by piece, "…" up to a double quote and '…' for it
+        else -> PIECES.findAll(arg).joinToString("") { if (it.value[0] == '"') "'${it.value}'" else "\"${it.value}\"" }
     }
+
+    private val PIECES = Regex("\"+|[^\"]+")
 }

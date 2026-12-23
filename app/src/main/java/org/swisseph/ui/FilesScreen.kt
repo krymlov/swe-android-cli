@@ -71,6 +71,7 @@ private fun DownloadProblem.text(): String = stringResource(
         DownloadProblem.NotFound -> R.string.download_NotFound
         DownloadProblem.NoSpace -> R.string.download_NoSpace
         DownloadProblem.Damaged -> R.string.download_Damaged
+        DownloadProblem.NotWritten -> R.string.store_NotWritten
     },
 )
 
