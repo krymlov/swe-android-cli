@@ -91,6 +91,20 @@ object Catalog {
     /** `-house…,X`; lower case is deprecated, `i` is Sunshine alternative */
     const val HOUSE_SYSTEMS = "ABCDEFGHIiKLMNOPQRSTUVWXY"
 
+    /** systems where the latitude of a body moves it to another place in the house */
+    private const val HOUSES_WITH_LATITUDE = "BCFGHIiKPRTUXY"
+
+    /**
+     * The digits after `-hsyX` that change the house position (the columns [COLUMNS_HOUSES]), 0 is none: 1 leaves the latitude out;
+     * 2 to 5, Gauquelin only, count from the rise and the set: of the center, 3 with refraction, 4 and 5 the same of the edge of the disc.
+     * `swetest` does not tell of them in its help.
+     */
+    fun houseMethods(system: Char): IntRange = when (system) {
+        'G' -> 0..5
+        in HOUSES_WITH_LATITUDE -> 0..1
+        else -> 0..0
+    }
+
     /** `-sidN`: 0 Fagan/Bradley … 46 Lahiri ICRC; 255 is the user-defined one */
     const val AYANAMSAS = 47
     const val SIDM_USER = 255

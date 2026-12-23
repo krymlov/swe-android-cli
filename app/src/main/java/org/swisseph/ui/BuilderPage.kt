@@ -467,6 +467,7 @@ private fun noteText(n: Note): String? {
         Note.Code.BadDate -> R.string.note_BadDate
         Note.Code.NeedsPlace -> R.string.note_NeedsPlace
         Note.Code.BadHouseSystem -> R.string.note_BadHouseSystem
+        Note.Code.BadHouseMethod -> R.string.note_BadHouseMethod
         Note.Code.BadAyanamsa -> R.string.note_BadAyanamsa
         Note.Code.BadBody -> R.string.note_BadBody
         Note.Code.NoBodies -> R.string.note_NoBodies

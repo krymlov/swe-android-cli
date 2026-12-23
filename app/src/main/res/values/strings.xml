@@ -244,6 +244,7 @@
     <string name="note_BadDate">No such date: %1$s</string>
     <string name="note_NeedsPlace">This needs a place</string>
     <string name="note_BadHouseSystem">Unknown house system %1$s</string>
+    <string name="note_BadHouseMethod">-hsyG%1$s: there is no such method, every body gets 0</string>
     <string name="note_BadAyanamsa">Unknown ayanamsa %1$s</string>
     <string name="note_BadBody">Unknown letters: %1$s</string>
     <string name="note_NoBodies">Choose at least one body</string>
@@ -430,6 +431,17 @@
     <string name="houses_cusps">Cusps as lines of the table</string>
     <string name="houses_cusps_hint">The cusps follow the bodies; they need a place.</string>
     <string name="houses_hsy_hint">Only for the house position column (G g j).</string>
+    <string name="houses_method">Position of a body in its house</string>
+    <string name="houses_method_hint">For the columns G g j; the cusps stay the same.</string>
+    <string name="houses_method_rise_hint">For the columns G g j. A body that does not rise or set there gets 0.</string>
+    <string-array name="house_methods">
+        <item>with latitude</item>
+        <item>without latitude</item>
+        <item>rise and set of the centre</item>
+        <item>centre, with refraction</item>
+        <item>rise and set of the edge</item>
+        <item>edge, with refraction</item>
+    </string-array>
     <string name="obs_geo">Centre of the Earth</string>
     <string name="obs_topo">Place on the Earth</string>
     <string name="obs_helio">Sun</string>

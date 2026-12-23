@@ -123,10 +123,11 @@ class AccessibilityTest {
             "-b1.1.2027 -rise -p0 -n7 -geopos30.52,50.45,180",
             "-b1.1.2027 -hev -p2 -geopos8.55,47.38,400",
             "-b1.1.2000 -p",
+            "-b1.1.2000 -ut12 -p0 -geopos30.52,50.45,180 -hsyG2 -fPg",
         ).forEachIndexed { i, line ->
             rule.runOnUiThread { vm.open(line) }
             val cards = Cards.of(Parser.parse(line).state)
-            (if (i == 0) cards else cards.filter { it == Card.Event || it == Card.Atmosphere || it == Card.Eye || it == Card.Bodies }).forEach { card ->
+            (if (i == 0) cards else cards.filter { it == Card.Event || it == Card.Atmosphere || it == Card.Eye || it == Card.Bodies || i == 4 && it == Card.Houses }).forEach { card ->
                 rule.runOnUiThread { if (card == Card.Text) vm.openLine(true) else vm.open(card) }
                 rule.waitForIdle()
                 rule.onNodeWithTag("card_${card.name}").performScrollTo()

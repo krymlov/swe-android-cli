@@ -106,7 +106,7 @@ object Cards {
         Code.NeedsPlace -> Card.Place
         Code.LmtHeader, Code.LmtWithoutHeader -> Card.Layout
         Code.NeedsFile, Code.CenterWithoutMoshier -> Card.Ephemeris
-        Code.BadHouseSystem -> Card.Houses
+        Code.BadHouseSystem, Code.BadHouseMethod -> Card.Houses
         Code.BadAyanamsa, Code.SiderealElements -> Card.Zodiac
         Code.FrameWithSidereal -> Card.Precision
         Code.HinduDisc, Code.BadTarget, Code.BadHeliacalEvent -> Card.Event

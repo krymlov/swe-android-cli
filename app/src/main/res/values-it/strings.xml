@@ -236,6 +236,7 @@
     <string name="note_BadDate">Data inesistente: %1$s</string>
     <string name="note_NeedsPlace">Serve un luogo</string>
     <string name="note_BadHouseSystem">Sistema di case sconosciuto %1$s</string>
+    <string name="note_BadHouseMethod">-hsyG%1$s: questo metodo non esiste, ogni corpo riceve 0</string>
     <string name="note_BadAyanamsa">Ayanamsa sconosciuta %1$s</string>
     <string name="note_BadBody">Lettere sconosciute: %1$s</string>
     <string name="note_NoBodies">Scegli almeno un corpo</string>
@@ -422,6 +423,17 @@
     <string name="houses_cusps">Cuspidi come righe della tabella</string>
     <string name="houses_cusps_hint">Le cuspidi seguono i corpi; richiedono un luogo.</string>
     <string name="houses_hsy_hint">Solo per la colonna della posizione nella casa (G g j).</string>
+    <string name="houses_method">Posizione di un corpo nella casa</string>
+    <string name="houses_method_hint">Per le colonne G g j; le cuspidi non cambiano.</string>
+    <string name="houses_method_rise_hint">Per le colonne G g j. Un corpo che lì non sorge o non tramonta riceve 0.</string>
+    <string-array name="house_methods">
+        <item>con la latitudine</item>
+        <item>senza la latitudine</item>
+        <item>sorgere e tramonto del centro</item>
+        <item>centro, con rifrazione</item>
+        <item>sorgere e tramonto del bordo</item>
+        <item>bordo, con rifrazione</item>
+    </string-array>
     <string name="obs_geo">Centro della Terra</string>
     <string name="obs_topo">Luogo sulla Terra</string>
     <string name="obs_helio">Sole</string>

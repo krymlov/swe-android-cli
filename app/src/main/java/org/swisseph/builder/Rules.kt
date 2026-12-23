@@ -18,7 +18,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         MissingFile, AsteroidFile, OutsideMoshier, LineLimit, ManyEvents, SkippedBody, LatNotConverted, LmtReadAsUt, LocalTimeOfEvents, LmtWithoutHeader,
         JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, ConflictKept, RawDate, SecondBodyIsZero,
         // Error
-        NoDate, BadDate, NeedsPlace, BadHouseSystem, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
+        NoDate, BadDate, NeedsPlace, BadHouseSystem, BadHouseMethod, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier,
     }
 }
@@ -219,6 +219,12 @@ object Rules {
         when (task) {
             is Task.Positions -> {
                 task.houses?.let { if (it.system !in Catalog.HOUSE_SYSTEMS) error(Note.Code.BadHouseSystem, it.system.toString()) }
+                // "invalid method" of the library, which swetest does not print: sector 0 for every body
+                task.houses?.let {
+                    if (it.system == 'G' && it.method > Catalog.houseMethods('G').last && s.output.columns.any { c -> c in Catalog.COLUMNS_HOUSES }) {
+                        error(Note.Code.BadHouseMethod, it.method.toString())
+                    }
+                }
                 // the cusps need UT; without -ut the time is TT and swetest says nothing (with -head not even the header)
                 if (task.houses?.cusps == true && m.scale == TimeScale.TT) warn(Note.Code.HousesInTT)
                 bodies(task.bodies, s, notes)

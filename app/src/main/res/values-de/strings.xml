@@ -236,6 +236,7 @@
     <string name="note_BadDate">Dieses Datum gibt es nicht: %1$s</string>
     <string name="note_NeedsPlace">Dafür wird ein Ort gebraucht</string>
     <string name="note_BadHouseSystem">Unbekanntes Häusersystem %1$s</string>
+    <string name="note_BadHouseMethod">-hsyG%1$s: Diese Methode gibt es nicht, jeder Körper erhält 0</string>
     <string name="note_BadAyanamsa">Unbekanntes Ayanamsa %1$s</string>
     <string name="note_BadBody">Unbekannte Buchstaben: %1$s</string>
     <string name="note_NoBodies">Wählen Sie mindestens einen Körper</string>
@@ -422,6 +423,17 @@
     <string name="houses_cusps">Häuserspitzen als Tabellenzeilen</string>
     <string name="houses_cusps_hint">Die Häuserspitzen folgen den Körpern; sie brauchen einen Ort.</string>
     <string name="houses_hsy_hint">Nur für die Spalte der Hausposition (G g j).</string>
+    <string name="houses_method">Position eines Körpers im Haus</string>
+    <string name="houses_method_hint">Für die Spalten G g j; die Häuserspitzen bleiben gleich.</string>
+    <string name="houses_method_rise_hint">Für die Spalten G g j. Ein Körper, der dort nicht auf- oder untergeht, erhält 0.</string>
+    <string-array name="house_methods">
+        <item>mit Breite</item>
+        <item>ohne Breite</item>
+        <item>Auf- und Untergang der Mitte</item>
+        <item>Mitte, mit Refraktion</item>
+        <item>Auf- und Untergang des Randes</item>
+        <item>Rand, mit Refraktion</item>
+    </string-array>
     <string name="obs_geo">Erdmittelpunkt</string>
     <string name="obs_topo">Ort auf der Erde</string>
     <string name="obs_helio">Sonne</string>

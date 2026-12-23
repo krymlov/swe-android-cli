@@ -236,6 +236,7 @@
     <string name="note_BadDate">Cette date n\'existe pas\u00A0: %1$s</string>
     <string name="note_NeedsPlace">Un lieu est nécessaire</string>
     <string name="note_BadHouseSystem">Système de maisons inconnu %1$s</string>
+    <string name="note_BadHouseMethod">-hsyG%1$s\u00A0: cette méthode n\'existe pas, chaque corps reçoit 0</string>
     <string name="note_BadAyanamsa">Ayanamsa inconnue %1$s</string>
     <string name="note_BadBody">Lettres inconnues\u00A0: %1$s</string>
     <string name="note_NoBodies">Choisissez au moins un corps</string>
@@ -422,6 +423,17 @@
     <string name="houses_cusps">Cuspides comme lignes du tableau</string>
     <string name="houses_cusps_hint">Les cuspides suivent les corps\u00A0; elles nécessitent un lieu.</string>
     <string name="houses_hsy_hint">Seulement pour la colonne de position en maison (G g j).</string>
+    <string name="houses_method">Position d\'un corps dans la maison</string>
+    <string name="houses_method_hint">Pour les colonnes G g j\u00A0; les cuspides ne changent pas.</string>
+    <string name="houses_method_rise_hint">Pour les colonnes G g j. Un corps qui ne se lève pas ou ne se couche pas à cet endroit reçoit 0.</string>
+    <string-array name="house_methods">
+        <item>avec la latitude</item>
+        <item>sans la latitude</item>
+        <item>lever et coucher du centre</item>
+        <item>centre, avec réfraction</item>
+        <item>lever et coucher du bord</item>
+        <item>bord, avec réfraction</item>
+    </string-array>
     <string name="obs_geo">Centre de la Terre</string>
     <string name="obs_topo">Lieu sur la Terre</string>
     <string name="obs_helio">Soleil</string>

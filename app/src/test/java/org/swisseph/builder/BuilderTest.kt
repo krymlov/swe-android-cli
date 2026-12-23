@@ -524,5 +524,20 @@ class BuilderTest {
         assertFalse(Note.Code.ManyEvents in notes("-b1.1.2000 -p0 -n40000"))
     }
 
+    /** 23.12.2026, `house_method_table.sh`: which digits after `-hsyX` change the house position */
+    @Test
+    fun theMethodOfTheHousePosition() {
+        assertEquals(0..5, Catalog.houseMethods('G'))
+        assertEquals("BCFGHIKPRTUXYi", Catalog.HOUSE_SYSTEMS.filter { 1 in Catalog.houseMethods(it) }.toList().sorted().joinToString(""))
+        val gauquelin = state("-b1.1.2000 -ut0 -house30,50,G -hsyG2 -fPg")
+        assertEquals(Houses('G', true, 2), (gauquelin.task as Task.Positions).houses)
+        assertTrue("-hsyG2" in Writer.write(gauquelin).toString())
+        // "invalid method", which swetest does not print
+        assertFalse(Note.Code.BadHouseMethod in notes("-b1.1.2000 -hsyG5 -fPg -geopos30,50"))
+        assertTrue(Note.Code.BadHouseMethod in notes("-b1.1.2000 -hsyG6 -fPg -geopos30,50"))
+        assertFalse(Note.Code.BadHouseMethod in notes("-b1.1.2000 -hsyG6 -fPl -geopos30,50"))
+        assertFalse(Note.Code.BadHouseMethod in notes("-b1.1.2000 -hsyP6 -fPg -geopos30,50"))
+    }
+
     private operator fun Env.plus(file: String) = copy(files = files + file)
 }

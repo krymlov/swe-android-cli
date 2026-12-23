@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
@@ -324,6 +325,30 @@ class CliUiTest {
         openCard(R.string.card_bodies)
         rule.onNodeWithText(text(R.string.relation_dh)).performScrollTo().performClick()
         effectiveShows("-dh4")
+    }
+
+    /** 23.12.2026: the digit after -hsyX; a system that does not know it drops it */
+    @Test
+    fun theMethodOfTheHousePositionIsChosen() {
+        val methods = rule.activity.resources.getStringArray(R.array.house_methods)
+        fun method(i: Int) = hasText(methods[i]) and hasClickAction()
+        fun system(c: Char) = hasText("($c)", substring = true) and hasClickAction() and hasAnySibling(hasText("(K)", substring = true))
+        type("-b1.1.2027 -ut12 -p1 -geopos30.52,50.45,180 -fPj -head -hsyG")
+        openCard(R.string.card_houses)
+        pressForLine(method(2))
+        effectiveShows("-hsyG2")
+        run()
+        shows("21.8523909")
+        type("-b1.1.2027 -ut12 -p1 -geopos30.52,50.45,180 -fPj -head -hsyG2")
+        openCard(R.string.card_houses)
+        pressForLine(system('P'))
+        effectiveShows("-hsyP")
+        rule.onNode(method(2)).assertDoesNotExist()
+        pressForLine(method(1))
+        effectiveShows("-hsyP1")
+        pressForLine(system('W'))
+        effectiveShows("-hsyW")
+        rule.onNode(method(1)).assertDoesNotExist()
     }
 
     /** 23.12.2026: a node and an apogee rise and pass the meridian; another task that cannot have them takes a planet */

@@ -236,6 +236,7 @@
     <string name="note_BadDate">Такої дати немає: %1$s</string>
     <string name="note_NeedsPlace">Тут потрібне місце</string>
     <string name="note_BadHouseSystem">Невідома система домів %1$s</string>
+    <string name="note_BadHouseMethod">-hsyG%1$s: такого методу немає, кожне тіло дістає 0</string>
     <string name="note_BadAyanamsa">Невідома айанамша %1$s</string>
     <string name="note_BadBody">Невідомі літери: %1$s</string>
     <string name="note_NoBodies">Оберіть хоча б одне тіло</string>
@@ -420,6 +421,17 @@
     <string name="houses_cusps">Куспіди рядками таблиці</string>
     <string name="houses_cusps_hint">Куспіди йдуть після тіл; потрібне місце.</string>
     <string name="houses_hsy_hint">Лише для стовпця положення в домі (G g j).</string>
+    <string name="houses_method">Положення тіла в домі</string>
+    <string name="houses_method_hint">Для стовпців G g j; куспіди не змінюються.</string>
+    <string name="houses_method_rise_hint">Для стовпців G g j. Тіло, що там не сходить або не заходить, дістає 0.</string>
+    <string-array name="house_methods">
+        <item>з широтою</item>
+        <item>без широти</item>
+        <item>схід і захід центра</item>
+        <item>центр, з рефракцією</item>
+        <item>схід і захід краю</item>
+        <item>край, з рефракцією</item>
+    </string-array>
     <string name="obs_geo">Центр Землі</string>
     <string name="obs_topo">Місце на Землі</string>
     <string name="obs_helio">Сонце</string>

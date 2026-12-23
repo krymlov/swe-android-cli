@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.unit.dp
 import org.swisseph.builder.Atmosphere
 import org.swisseph.builder.Ayanamsas
@@ -318,19 +319,28 @@ fun HousesCard(s: CommandState, vm: CliViewModel) {
     val h = task.houses
     var all by rememberSaveable { mutableStateOf(false) }
     fun set(houses: Houses?) = vm.change { st -> st.copy(task = (st.task as Task.Positions).copy(houses = houses)) }
+    // a digit the new system does not know goes away
+    fun system(c: Char) = h?.let { set(it.copy(system = c, method = it.method.takeIf { m -> m in Catalog.houseMethods(c) } ?: 0)) }
     Toggle(stringResource(R.string.houses_show), h != null) { on -> set(if (on) Houses() else null) }
     if (h == null) return
     val systems = Catalog.HOUSE_SYSTEMS
     val names = systems.toList().associateWith { houseName(it) }
     val chips = (HouseSystems.FREQUENT.toList() + listOfNotNull(h.system.takeIf { it !in HouseSystems.FREQUENT })).distinct()
-    Choice(chips.map { it to "${houseName(it)} ($it)" }, h.system) { c -> set(h.copy(system = c)) }
+    Choice(chips.map { it to "${houseName(it)} ($it)" }, h.system) { c -> system(c) }
     TextButton(onClick = { all = true }) { Text(stringResource(R.string.houses_all)) }
     Toggle(stringResource(R.string.houses_cusps), h.cusps) { b -> set(h.copy(cusps = b)) }
     Hint(stringResource(if (h.cusps) R.string.houses_cusps_hint else R.string.houses_hsy_hint))
+    val methods = Catalog.houseMethods(h.system)
+    if (methods.last > 0) {
+        val labels = stringArrayResource(R.array.house_methods)
+        Label(stringResource(R.string.houses_method))
+        Choice(methods.map { it to labels[it] }, h.method) { m -> set(h.copy(method = m)) }
+        Hint(stringResource(if (h.method >= 2) R.string.houses_method_rise_hint else R.string.houses_method_hint))
+    }
     if (all) {
         ListDialog(
             stringResource(R.string.card_houses), systems.toList(), { "$it  ${names[it]}" },
-            { all = false; set(h.copy(system = it)) }, { all = false },
+            { all = false; system(it) }, { all = false },
         )
     }
 }
