@@ -25,8 +25,9 @@ object Writer {
         steps(s.steps)
         place(s, task)
         observer(s.observer)
+        // the later one names the ayanamsa, and only `-sid…` keeps the plane and the numbers of the user
+        if (task is Task.Ayanamsa) add("-ay${if (s.zodiac == Zodiac.Tropical) task.mode else task.mode and 0xFF}")
         zodiac(s.zodiac)
-        if (task is Task.Ayanamsa) add("-ay${task.mode}")
         ephemeris(s.ephemeris)
         Correction.entries.filter { it in s.corrections }.forEach { add(it.option) }
         s.speed.option?.let(::add)
@@ -70,6 +71,7 @@ object Writer {
             }
             is Task.OrbitalElements -> {
                 add("-p${task.bodies}")
+                task.relation?.let { add("${it.kind.option}${it.body}") }
                 add("-orbel")
             }
             is Task.SolarEclipse -> {

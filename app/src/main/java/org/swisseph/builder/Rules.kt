@@ -76,10 +76,17 @@ object Rules {
             moment = if (task is Task.AaTest) keep(Catalog.Part.Moment, s.moment, Moment()) else s.moment,
             steps = keepSteps(s.steps, parts, notes),
             place = keep(Catalog.Part.Place, s.place, null),
-            observer = keep(Catalog.Part.Observer, s.observer, Observer.Geocentric),
+            observer = keep(Catalog.Part.Observer, s.observer, Observer.Geocentric).let {
+                if (Catalog.observes(task, it)) it
+                else Observer.Geocentric.also { notes += Note(Note.Level.Auto, Note.Code.DroppedPart, Catalog.Part.Observer.name) }
+            },
             zodiac = keep(Catalog.Part.Zodiac, s.zodiac, Zodiac.Tropical),
             corrections = keep(Catalog.Part.Corrections, s.corrections, emptySet()),
-            speed = keep(Catalog.Part.Speed, s.speed, Speed.Auto),
+            // `-speed` is what swetest does without it
+            speed = keep(Catalog.Part.Speed, s.speed, Speed.Auto).let {
+                if (it != Speed.Precise) it
+                else Speed.Auto.also { notes += Note(Note.Level.Auto, Note.Code.DroppedPart, Speed.Precise.option!!) }
+            },
             atmosphere = keep(Catalog.Part.Atmosphere, s.atmosphere, null),
             eye = keep(Catalog.Part.Eye, s.eye, null),
             output = s.output.copy(
@@ -87,6 +94,7 @@ object Rules {
             ),
         )
         if (task is Task.AaTest) s = s.copy(ephemeris = null)
+        if (s.zodiac != Zodiac.Tropical) s = s.withZodiac(s.zodiac)
         // the topocentric observer needs no place of its own in the model: a place without it is `-geopos`
         // nor do the cusps: `-house` without numbers is the default place (0, 51.5)
         val cusps = (s.task as? Task.Positions)?.houses?.cusps == true
@@ -219,7 +227,8 @@ object Rules {
             task is Task.SolarEclipse && task.local || task is Task.Occultation && task.local ||
             task is Task.LunarEclipse && task.scope != LunarScope.Global ||
             m.scale.isLocal ||
-            task is Task.Positions && (task.houses != null || s.output.columns.any { it in Catalog.COLUMNS_PLACE })
+            task is Task.Positions && task.houses != null ||
+            (task is Task.Positions || task is Task.OrbitalElements) && s.output.columns.any { it in Catalog.COLUMNS_PLACE }
         if (needsPlace && s.place == null) error(Note.Code.NeedsPlace)
 
         // the task
@@ -235,17 +244,17 @@ object Rules {
                 // the cusps need UT; without -ut the time is TT and swetest says nothing (with -head not even the header)
                 if (task.houses?.cusps == true && m.scale == TimeScale.TT) warn(Note.Code.HousesInTT)
                 bodies(task.bodies, s, notes)
-                task.relation?.let {
-                    if (it.body !in Catalog.secondBodies(it.kind, s.observer)) warn(Note.Code.SecondBodyIsZero, it.body.toString())
-                    // `-p8 -dh8` is the example of swetest itself
-                    else if (it.kind != RelationKind.HelioDifference && it.body in Catalog.expand(task.bodies)) warn(Note.Code.RelationInList, it.body.toString())
-                }
                 // "barycentric Moshier positions are not supported": zeros for every body
                 if (s.observer is Observer.Planetocentric && (s.ephemeris ?: env.engine) == Ephemeris.Moshier) error(Note.Code.CenterWithoutMoshier)
             }
             is Task.OrbitalElements -> bodies(task.bodies, s, notes)
             is Task.Heliacal -> if (task.event !in Catalog.HELIACAL_EVENTS) error(Note.Code.BadHeliacalEvent, task.event.toString())
             else -> Unit
+        }
+        task.relation?.let {
+            if (it.body !in Catalog.secondBodies(it.kind, s.observer)) warn(Note.Code.SecondBodyIsZero, it.body.toString())
+            // `-p8 -dh8` is the example of swetest itself
+            else if (it.kind != RelationKind.HelioDifference && it.body in letters(task)) warn(Note.Code.RelationInList, it.body.toString())
         }
         if (Catalog.centrality(task) == Catalog.CentralityEffect.FindsNothing) {
             val c = (task as? Task.SolarEclipse)?.centrality ?: (task as? Task.Occultation)?.centrality
@@ -263,8 +272,8 @@ object Rules {
         // the zodiac
         if (task is Task.OrbitalElements && s.zodiac != Zodiac.Tropical) warn(Note.Code.SiderealElements)
         // swetest takes the gate from the longitude it prints; the wheel of Human Design is tropical
-        if (task is Task.Positions && s.zodiac != Zodiac.Tropical && s.output.columns.any { it in Catalog.COLUMNS_GATES }) warn(Note.Code.SiderealGates)
-        when (val z = s.zodiac) {
+        if ((task is Task.Positions || task is Task.OrbitalElements) && s.zodiac != Zodiac.Tropical && s.output.columns.any { it in Catalog.COLUMNS_GATES }) warn(Note.Code.SiderealGates)
+        if (task !is Task.Ayanamsa) when (val z = s.zodiac) {
             is Zodiac.Sidereal -> {
                 if (z.mode !in 0 until Catalog.AYANAMSAS) error(Note.Code.BadAyanamsa, z.mode.toString())
                 if (Correction.J2000 in s.corrections || Correction.Icrs in s.corrections) warn(Note.Code.FrameWithSidereal)
@@ -333,7 +342,7 @@ object Rules {
         val number = s.objects.asteroid?.let(C::atoi)
         val main = number?.let(Catalog::mainBody)
         val bodies = letters(s.task).map { if (it == 's' && main != null) main else it }
-        val second = (s.task as? Task.Positions)?.relation?.body?.toString().orEmpty()
+        val second = s.task.relation?.body?.toString().orEmpty()
         val center = (s.observer as? Observer.Planetocentric)?.takeIf { s.task is Task.Positions }
             ?.let { o -> Catalog.CENTERS.filterValues { it == o.center }.keys.joinToString("") }.orEmpty()
         if (engine == Ephemeris.Moshier) {

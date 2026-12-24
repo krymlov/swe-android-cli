@@ -310,6 +310,54 @@ class BuilderTest {
         }
     }
 
+    private fun written(line: String) = Writer.write(Rules.check(state(line)).state).joinToString(" ")
+
+    /** the later of `-ay` and `-sid…` names the ayanamsa: what is written means the same, and the two never differ */
+    @Test
+    fun anAyanamsaWithItsZodiac() {
+        val day = "-b1.1.2000 -ut12"
+        assertEquals("$day -ay1 -sidt01", written("$day -ay27 -sidt01"))
+        assertEquals("$day -ay1 -sid1", written("$day -sid5 -ay1"))
+        assertEquals("$day -ay255 -sidudef2451545,25,jdisut", written("$day -ay1 -sidudef2451545,25,jdisut"))
+        assertEquals("$day -ay257", written("$day -ay1 -sidbit256"))
+        for (line in listOf("-ay27 -sidt01", "-ay1 -sidudef2451545,25", "-ay1 -sidsp5", "-ay1 -sid3 -sidbit4096")) {
+            val s = Rules.check(state("$day $line")).state
+            assertTrue(line, Card.Zodiac in Cards.of(s))
+            assertEquals(line, s, Parser.parse(Writer.write(s)).state)
+            assertEquals(line, s.zodiac.sidMode, (s.task as Task.Ayanamsa).mode)
+            val tropical = s.withZodiac(Zodiac.Tropical)
+            assertTrue(line, (tropical.task as Task.Ayanamsa).mode in 0 until Catalog.AYANAMSAS)
+            assertFalse(line, Card.Zodiac in Cards.of(tropical))
+        }
+    }
+
+    /** measured on swetest: `-hel` and `-bary` move the ayanamsas of the stars, `-topo` and `-pc` none */
+    @Test
+    fun anAyanamsaOfAStarHasAnObserver() {
+        assertTrue("-hel" in written("-b1.1.2000 -ay27 -hel"))
+        assertFalse("-hel" in written("-b1.1.2000 -ay1 -hel"))
+        for (o in listOf("-topo10,20,0", "-pc4")) assertEquals("-b1.1.2000 -ay27", written("-b1.1.2000 -ay27 $o"))
+        assertTrue(Card.Observer in Cards.of(state("-b1.1.2000 -ay27")))
+        assertFalse(Card.Observer in Cards.of(state("-b1.1.2000 -ay1")))
+    }
+
+    @Test
+    fun theLineOfThePositionInOrbel() {
+        for (o in listOf("-d3", "-dh3", "-D3", "-fPl", "-speed3", "-nospeed", "-topo10,20,0", "-fPi -geopos10,20,0 -at900,30,80,0")) {
+            val s = Rules.check(state("-b1.1.2000 -ut12 -p4 -orbel $o"))
+            assertTrue(o, s.runnable)
+            o.split(' ').forEach { assertTrue("$it in ${written("-b1.1.2000 -ut12 -p4 -orbel $o")}", it in Writer.write(s.state)) }
+            assertEquals(o, s.state, Parser.parse(Writer.write(s.state)).state)
+            Writer.write(s.state).forEach { assertTrue("$it of $o", Cards.of(it, s.state.task) in Cards.of(s.state) - Card.Text) }
+        }
+        // swetest would take Greenwich; without such a column a place only adds a line to the header
+        assertTrue(Note.Code.NeedsPlace in notes("-b1.1.2000 -p4 -orbel -fPi"))
+        assertEquals("-b1.1.2000 -p4 -orbel", written("-b1.1.2000 -p4 -orbel -geopos10,20,0"))
+        assertTrue(Note.Code.RelationInList in notes("-b1.1.2000 -p4 -orbel -d4"))
+        // what swetest does without it
+        assertEquals("-b1.1.2000 -p4", written("-b1.1.2000 -p4 -speed"))
+    }
+
     @Test
     fun timesThatAreNotConverted() {
         assertTrue(Note.Code.LatNotConverted in notes("-b1.1.2000 -lat -t12 -geopos30,50"))

@@ -396,6 +396,41 @@ class CliUiTest {
         rule.onNodeWithText(text(R.string.card_place)).assertDoesNotExist()
     }
 
+    /** 24.12.2026: the zodiac of -ay goes with its ayanamsa, and the observer is there for an ayanamsa of a star only */
+    @Test
+    fun anAyanamsaKeepsItsZodiac() {
+        type("-b1.1.2000 -ut12 -ay1 -sidt05")
+        openCard(R.string.card_event)
+        pressForLine(hasText("True Citra"))
+        effectiveShows("-ay27 -sidt027")
+        openCard(R.string.card_observer)
+        pressForLine(hasText(text(R.string.obs_helio)))
+        effectiveShows("-hel")
+        rule.onNodeWithText(text(R.string.obs_planet)).assertDoesNotExist()
+        openCard(R.string.card_zodiac)
+        pressForLine(hasText(text(R.string.zod_tropical)))
+        rule.onNodeWithText(text(R.string.card_zodiac)).assertDoesNotExist()
+        type("-b1.1.2000 -ut12 -ay1 -sidudef2451545,25")
+        run()
+        shows("24°59'46.0686")
+    }
+
+    /** 24.12.2026: the line of the position of -orbel has its columns, its second body and its observer */
+    @Test
+    fun theElementsOfAnOrbitHaveColumnsAndASecondBody() {
+        type("-b1.1.2000 -ut12 -p4 -d3 -orbel -fPl")
+        openCard(R.string.card_bodies)
+        rule.onNodeWithText(text(R.string.relation_D)).performScrollTo().performClick()
+        effectiveShows("-D3")
+        openCard(R.string.card_observer)
+        pressForLine(hasText(text(R.string.obs_topo)))
+        effectiveShows("-topo")
+        openCard(R.string.card_place)
+        type("-b1.1.2000 -ut12 -p4 -d0 -orbel")
+        run()
+        shows("Mar-Sun")
+    }
+
     /** 23.12.2026: Chiron as the second body, Hades from the list of all; for -dh a body that has a heliocentric place */
     @Test
     fun theSecondBodyIsAnyBody() {

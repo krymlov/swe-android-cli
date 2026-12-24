@@ -110,6 +110,8 @@ object Catalog {
     /** `-sidN`: 0 Fagan/Bradley … 46 Lahiri ICRC; 255 is the user-defined one */
     const val AYANAMSAS = 47
     const val SIDM_USER = 255
+    /** those a star or the galaxy defines: `-hel` and `-bary` change them (measured with all of them on swetest 2.10.04) */
+    val AYANAMSAS_OF_STARS = setOf(17, 27, 28, 29, 30, 35, 36, 39, 40)
     const val SIDBIT_USER_UT = 1024
 
     /** `-hevN` */
@@ -137,8 +139,27 @@ object Catalog {
     /** what has a meaning for a task: the rest is neither shown nor written */
     enum class Part { Bodies, Moment, Steps, StepSize, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
 
-    /** the parts of the task, and the place its local time is of */
-    fun parts(s: CommandState): Set<Part> = parts(s.task).let { it + placeIf(Part.Moment in it && s.moment.scale.isLocal) }
+    /** the parts of the task, the place its local time is of, and what acts only beside another option */
+    fun parts(s: CommandState): Set<Part> = buildSet {
+        val always = parts(s.task)
+        addAll(always)
+        if (Part.Moment in always && s.moment.scale.isLocal) add(Part.Place)
+        when (val t = s.task) {
+            is Task.OrbitalElements -> {
+                if (s.observer == Observer.Topocentric || s.output.columns.any { it in COLUMNS_PLACE }) add(Part.Place)
+                if (s.output.columns.any { it in COLUMNS_REFRACTION }) add(Part.Atmosphere)
+            }
+            is Task.Ayanamsa -> {
+                if (t.mode and 0xFF in AYANAMSAS_OF_STARS) add(Part.Observer)
+                // it changes the header, and names the user-defined ayanamsa
+                if (s.zodiac != Zodiac.Tropical) add(Part.Zodiac)
+            }
+            else -> Unit
+        }
+    }
+
+    /** `-ay` takes the place of a star as `-hel` and `-bary` see it; `-topo` and `-pc` change nothing there */
+    fun observes(task: Task, o: Observer) = task !is Task.Ayanamsa || o !is Observer.Planetocentric && o != Observer.Topocentric
 
     private fun parts(task: Task): Set<Part> = when (task) {
         is Task.Positions -> setOf(
@@ -147,7 +168,7 @@ object Catalog {
         )
         is Task.OrbitalElements -> setOf(
             Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Observer, Part.Zodiac, Part.Ephemeris, Part.Corrections,
-            Part.Layout,
+            Part.Speed, Part.Columns, Part.Layout,
         )
         is Task.Ayanamsa -> setOf(Part.Moment, Part.Steps, Part.StepSize, Part.Ephemeris, Part.Corrections, Part.Columns, Part.Layout)
         is Task.SolarEclipse -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) + placeIf(task.local)

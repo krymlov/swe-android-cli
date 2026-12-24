@@ -78,6 +78,8 @@ import org.swisseph.builder.Task
 import org.swisseph.builder.TimeScale
 import org.swisseph.builder.WallTime
 import org.swisseph.builder.Writer
+import org.swisseph.builder.relation
+import org.swisseph.builder.withRelation
 import org.swisseph.runner.Engine
 import swisseph.R
 
@@ -477,7 +479,7 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
         OutlinedButton(onClick = { dialog = c }) { Text("${names[c]}: ${value ?: "?"}") }
     }
 
-    if (task is Task.Positions) {
+    if (task is Task.Positions || task is Task.OrbitalElements) {
         TextButton(onClick = { more = !more }) { Text(stringResource(if (more) R.string.card_less else R.string.card_more)) }
         if (more || task.relation != null) {
             Label(stringResource(R.string.bodies_relation))
@@ -489,16 +491,13 @@ fun BodiesCard(s: CommandState, vm: CliViewModel) {
             )
             Choice(kinds, task.relation?.kind) { k ->
                 vm.change { st ->
-                    val t = st.task as? Task.Positions ?: return@change st
-                    st.copy(task = t.copy(relation = k?.let { Relation(it, Catalog.secondBody(it, st.observer, t.relation?.body, t.bodies)) }))
+                    val t = st.task
+                    st.copy(task = t.withRelation(k?.let { Relation(it, Catalog.secondBody(it, st.observer, t.relation?.body, t.bodies().orEmpty())) }))
                 }
             }
             task.relation?.let { r ->
                 SecondBodyChoice(r, s.observer) { c ->
-                    vm.change { st ->
-                        val t = st.task as? Task.Positions ?: return@change st
-                        st.copy(task = t.copy(relation = t.relation?.copy(body = c)))
-                    }
+                    vm.change { st -> st.copy(task = st.task.withRelation(st.task.relation?.copy(body = c))) }
                 }
             }
         }
@@ -689,7 +688,7 @@ fun PlaceCard(s: CommandState, vm: CliViewModel, isTv: Boolean) {
         }
     }
 
-    if (Catalog.Part.Observer in Catalog.parts(s) && (s.observer == Observer.Geocentric || s.observer == Observer.Topocentric)) {
+    if (Catalog.Part.Observer in Catalog.parts(s) && Catalog.observes(s.task, Observer.Topocentric) && (s.observer == Observer.Geocentric || s.observer == Observer.Topocentric)) {
         Toggle(stringResource(R.string.place_topo), s.observer == Observer.Topocentric) { on ->
             vm.change { it.copy(observer = if (on) Observer.Topocentric else Observer.Geocentric) }
         }

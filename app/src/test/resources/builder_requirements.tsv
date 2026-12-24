@@ -42,7 +42,7 @@ pos/-nonut	holds	-nonut	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45
 pos/-j2000	holds	-j2000	-b1.1.2000 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -j2000	same:Precision	-b1.1.2000 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -j2000
 pos/-icrs	holds	-icrs	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -icrs	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -icrs
 pos/-cob	holds	-cob	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -cob	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -cob
-pos/-speed	open	-speed	-b1.1.2000 -ut12 -pf -xfSpica -fPLBRS -speed	hidden	
+pos/-speed	holds	-speed	-b1.1.2000 -ut12 -pf -xfSpica -fPLBRS -speed	hidden	
 pos/-speed3	holds	-speed3	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -speed3	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -speed3
 pos/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -nospeed	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -nospeed
 pos/-emos	holds	-emos	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -emos	same:Ephemeris	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -emos
@@ -98,7 +98,7 @@ cusps/-nonut	holds	-nonut	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -nonut	same:P
 cusps/-j2000	holds	-j2000	-b1.1.2000 -p05 -house30.5,50.45,P -j2000	same:Precision	-b1.1.2000 -p05 -house30.5,50.45,P -j2000
 cusps/-icrs	holds	-icrs	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -icrs	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -icrs
 cusps/-cob	holds	-cob	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -cob	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -cob
-cusps/-speed	open	-speed	-b1.1.2000 -ut12 -p0 -house30.5,50.45,G -fPLg -n3 -speed	hidden	
+cusps/-speed	holds	-speed	-b1.1.2000 -ut12 -p0 -house30.5,50.45,G -fPLg -n3 -speed	hidden	
 cusps/-speed3	holds	-speed3	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -speed3	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -speed3
 cusps/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -nospeed	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -nospeed
 cusps/-emos	holds	-emos	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -emos	same:Ephemeris	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -emos
@@ -120,14 +120,14 @@ orbel/-lmt12	holds	-lmt12	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lmt12	sam
 orbel/-lat	holds	-lat	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lat	same:Moment	-b1.1.2000 -lat -p4 -orbel -geopos30.5,50.45,180
 orbel/-n4	holds	-n4	-b1.1.2000 -ut12 -p4 -orbel -n4	same:Steps	-b1.1.2000 -ut12 -p4 -orbel -n4
 orbel/-s5	holds	-s5	-b1.1.2000 -ut12 -p45 -orbel -n2 -s5	same:Steps	-b1.1.2000 -ut12 -p45 -orbel -n2 -s5
-orbel/-topo10,20,0	open	-topo10,20,0	-b1.1.2000 -ut12 -p4 -orbel -topo10,20,0	same:Observer	
+orbel/-topo10,20,0	holds	-topo10,20,0	-b1.1.2000 -ut12 -p4 -orbel -topo10,20,0	same:Observer	-b1.1.2000 -ut12 -p4 -orbel -topo10,20,0
 orbel/-geopos10,20,0	holds	-geopos10,20,0	-b1.1.2000 -ut12 -p4 -orbel -geopos10,20,0	hidden	
 orbel/-hel	holds	-hel	-b1.1.2000 -ut12 -p4 -orbel -hel	same:Observer	-b1.1.2000 -ut12 -p4 -orbel -hel
 orbel/-bary	holds	-bary	-b1.1.2000 -ut12 -p4 -orbel -bary	same:Observer	-b1.1.2000 -ut12 -p4 -orbel -bary
 orbel/-pc4	holds	-pc4	-b1.1.2000 -ut12 -p4 -orbel -pc4	same:Observer	-b1.1.2000 -ut12 -p4 -orbel -pc4
-orbel/-d3	open	-d3	-b1.1.2000 -ut12 -p4 -orbel -d3	same:Bodies	
-orbel/-dh3	open	-dh3	-b1.1.2000 -ut12 -p4 -orbel -dh3	same:Bodies	
-orbel/-D3	open	-D3	-b1.1.2000 -ut12 -p4 -orbel -D3	same:Bodies	
+orbel/-d3	holds	-d3	-b1.1.2000 -ut12 -p4 -orbel -d3	same:Bodies	-b1.1.2000 -ut12 -p4 -d3 -orbel
+orbel/-dh3	holds	-dh3	-b1.1.2000 -ut12 -p4 -orbel -dh3	same:Bodies	-b1.1.2000 -ut12 -p4 -dh3 -orbel
+orbel/-D3	holds	-D3	-b1.1.2000 -ut12 -p4 -orbel -D3	same:Bodies	-b1.1.2000 -ut12 -p4 -D3 -orbel
 orbel/-hsyK	holds	-hsyK	-b1.1.2000 -ut12 -p4 -orbel -hsyK	hidden	
 orbel/-hsyG2	holds	-hsyG2	-b1.1.2000 -ut12 -p4 -orbel -hsyG2	hidden	
 orbel/-sid1	holds	-sid1	-b1.1.2000 -ut12 -p4 -orbel -sid1	same:Zodiac	-b1.1.2000 -ut12 -p4 -orbel -sid1
@@ -135,7 +135,7 @@ orbel/-sidt01	holds	-sidt01	-b1.1.2000 -ut12 -p4 -orbel -sidt01	same:Zodiac	-b1.
 orbel/-sidsp1	holds	-sidsp1	-b1.1.2000 -ut12 -p4 -orbel -sidsp1	same:Zodiac	-b1.1.2000 -ut12 -p4 -orbel -sidsp1
 orbel/-sidudef2451545,25	holds	-sidudef2451545,25	-b1.1.2000 -ut12 -p4 -orbel -sidudef2451545,25	same	-b1.1.2000 -ut12 -p4 -orbel -sidudef2451545,25
 orbel/-sidbit256	holds	-sidbit256	-b1.1.2000 -ut12 -p4 -orbel -sid1 -sidbit256	same	-b1.1.2000 -ut12 -p4 -orbel -sidt01
-orbel/-fPl	open	-fPl	-b1.1.2000 -ut12 -p4 -orbel -fPl	same:Columns	
+orbel/-fPl	holds	-fPl	-b1.1.2000 -ut12 -p4 -orbel -fPl	same:Columns	-b1.1.2000 -ut12 -p4 -orbel -fPl
 orbel/-g	holds	-g	-b1.1.2000 -ut12 -p4 -orbel -g	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -g
 orbel/-g;	holds	-g;	-b1.1.2000 -ut12 -p4 -orbel -g;	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -g;
 orbel/-head	holds	-head	-b1.1.2000 -ut12 -p4 -orbel -head	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -head
@@ -144,7 +144,7 @@ orbel/-hor	holds	-hor	-b1.1.2000 -ut12 -p4 -orbel -hor	same:Layout	-b1.1.2000 -u
 orbel/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -p4 -orbel -roundsec	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -roundsec
 orbel/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -p4 -orbel -roundmin	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -roundmin
 orbel/-ep	holds	-ep	-b1.1.2000 -ut12 -p4 -orbel -ep	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -ep
-orbel/-dms	open	-dms	-b1.1.2000 -ut12 -p4 -orbel -fPN -dms	same:Layout	
+orbel/-dms	holds	-dms	-b1.1.2000 -ut12 -p4 -orbel -fPN -dms	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -fPN -dms
 orbel/-lim	holds	-lim	-b1.1.2000 -ut12 -p4 -orbel -lim	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -lim
 orbel/-short	open	-short	-b1.1.2000 -ut12 -p45 -orbel -n2 -short	hidden	
 orbel/-true	holds	-true	-b1.1.2000 -ut12 -p4 -orbel -true	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -true
@@ -155,8 +155,8 @@ orbel/-j2000	holds	-j2000	-b1.1.2000 -p4 -orbel -j2000	same:Precision	-b1.1.2000
 orbel/-icrs	holds	-icrs	-b1.1.2000 -ut12 -p4 -orbel -icrs	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -icrs
 orbel/-cob	holds	-cob	-b1.1.2000 -ut12 -p45 -orbel -n2 -cob	same:Precision	-b1.1.2000 -ut12 -p45 -orbel -n2 -cob
 orbel/-speed	holds	-speed	-b1.1.2000 -ut12 -p45 -orbel -n2 -speed	hidden	
-orbel/-speed3	open	-speed3	-b1.1.2000 -ut12 -p4 -orbel -speed3	same:Precision	
-orbel/-nospeed	open	-nospeed	-b1.1.2000 -ut12 -p4 -orbel -nospeed	same:Precision	
+orbel/-speed3	holds	-speed3	-b1.1.2000 -ut12 -p4 -orbel -speed3	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -speed3
+orbel/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -p4 -orbel -nospeed	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -nospeed
 orbel/-emos	holds	-emos	-b1.1.2000 -ut12 -p4 -orbel -emos	same:Ephemeris	-b1.1.2000 -ut12 -p4 -orbel -emos
 orbel/-at900,30,80,0	open	-at900,30,80,0	-b1.1.2000 -ut12 -p4 -orbel -fPIiHhKk -at900,30,80,0	same:Atmosphere	
 orbel/-obs60,0.5	holds	-obs60,0.5	-b1.1.2000 -ut12 -p45 -orbel -n2 -obs60,0.5	hidden	
@@ -178,18 +178,18 @@ ay/-n4	holds	-n4	-b1.1.2000 -ut12 -ay1 -n4	same:Steps	-b1.1.2000 -ut12 -n4 -ay1
 ay/-s5	holds	-s5	-b1.1.2000 -ut12 -ay27 -n3 -s5	same:Steps	-b1.1.2000 -ut12 -n3 -s5 -ay27
 ay/-topo10,20,0	holds	-topo10,20,0	-b1.1.2000 -ut12 -ay1 -topo10,20,0	hidden	
 ay/-geopos10,20,0	holds	-geopos10,20,0	-b1.1.2000 -ut12 -ay1 -geopos10,20,0	hidden	
-ay/-hel	open	-hel	-b1.1.2000 -ut12 -ay27 -n3 -hel	same:Observer	
-ay/-bary	open	-bary	-b1.1.2000 -ut12 -ay27 -n3 -bary	same:Observer	
+ay/-hel	holds	-hel	-b1.1.2000 -ut12 -ay27 -n3 -hel	same:Observer	-b1.1.2000 -ut12 -n3 -hel -ay27
+ay/-bary	holds	-bary	-b1.1.2000 -ut12 -ay27 -n3 -bary	same:Observer	-b1.1.2000 -ut12 -n3 -bary -ay27
 ay/-pc4	holds	-pc4	-b1.1.2000 -ut12 -ay27 -n3 -pc4	hidden	
 ay/-d3	holds	-d3	-b1.1.2000 -ut12 -ay27 -n3 -d3	hidden	
 ay/-dh3	holds	-dh3	-b1.1.2000 -ut12 -ay27 -n3 -dh3	hidden	
 ay/-D3	holds	-D3	-b1.1.2000 -ut12 -ay27 -n3 -D3	hidden	
 ay/-hsyK	holds	-hsyK	-b1.1.2000 -ut12 -ay1 -hsyK	hidden	
 ay/-hsyG2	holds	-hsyG2	-b1.1.2000 -ut12 -ay1 -hsyG2	hidden	
-ay/-sid1	open	-sid1	-b1.1.2000 -ut12 -ay27 -n3 -sid1	same:Zodiac	
-ay/-sidt01	open	-sidt01	-b1.1.2000 -ut12 -ay27 -n3 -sidt01	same:Zodiac	
-ay/-sidsp1	open	-sidsp1	-b1.1.2000 -ut12 -ay27 -n3 -sidsp1	same:Zodiac	
-ay/-sidudef2451545,25	open	-sidudef2451545,25	-b1.1.2000 -ut12 -ay1 -sidudef2451545,25	same	
+ay/-sid1	holds	-sid1	-b1.1.2000 -ut12 -ay27 -n3 -sid1	same:Zodiac	-b1.1.2000 -ut12 -n3 -ay1 -sid1
+ay/-sidt01	holds	-sidt01	-b1.1.2000 -ut12 -ay27 -n3 -sidt01	same:Zodiac	-b1.1.2000 -ut12 -n3 -ay1 -sidt01
+ay/-sidsp1	holds	-sidsp1	-b1.1.2000 -ut12 -ay27 -n3 -sidsp1	same:Zodiac	-b1.1.2000 -ut12 -n3 -ay1 -sidsp1
+ay/-sidudef2451545,25	holds	-sidudef2451545,25	-b1.1.2000 -ut12 -ay1 -sidudef2451545,25	same	-b1.1.2000 -ut12 -ay255 -sidudef2451545,25
 ay/-fPl	holds	-fPl	-b1.1.2000 -ut12 -ay1 -fPl	same:Columns	-b1.1.2000 -ut12 -fPl -ay1
 ay/-g	holds	-g	-b1.1.2000 -ut12 -ay1 -g	same:Layout	-b1.1.2000 -ut12 -ay1 -g
 ay/-g;	holds	-g;	-b1.1.2000 -ut12 -ay1 -g;	same:Layout	-b1.1.2000 -ut12 -ay1 -g;
@@ -1222,3 +1222,4 @@ note/issue:Overridden	holds	-p	-b1.1.2000 -p1 -p2	issue:Overridden
 note/issue:Illegal	holds	-b	-b1.1.2000 -q -p0	issue:Illegal	
 note/issue:Conflict	holds	-hel	-b1.1.2000 -hel -bary -p0	issue:Conflict	
 note/issue:NoEffect	holds	-sidbit	-b1.1.2000 -p0 -sidbit256	issue:NoEffect	
+found/2/-b1.1.2000 -ut12 -p4 -orbel -fPIiHhKk -geopos30.5,50.45,180 -at900,30,80,0	holds	-at	-b1.1.2000 -ut12 -p4 -orbel -fPIiHhKk -geopos30.5,50.45,180 -at900,30,80,0	same:Atmosphere	-b1.1.2000 -ut12 -p4 -orbel -fPIiHhKk -geopos30.5,50.45,180 -at900,30,80,0

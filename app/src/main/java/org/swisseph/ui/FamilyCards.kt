@@ -34,6 +34,8 @@ import org.swisseph.builder.Speed
 import org.swisseph.builder.Task
 import org.swisseph.builder.Writer
 import org.swisseph.builder.Zodiac
+import org.swisseph.builder.relation
+import org.swisseph.builder.withZodiac
 import swisseph.R
 
 /*
@@ -87,8 +89,8 @@ internal fun switchTo(kind: String, s: CommandState): Task {
     val bodies = s.task.bodies() ?: Catalog.MAIN_SET
     val target = Catalog.target(s.task)
     return when (kind) {
-        "positions" -> Task.Positions(bodies)
-        "orbel" -> Task.OrbitalElements(bodies)
+        "positions" -> Task.Positions(bodies, s.task.relation)
+        "orbel" -> Task.OrbitalElements(bodies, s.task.relation)
         "ayanamsa" -> Task.Ayanamsa((s.zodiac as? Zodiac.Sidereal)?.mode ?: 1)
         "solecl" -> Task.SolarEclipse()
         "lunecl" -> Task.LunarEclipse()
@@ -100,6 +102,12 @@ internal fun switchTo(kind: String, s: CommandState): Task {
         "testaa" -> Task.AaTest(95)
         else -> Task.Help()
     }
+}
+
+/** [s] with a new task; an ayanamsa takes the number of the zodiac and starts from the Earth: the rest would only change its header */
+internal fun switched(kind: String, s: CommandState): CommandState {
+    val n = s.copy(task = switchTo(kind, s))
+    return if (n.task is Task.Ayanamsa) n.copy(zodiac = n.zodiac as? Zodiac.User ?: Zodiac.Tropical, observer = Observer.Geocentric) else n
 }
 
 @Composable
@@ -114,7 +122,7 @@ fun TaskCard(s: CommandState, vm: CliViewModel) {
         shown.forEach { k ->
             FilterChip(
                 selected = k == now,
-                onClick = { if (k != now) vm.switchTask { it.copy(task = switchTo(k, it)) } },
+                onClick = { if (k != now) vm.switchTask { switched(k, it) } },
                 label = { Text(stringResource(taskName(k)).replaceFirstChar { it.uppercase() }) },
                 modifier = Modifier.testTag("task_$k"),
             )
@@ -251,7 +259,15 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
         }
         is Task.Ayanamsa -> {
             Label(stringResource(R.string.ay_mode))
-            AyanamsaChoice(t.mode and 0xFF) { m -> set { (it as Task.Ayanamsa).copy(mode = m or (t.mode and 0xFF.inv())) } }
+            AyanamsaChoice(t.mode and 0xFF) { m ->
+                vm.change { st ->
+                    when (val z = st.zodiac) {
+                        Zodiac.Tropical -> st.copy(task = t.copy(mode = m or (t.mode and 0xFF.inv())))
+                        is Zodiac.Sidereal -> st.withZodiac(z.copy(mode = m))
+                        is Zodiac.User -> st.copy(task = t.copy(mode = m), zodiac = Zodiac.Tropical)
+                    }
+                }
+            }
             Hint(stringResource(R.string.ay_hint))
         }
         is Task.AsteroidsNear -> {
@@ -364,10 +380,12 @@ fun ObserverCard(s: CommandState, vm: CliViewModel) {
     val o = s.observer
     val kinds = buildList {
         add(Observer.Geocentric to stringResource(R.string.obs_geo))
-        if (Catalog.Part.Place in Catalog.parts(s)) add(Observer.Topocentric to stringResource(R.string.obs_topo))
+        val place = Catalog.Part.Place in Catalog.parts(s) || s.task is Task.OrbitalElements
+        if (place && Catalog.observes(s.task, Observer.Topocentric)) add(Observer.Topocentric to stringResource(R.string.obs_topo))
         add(Observer.Heliocentric to stringResource(R.string.obs_helio))
         add(Observer.Barycentric to stringResource(R.string.obs_bary))
-        add((o as? Observer.Planetocentric ?: Observer.Planetocentric(4)) to stringResource(R.string.obs_planet))
+        val center = o as? Observer.Planetocentric ?: Observer.Planetocentric(4)
+        if (Catalog.observes(s.task, center)) add(center to stringResource(R.string.obs_planet))
     }
     Choice(kinds, o) { n -> vm.change { it.copy(observer = n, place = if (n == Observer.Topocentric) it.place ?: vm.defaultPlace else it.place) } }
     if (o == Observer.Topocentric) Hint(stringResource(R.string.obs_topo_hint))
@@ -375,7 +393,7 @@ fun ObserverCard(s: CommandState, vm: CliViewModel) {
         Label(stringResource(R.string.obs_planet))
         Choice(Catalog.CENTERS.map { (c, n) -> n to (names[c] ?: c.toString()) }, o.center) { n -> vm.change { it.copy(observer = Observer.Planetocentric(n)) } }
     }
-    if (o == Observer.Heliocentric || o == Observer.Barycentric) Hint(stringResource(R.string.obs_skip_hint))
+    if (s.task !is Task.Ayanamsa && (o == Observer.Heliocentric || o == Observer.Barycentric)) Hint(stringResource(R.string.obs_skip_hint))
 }
 
 // ---------------------------------------------------------------- Zodiac
@@ -398,16 +416,16 @@ fun ZodiacCard(s: CommandState, vm: CliViewModel) {
     Choice(
         listOf(0 to stringResource(R.string.zod_tropical), 1 to stringResource(R.string.zod_sidereal)),
         kind.takeIf { it < 2 },
-    ) { k -> vm.change { it.copy(zodiac = if (k == 0) Zodiac.Tropical else (it.zodiac as? Zodiac.Sidereal ?: Zodiac.Sidereal(1))) } }
+    ) { k -> vm.change { it.withZodiac(if (k == 0) Zodiac.Tropical else (it.zodiac as? Zodiac.Sidereal ?: Zodiac.Sidereal(1))) } }
     when (z) {
         is Zodiac.Sidereal -> {
             Label(stringResource(R.string.ay_mode))
-            AyanamsaChoice(z.mode) { m -> vm.change { it.copy(zodiac = z.copy(mode = m)) } }
+            AyanamsaChoice(z.mode) { m -> vm.change { it.withZodiac(z.copy(mode = m)) } }
             Label(stringResource(R.string.zod_plane))
             Choice(
                 listOf(Plane.OfDate to stringResource(R.string.plane_date), Plane.EclipticT0 to stringResource(R.string.plane_t0), Plane.SolarSystem to stringResource(R.string.plane_ss)),
                 z.plane,
-            ) { p -> vm.change { it.copy(zodiac = z.copy(plane = p)) } }
+            ) { p -> vm.change { it.withZodiac(z.copy(plane = p)) } }
         }
         is Zodiac.User -> Hint(stringResource(R.string.zod_user_hint))
         Zodiac.Tropical -> Unit
@@ -452,7 +470,7 @@ fun PrecisionCard(s: CommandState, vm: CliViewModel) {
     }
     if (Catalog.Part.Speed in parts) {
         Label(stringResource(R.string.speed_label))
-        Choice(Speed.entries.map { it to stringResource(speedName(it)) }, s.speed) { sp -> vm.change { it.copy(speed = sp) } }
+        Choice((Speed.entries - Speed.Precise).map { it to stringResource(speedName(it)) }, s.speed) { sp -> vm.change { it.copy(speed = sp) } }
     }
 }
 

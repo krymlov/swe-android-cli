@@ -38,7 +38,7 @@ sealed interface Task {
     ) : Task
 
     /** `-orbel` */
-    data class OrbitalElements(val bodies: String = Catalog.MAIN_SET) : Task
+    data class OrbitalElements(val bodies: String = Catalog.MAIN_SET, val relation: Relation? = null) : Task
 
     /** `-ayN`: the value of the ayanamsa; [mode] may carry `SE_SIDBIT_*` bits */
     data class Ayanamsa(val mode: Int = 0) : Task
@@ -108,6 +108,27 @@ enum class HelpTopic(val option: String) {
     All("-h"), Commands("-hcmd"), Planets("-hplan"), Format("-hform"), Date("-hdate"), Examples("-hexamp")
 }
 
+/** the second body of the two tasks that have one */
+val Task.relation: Relation? get() = when (this) {
+    is Task.Positions -> relation
+    is Task.OrbitalElements -> relation
+    else -> null
+}
+
+fun Task.withRelation(r: Relation?): Task = when (this) {
+    is Task.Positions -> copy(relation = r)
+    is Task.OrbitalElements -> copy(relation = r)
+    else -> this
+}
+
+/** `-ay` and `-sid…` share one ayanamsa in `swetest`, the later option names it: both change together */
+fun CommandState.withZodiac(z: Zodiac): CommandState {
+    val t = task as? Task.Ayanamsa ?: return copy(zodiac = z)
+    // the user-defined one is nothing without its numbers
+    val alone = (t.mode and 0xFF).takeIf { it != Catalog.SIDM_USER } ?: 1
+    return copy(zodiac = z, task = t.copy(mode = z.sidMode ?: alone))
+}
+
 /** `-d`, `-dh`, `-D` + the letter of the other body */
 data class Relation(val kind: RelationKind, val body: Char)
 
@@ -162,6 +183,13 @@ sealed interface Observer {
 enum class Plane(val bit: Int) { OfDate(0), EclipticT0(256), SolarSystem(512) }
 
 sealed interface Zodiac {
+    /** the number `swetest` makes of it, with the bits; null = tropical */
+    val sidMode: Int? get() = when (this) {
+        Tropical -> null
+        is Sidereal -> mode or plane.bit or bits
+        is User -> Catalog.SIDM_USER or (if (t0IsUt) Catalog.SIDBIT_USER_UT else 0) or plane.bit or bits
+    }
+
     data object Tropical : Zodiac
 
     /** `-sidN`, `-sidt0N`, `-sidspN`; [bits] = other `-sidbit` */
