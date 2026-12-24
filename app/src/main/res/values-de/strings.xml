@@ -228,6 +228,7 @@
     <string name="note_RelationInList">%1$s steht in der Liste und ist zugleich der zweite Körper</string>
     <string name="note_SecondBodyIsZero">%1$s hat hier keine Position: swetest setzt Nullen ein und gibt nur den ersten Körper aus</string>
     <string name="note_CenterWithoutMoshier">Von einem anderen Körper aus rechnet swetest nicht mit Moshier: die Dateien der Swiss Ephemeris wählen</string>
+    <string name="note_CentralityFindsNothing">Mit %1$s findet swetest hier nichts: auch die Art „Total“ wählen</string>
     <string name="note_MonthOverflow">Ein Tag nach dem 28. läuft in den nächsten Monat über</string>
     <string name="note_FrameWithSidereal">J2000 oder ICRS mit siderischem Tierkreis</string>
     <string name="note_SiderealElements">Siderisch ist nur die Position: Die Bahnelemente ändern sich nicht</string>

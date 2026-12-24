@@ -165,6 +165,38 @@ object Catalog {
     private fun placeIf(b: Boolean) = if (b) setOf(Part.Place) else emptySet()
 
     /** the events: one target, `-n` counts events (days for `-rise`), `-s` means nothing */
+    enum class CentralityEffect {
+        /** it selects */
+        Acts,
+        /** the same events as without it */
+        Idle,
+        /** no event is ever found: swetest stops with an error, or searches up to the end of the files */
+        FindsNothing,
+    }
+
+    /**
+     * What `-central` / `-noncentral` do to [task]; null = the key is not there. The library asks for a kind and
+     * for the centrality at once, and `swetest` fills in the kinds only when neither is named: alone the key finds
+     * nothing. An occultation of any kind gets both centralities by itself.
+     */
+    fun centrality(task: Task): CentralityEffect? = when (task) {
+        is Task.SolarEclipse -> task.centrality?.let { c ->
+            val kinds = task.types - EclipseType.Penumbral
+            when {
+                kinds.isEmpty() -> CentralityEffect.FindsNothing
+                task.local -> CentralityEffect.Idle
+                kinds.any { it != (if (c == Centrality.Central) EclipseType.Partial else EclipseType.AnnularTotal) } -> CentralityEffect.Acts
+                else -> CentralityEffect.FindsNothing
+            }
+        }
+        is Task.Occultation -> task.centrality?.let { c ->
+            val kinds = task.types - EclipseType.Penumbral
+            val centralPartial = c == Centrality.Central && kinds == setOf(EclipseType.Partial) && !task.local
+            if (kinds.isEmpty() || centralPartial) CentralityEffect.FindsNothing else CentralityEffect.Idle
+        }
+        else -> null
+    }
+
     fun isEvent(task: Task) = task is Task.SolarEclipse || task is Task.LunarEclipse || task is Task.Occultation ||
         task is Task.RiseSet || task is Task.MeridianTransit || task is Task.Heliacal
 

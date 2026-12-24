@@ -93,6 +93,7 @@ object Writer {
                 add("-occult")
                 add(target(task.target))
                 types(task.types)
+                task.centrality?.let { add(it.option) }
                 if (task.local) add("-local")
                 if (task.backward) add("-bwd")
             }

@@ -19,7 +19,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         JulianDayClock, OddClock, HousesInTT, RelationInList, MonthOverflow, FrameWithSidereal, SiderealElements, SiderealGates, ConflictKept, RawDate, SecondBodyIsZero,
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadHouseMethod, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
-        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier,
+        FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier, CentralityFindsNothing,
     }
 }
 
@@ -94,6 +94,12 @@ object Rules {
         if (task is Task.RiseSet && task.hindu && (!task.center || task.refraction)) {
             notes += Note(Note.Level.Auto, Note.Code.HinduDisc)
             s = s.copy(task = task.copy(center = true, refraction = false))
+        }
+
+        // left over after a kind was chosen
+        if (task is Task.Occultation && Catalog.centrality(task) == Catalog.CentralityEffect.Idle) {
+            notes += Note(Note.Level.Auto, Note.Code.DroppedPart, task.centrality!!.option)
+            s = s.copy(task = task.copy(centrality = null))
         }
 
         // the numbers behind s v f z matter only when their letter is asked for
@@ -239,6 +245,10 @@ object Rules {
             is Task.OrbitalElements -> bodies(task.bodies, s, notes)
             is Task.Heliacal -> if (task.event !in Catalog.HELIACAL_EVENTS) error(Note.Code.BadHeliacalEvent, task.event.toString())
             else -> Unit
+        }
+        if (Catalog.centrality(task) == Catalog.CentralityEffect.FindsNothing) {
+            val c = (task as? Task.SolarEclipse)?.centrality ?: (task as? Task.Occultation)?.centrality
+            error(Note.Code.CentralityFindsNothing, c!!.option)
         }
         Catalog.target(task)?.let { t ->
             val ok = Catalog.hasNumber(t) || t == 'f' || t == 's'

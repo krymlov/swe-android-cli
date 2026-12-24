@@ -109,7 +109,7 @@ object Cards {
         Code.BadHouseSystem, Code.BadHouseMethod -> Card.Houses
         Code.BadAyanamsa, Code.SiderealElements, Code.SiderealGates -> Card.Zodiac
         Code.FrameWithSidereal -> Card.Precision
-        Code.HinduDisc, Code.BadTarget, Code.BadHeliacalEvent -> Card.Event
+        Code.HinduDisc, Code.BadTarget, Code.BadHeliacalEvent, Code.CentralityFindsNothing -> Card.Event
         Code.DroppedPart, Code.ConflictKept, Code.IllegalOption -> Card.Text
     }
 }

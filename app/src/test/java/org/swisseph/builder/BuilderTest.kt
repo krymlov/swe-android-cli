@@ -349,6 +349,38 @@ class BuilderTest {
         assertFalse(Note.Code.SiderealElements in notes("-b1.1.2027 -p4 -sid1"))
     }
 
+    /** 24.12.2026, swetest 2.10.04: without a kind the key finds nothing; for an occultation it never selects anything */
+    @Test
+    fun theCentralityNeedsAKind() {
+        val code = Note.Code.CentralityFindsNothing
+        for (line in listOf(
+            "-solecl -central", "-solecl -noncentral", "-solecl -local -geopos30,50 -central", "-solecl -penumbral -central",
+            "-solecl -partial -central", "-solecl -anntot -noncentral",
+            "-occult -p3 -central", "-occult -p3 -noncentral", "-occult -p3 -local -geopos30,50 -central", "-occult -p3 -partial -central",
+        )) {
+            val p = Parser.parse("-b1.1.2027 $line")
+            assertEquals(line, emptyList<Issue>(), p.issues)
+            val c = Rules.check(p.state)
+            assertEquals(line, listOf(code), c.notes.filter { it.level == Note.Level.Error }.map { it.code })
+            assertEquals(line, p.state, Parser.parse(Writer.write(p.state)).state)
+        }
+        for (line in listOf("-total -central", "-total -noncentral", "-partial -noncentral", "-anntot -central", "-partial -anntot -central")) {
+            val s = state("-b1.1.2027 -solecl $line")
+            assertFalse(line, code in Rules.check(s).notes.map { it.code })
+            assertTrue(line, (Rules.check(s).state.task as Task.SolarEclipse).centrality != null)
+        }
+        for (line in listOf("-total -central", "-total -noncentral", "-total -partial -central", "-partial -noncentral", "-partial -local -geopos30,50 -central")) {
+            val p = Parser.parse("-b1.1.2027 -occult -p3 $line")
+            assertEquals(line, listOf(Issue.Kind.NoEffect), p.issues.map { it.kind })
+            assertEquals(line, null, (p.state.task as Task.Occultation).centrality)
+            assertTrue(line, Rules.check(p.state).runnable)
+        }
+        // the chip "Total" settles it: the key goes with the next line
+        val fixed = Rules.check(state("-b1.1.2027 -occult -p3 -central").let { it.copy(task = (it.task as Task.Occultation).copy(types = setOf(EclipseType.Total))) })
+        assertTrue(fixed.runnable)
+        assertEquals("-b1.1.2027 -occult -p3 -total", Writer.write(fixed.state).joinToString(" "))
+    }
+
     /** 24.12.2026: `v` and `V` print the gates of Human Design; swetest takes them from the sidereal longitude after `-sid` */
     @Test
     fun theGatesAreColumns() {

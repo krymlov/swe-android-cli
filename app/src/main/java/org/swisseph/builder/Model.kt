@@ -62,6 +62,8 @@ sealed interface Task {
     data class Occultation(
         val target: Char = '2',
         val types: Set<EclipseType> = emptySet(),
+        /** only from a line: it never helps ([Catalog.centrality]), so the card has no element for it */
+        val centrality: Centrality? = null,
         val local: Boolean = false,
         val backward: Boolean = false,
     ) : Task

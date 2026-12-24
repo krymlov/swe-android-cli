@@ -525,7 +525,11 @@ object Parser {
                             if (how && local) conflicts += "-local"
                             Task.LunarEclipse(types, if (how) LunarScope.How else if (local) LunarScope.Local else LunarScope.Global, backward)
                         }
-                        Event.Occultation -> Task.Occultation(target, types, local, backward)
+                        Event.Occultation -> {
+                            val t = Task.Occultation(target, types, centrality, local, backward)
+                            if (Catalog.centrality(t) != Catalog.CentralityEffect.Idle) t
+                            else t.copy(centrality = null).also { issue(centrality!!.option, Issue.Kind.NoEffect) }
+                        }
                         Event.Rise -> Task.RiseSet(target, disccenter, discbottom, !norefrac, hindu)
                         Event.Meridian -> Task.MeridianTransit(target)
                         Event.Heliacal -> Task.Heliacal(target, searchFlag, av)
