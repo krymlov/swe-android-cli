@@ -717,5 +717,37 @@ class BuilderTest {
         assertFalse(Note.Code.BadHouseMethod in notes("-b1.1.2000 -hsyP6 -fPg -geopos30,50"))
     }
 
+    /** 24.12.2026, swetest 2.10.04 (scratchpad orbel_hsy_probe): `-hsyX` acts in the line above the elements, on the columns G g j only */
+    @Test
+    fun theHousePositionOfTheElements() {
+        val place = "-geopos30,50,0"
+        for (hsy in listOf("-hsyK", "-hsyP1", "-hsyG5")) for (column in "Ggj") {
+            val line = "-b1.1.2000 -ut12 -p4 -orbel -fP$column $hsy $place"
+            val p = Parser.parse(line)
+            assertEquals(line, emptyList<Issue>(), p.issues)
+            val c = Rules.check(p.state)
+            assertTrue(line, c.runnable)
+            assertEquals(line, line, Writer.write(c.state).joinToString(" "))
+            assertTrue(line, Card.Houses in Cards.of(c.state))
+        }
+        for (f in listOf("", " -fPLmzI")) {
+            val p = Parser.parse("-b1.1.2000 -ut12 -p4 -orbel -hsyK $place$f")
+            assertEquals(f, listOf(Issue("-hsy", Issue.Kind.NoEffect)), p.issues)
+            assertEquals(f, null, p.state.task.houses)
+            assertFalse(f, Card.Houses in Cards.of(Rules.check(p.state).state))
+        }
+        assertTrue(Note.Code.NeedsPlace in notes("-b1.1.2000 -ut12 -p4 -orbel -hsyK -fPg"))
+        assertTrue(Note.Code.BadHouseSystem in notes("-b1.1.2000 -ut12 -p4 -orbel -hsyZ $place -fPg"))
+        assertTrue(Note.Code.BadHouseMethod in notes("-b1.1.2000 -ut12 -p4 -orbel -hsyG6 $place -fPg"))
+        // the column goes: so does the system; the model has no cusps there
+        val s = state("-b1.1.2000 -ut12 -p4 -orbel -hsyK $place -fPg")
+        val without = Rules.check(s.copy(output = s.output.copy(columns = "PL")))
+        assertEquals("-b1.1.2000 -ut12 -p4 -orbel -fPL", Writer.write(without.state).joinToString(" "))
+        assertEquals(Houses('K', false), s.task.withHouses(Houses('K', true)).houses)
+        val cusps = Parser.parse("-b1.1.2000 -ut12 -p4 -orbel -house30,50,K -fPg")
+        assertEquals(listOf(Issue("-house", Issue.Kind.NoEffect)), cusps.issues)
+        assertEquals("-b1.1.2000 -ut12 -p4 -orbel -fPg -hsyK $place", Writer.write(cusps.state).joinToString(" "))
+    }
+
     private operator fun Env.plus(file: String) = copy(files = files + file)
 }

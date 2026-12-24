@@ -137,7 +137,7 @@ object Catalog {
     )
 
     /** what has a meaning for a task: the rest is neither shown nor written */
-    enum class Part { Bodies, Moment, Steps, StepSize, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
+    enum class Part { Bodies, Moment, Steps, StepSize, Houses, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
 
     /** the parts of the task, the place its local time is of, and what acts only beside another option */
     fun parts(s: CommandState): Set<Part> = buildSet {
@@ -147,6 +147,7 @@ object Catalog {
         when (val t = s.task) {
             is Task.OrbitalElements -> {
                 if (s.observer == Observer.Topocentric || s.output.columns.any { it in COLUMNS_PLACE }) add(Part.Place)
+                if (s.output.columns.any { it in COLUMNS_HOUSES }) add(Part.Houses)
                 if (s.output.columns.any { it in COLUMNS_REFRACTION }) add(Part.Atmosphere)
             }
             is Task.Ayanamsa -> {
@@ -163,7 +164,7 @@ object Catalog {
 
     private fun parts(task: Task): Set<Part> = when (task) {
         is Task.Positions -> setOf(
-            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Place, Part.Observer, Part.Zodiac,
+            Part.Bodies, Part.Moment, Part.Steps, Part.StepSize, Part.Houses, Part.Place, Part.Observer, Part.Zodiac,
             Part.Ephemeris, Part.Corrections, Part.Speed, Part.Columns, Part.Layout, Part.Atmosphere,
         )
         is Task.OrbitalElements -> setOf(

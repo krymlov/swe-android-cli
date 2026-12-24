@@ -35,6 +35,8 @@ import org.swisseph.builder.Task
 import org.swisseph.builder.Writer
 import org.swisseph.builder.Zodiac
 import org.swisseph.builder.relation
+import org.swisseph.builder.houses
+import org.swisseph.builder.withHouses
 import org.swisseph.builder.withZodiac
 import swisseph.R
 
@@ -89,8 +91,8 @@ internal fun switchTo(kind: String, s: CommandState): Task {
     val bodies = s.task.bodies() ?: Catalog.MAIN_SET
     val target = Catalog.target(s.task)
     return when (kind) {
-        "positions" -> Task.Positions(bodies, s.task.relation)
-        "orbel" -> Task.OrbitalElements(bodies, s.task.relation)
+        "positions" -> Task.Positions(bodies, s.task.relation, s.task.houses)
+        "orbel" -> Task.OrbitalElements(bodies, s.task.relation).withHouses(s.task.houses)
         "ayanamsa" -> Task.Ayanamsa((s.zodiac as? Zodiac.Sidereal)?.mode ?: 1)
         "solecl" -> Task.SolarEclipse()
         "lunecl" -> Task.LunarEclipse()
@@ -328,16 +330,15 @@ private fun AyanamsaChoice(mode: Int?, onPick: (Int) -> Unit) {
 
 @Composable
 fun housesSummary(s: CommandState): String {
-    val h = (s.task as? Task.Positions)?.houses ?: return stringResource(R.string.houses_none)
+    val h = s.task.houses ?: return stringResource(R.string.houses_none)
     return "${houseName(h.system)} (${h.system})"
 }
 
 @Composable
 fun HousesCard(s: CommandState, vm: CliViewModel) {
-    val task = s.task as? Task.Positions ?: return
-    val h = task.houses
+    val h = s.task.houses
     var all by rememberSaveable { mutableStateOf(false) }
-    fun set(houses: Houses?) = vm.change { st -> st.copy(task = (st.task as Task.Positions).copy(houses = houses)) }
+    fun set(houses: Houses?) = vm.change { it.copy(task = it.task.withHouses(houses)) }
     // a digit the new system does not know goes away
     fun system(c: Char) = h?.let { set(it.copy(system = c, method = it.method.takeIf { m -> m in Catalog.houseMethods(c) } ?: 0)) }
     Toggle(stringResource(R.string.houses_show), h != null) { on -> set(if (on) Houses() else null) }
@@ -347,7 +348,7 @@ fun HousesCard(s: CommandState, vm: CliViewModel) {
     val chips = (HouseSystems.FREQUENT.toList() + listOfNotNull(h.system.takeIf { it !in HouseSystems.FREQUENT })).distinct()
     Choice(chips.map { it to "${houseName(it)} ($it)" }, h.system) { c -> system(c) }
     TextButton(onClick = { all = true }) { Text(stringResource(R.string.houses_all)) }
-    Toggle(stringResource(R.string.houses_cusps), h.cusps) { b -> set(h.copy(cusps = b)) }
+    if (s.task is Task.Positions) Toggle(stringResource(R.string.houses_cusps), h.cusps) { b -> set(h.copy(cusps = b)) }
     Hint(stringResource(if (h.cusps) R.string.houses_cusps_hint else R.string.houses_hsy_hint))
     val methods = Catalog.houseMethods(h.system)
     if (methods.last > 0) {

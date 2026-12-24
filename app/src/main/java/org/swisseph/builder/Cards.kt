@@ -22,7 +22,7 @@ object Cards {
             if (Catalog.Part.Moment in parts) add(Card.Moment)
             if (Catalog.Part.Steps in parts) add(Card.Steps)
             if (Catalog.Part.Bodies in parts) add(Card.Bodies)
-            if (task is Task.Positions) add(Card.Houses)
+            if (Catalog.Part.Houses in parts) add(Card.Houses)
             if (Catalog.Part.Place in parts) add(Card.Place)
             if (Catalog.Part.Observer in parts) add(Card.Observer)
             if (Catalog.Part.Zodiac in parts) add(Card.Zodiac)

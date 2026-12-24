@@ -37,8 +37,12 @@ sealed interface Task {
         val houses: Houses? = null,
     ) : Task
 
-    /** `-orbel` */
-    data class OrbitalElements(val bodies: String = Catalog.MAIN_SET, val relation: Relation? = null) : Task
+    /** `-orbel`; [houses] (without cusps) is the system of the house position in the line above the elements */
+    data class OrbitalElements(
+        val bodies: String = Catalog.MAIN_SET,
+        val relation: Relation? = null,
+        val houses: Houses? = null,
+    ) : Task
 
     /** `-ayN`: the value of the ayanamsa; [mode] may carry `SE_SIDBIT_*` bits */
     data class Ayanamsa(val mode: Int = 0) : Task
@@ -118,6 +122,18 @@ val Task.relation: Relation? get() = when (this) {
 fun Task.withRelation(r: Relation?): Task = when (this) {
     is Task.Positions -> copy(relation = r)
     is Task.OrbitalElements -> copy(relation = r)
+    else -> this
+}
+
+val Task.houses: Houses? get() = when (this) {
+    is Task.Positions -> houses
+    is Task.OrbitalElements -> houses
+    else -> null
+}
+
+fun Task.withHouses(h: Houses?): Task = when (this) {
+    is Task.Positions -> copy(houses = h)
+    is Task.OrbitalElements -> copy(houses = h?.copy(cusps = false))
     else -> this
 }
 

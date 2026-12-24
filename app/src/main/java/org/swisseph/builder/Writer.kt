@@ -136,7 +136,7 @@ object Writer {
 
     /** `-house` sets the altitude to 0, so `-geopos` / `-topo` follows it when the altitude matters */
     private fun MutableList<String>.place(s: CommandState, task: Task) {
-        val houses = (task as? Task.Positions)?.houses
+        val houses = task.houses
         val p = s.place
         if (houses != null) {
             if (houses.cusps) add(if (p == null) "-house" else "-house${num(p.longitude)},${num(p.latitude)},${houses.system}")

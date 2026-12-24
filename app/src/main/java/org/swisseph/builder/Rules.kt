@@ -73,6 +73,7 @@ object Rules {
         }
         var s = input
         s = s.copy(
+            task = task.withHouses(keep(Catalog.Part.Houses, task.houses, null)),
             moment = if (task is Task.AaTest) keep(Catalog.Part.Moment, s.moment, Moment()) else s.moment,
             steps = keepSteps(s.steps, parts, notes),
             place = keep(Catalog.Part.Place, s.place, null),
@@ -250,15 +251,15 @@ object Rules {
         if (needsPlace && s.place == null) error(Note.Code.NeedsPlace)
 
         // the task
+        task.houses?.let {
+            if (it.system !in Catalog.HOUSE_SYSTEMS) error(Note.Code.BadHouseSystem, it.system.toString())
+            // "invalid method" of the library, which swetest does not print: sector 0 for every body
+            if (it.system == 'G' && it.method > Catalog.houseMethods('G').last && s.output.columns.any { c -> c in Catalog.COLUMNS_HOUSES }) {
+                error(Note.Code.BadHouseMethod, it.method.toString())
+            }
+        }
         when (task) {
             is Task.Positions -> {
-                task.houses?.let { if (it.system !in Catalog.HOUSE_SYSTEMS) error(Note.Code.BadHouseSystem, it.system.toString()) }
-                // "invalid method" of the library, which swetest does not print: sector 0 for every body
-                task.houses?.let {
-                    if (it.system == 'G' && it.method > Catalog.houseMethods('G').last && s.output.columns.any { c -> c in Catalog.COLUMNS_HOUSES }) {
-                        error(Note.Code.BadHouseMethod, it.method.toString())
-                    }
-                }
                 // the cusps need UT; without -ut the time is TT and swetest says nothing (with -head not even the header)
                 if (task.houses?.cusps == true && m.scale == TimeScale.TT) warn(Note.Code.HousesInTT)
                 bodies(task.bodies, s, notes)

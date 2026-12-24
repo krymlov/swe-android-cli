@@ -83,6 +83,7 @@ import org.swisseph.builder.Note
 import org.swisseph.builder.Parser
 import org.swisseph.builder.Rules
 import org.swisseph.builder.Task
+import org.swisseph.builder.withHouses
 import org.swisseph.builder.withZodiac
 import org.swisseph.data.EpheCatalog
 import org.swisseph.runner.CommandLine
@@ -246,7 +247,7 @@ private fun OneCard(
         Card.Moment, Card.Task, Card.Event, Card.Ephemeris, Card.Text -> null
         Card.Steps -> ({ vm.change { it.copy(steps = default.steps) } })
         Card.Bodies -> ({ vm.change { it.copy(task = it.task.withBodies(org.swisseph.builder.Catalog.MAIN_SET), objects = default.objects) } })
-        Card.Houses -> ({ vm.change { st -> st.copy(task = (st.task as? Task.Positions)?.copy(houses = null) ?: st.task) } })
+        Card.Houses -> ({ vm.change { it.copy(task = it.task.withHouses(null)) } })
         Card.Place -> ({ vm.change { it.copy(place = null, observer = if (it.observer == org.swisseph.builder.Observer.Topocentric) org.swisseph.builder.Observer.Geocentric else it.observer) } })
         Card.Observer -> ({ vm.change { it.copy(observer = default.observer) } })
         Card.Zodiac -> ({ vm.change { it.withZodiac(default.zodiac) } })

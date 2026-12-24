@@ -548,13 +548,12 @@ object Parser {
                 }
                 astpos >= 0 -> Task.AsteroidsNear(astpos, orb)
                 doAyanamsa -> Task.Ayanamsa(sidMode)
-                orbel -> Task.OrbitalElements(bodies, relation)
+                orbel -> Task.OrbitalElements(bodies, relation).withHouses(houses?.takeIf { fmt.orEmpty().any { it in Catalog.COLUMNS_HOUSES } })
                 else -> Task.Positions(bodies, relation, houses)
             }
             if (relation != null && task.relation == null) issue(last["relation"]!!, Issue.Kind.NoEffect)
-            if (task !is Task.Positions) {
-                if (houses != null) issue(if (doHouses) "-house" else "-hsy", Issue.Kind.NoEffect)
-            }
+            // the cusps of `-orbel -house…` have no place in the model
+            if (task !is Task.Positions && houses != null && (doHouses || task.houses == null)) issue(if (doHouses) "-house" else "-hsy", Issue.Kind.NoEffect)
             if (task !is Task.Positions && task !is Task.OrbitalElements && plsel != null && !Catalog.isEvent(task)) {
                 issue(last["bodies"] ?: "-p", Issue.Kind.NoEffect)
             }
