@@ -468,6 +468,9 @@ private fun noteText(n: Note): String? {
         Note.Code.SecondBodyIsZero -> R.string.note_SecondBodyIsZero
         Note.Code.CenterWithoutMoshier -> R.string.note_CenterWithoutMoshier
         Note.Code.CentralityFindsNothing -> R.string.note_CentralityFindsNothing
+        Note.Code.SeveralKinds -> R.string.note_SeveralKinds
+        Note.Code.HybridOfPlace -> R.string.note_HybridOfPlace
+        Note.Code.AnnularOccultation -> R.string.note_AnnularOccultation
         Note.Code.MonthOverflow -> R.string.note_MonthOverflow
         Note.Code.FrameWithSidereal -> R.string.note_FrameWithSidereal
         Note.Code.SiderealElements -> R.string.note_SiderealElements

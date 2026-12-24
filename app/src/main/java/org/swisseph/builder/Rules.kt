@@ -20,6 +20,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadHouseMethod, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier, CentralityFindsNothing,
+        SeveralKinds, HybridOfPlace, AnnularOccultation,
     }
 }
 
@@ -249,7 +250,7 @@ object Rules {
         if (Catalog.centrality(task) == Catalog.CentralityEffect.FindsNothing) {
             val c = (task as? Task.SolarEclipse)?.centrality ?: (task as? Task.Occultation)?.centrality
             error(Note.Code.CentralityFindsNothing, c!!.option)
-        }
+        } else kindsFindNothing(task)?.let { error(it) }
         Catalog.target(task)?.let { t ->
             val ok = Catalog.hasNumber(t) || t == 'f' || t == 's'
             // the Earth rises and sets at the start of the search, and `-pc` is no target but a center
@@ -280,6 +281,22 @@ object Rules {
             .forEach { warn(Note.Code.ConflictKept, it) }
 
         files(s, env, notes)
+    }
+
+    /** the kinds of [task] with which `swetest` finds no event, whatever the date; null = it can find one */
+    private fun kindsFindNothing(task: Task): Note.Code? = when (task) {
+        is Task.SolarEclipse -> when {
+            // the search of a place names total, annular and partial eclipses only
+            task.local -> Note.Code.HybridOfPlace.takeIf { task.types - EclipseType.Penumbral == setOf(EclipseType.AnnularTotal) }
+            // the library adds both centralities to one kind, not to several
+            else -> Note.Code.SeveralKinds.takeIf { task.types.size > 1 && task.centrality == null }
+        }
+        // "annular occulation do not exist"; for a planet both annular kinds together count as none, that is any
+        is Task.Occultation -> Note.Code.AnnularOccultation.takeIf {
+            !task.local && task.target != Catalog.SUN && (task.types != Catalog.ANNULAR_KINDS || task.target == 'f') &&
+                (task.types - EclipseType.Penumbral).let { it.isNotEmpty() && Catalog.ANNULAR_KINDS.containsAll(it) }
+        }
+        else -> null
     }
 
     private fun bodies(bodies: String, s: CommandState, notes: MutableList<Note>) {

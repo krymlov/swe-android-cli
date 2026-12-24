@@ -229,6 +229,9 @@
     <string name="note_SecondBodyIsZero">%1$s qui non ha una posizione: swetest usa zeri e stampa solo il primo corpo</string>
     <string name="note_CenterWithoutMoshier">Da un altro corpo swetest non calcola con Moshier: scegliere i file Swiss Ephemeris</string>
     <string name="note_CentralityFindsNothing">Con %1$s swetest qui non trova nulla: scegliere anche il tipo «Totale»</string>
+    <string name="note_SeveralKinds">swetest trova più tipi insieme solo con la linea centrale scelta: sceglierla, oppure un solo tipo</string>
+    <string name="note_HybridOfPlace">swetest non dà eclissi ibride per un luogo: scegliere «Totale» o «Anulare»</string>
+    <string name="note_AnnularOccultation">Solo il Sole ha occultazioni anulari: scegliere «Totale»</string>
     <string name="note_MonthOverflow">Un giorno dopo il 28 passa al mese successivo</string>
     <string name="note_FrameWithSidereal">J2000 o ICRS con uno zodiaco siderale</string>
     <string name="note_SiderealElements">Solo la posizione è siderale: gli elementi dell\'orbita non cambiano</string>

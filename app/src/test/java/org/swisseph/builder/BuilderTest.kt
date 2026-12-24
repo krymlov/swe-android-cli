@@ -381,6 +381,28 @@ class BuilderTest {
         assertEquals("-b1.1.2027 -occult -p3 -total", Writer.write(fixed.state).joinToString(" "))
     }
 
+    /** 24.12.2026, swetest 2.10.04 (scratchpad kinds_probe): kinds that no search finds; the chips stay, the card says so */
+    @Test
+    fun someKindsAreNeverFound() {
+        val place = "-local -geopos30,50"
+        fun errors(line: String) = Rules.check(state("-b1.1.2027 $line")).let { c ->
+            c.notes.filter { it.level == Note.Level.Error }.map { it.code }.also { assertEquals(line, it.isEmpty(), c.runnable) }
+        }
+        for ((code, lines) in mapOf(
+            Note.Code.SeveralKinds to listOf("-solecl -total -annular", "-solecl -total -partial", "-solecl -total -annular -anntot -partial", "-solecl -total -penumbral"),
+            Note.Code.HybridOfPlace to listOf("-solecl -anntot $place", "-solecl -anntot -central $place"),
+            Note.Code.AnnularOccultation to listOf("-occult -p3 -annular", "-occult -pf -xfRegulus -annular", "-occult -pf -xfRegulus -annular -anntot", "-occult -p3 -anntot", "-occult -p3 -annular -central"),
+        )) for (line in lines) {
+            assertEquals(line, listOf(code), errors(line))
+            assertEquals(Card.Event, Cards.of(code))
+        }
+        for (line in listOf(
+            "-solecl", "-solecl -total", "-solecl -annular", "-solecl -anntot", "-solecl -partial", "-solecl -penumbral",
+            "-solecl -total -annular -central", "-solecl -total -partial -noncentral", "-solecl -total -annular $place", "-solecl -total -anntot $place",
+            "-lunecl -total -partial", "-occult -p3 -total -annular", "-occult -p3 -annular $place", "-occult -p3 -annular -anntot", "-occult -p0 -annular",
+        )) assertEquals(line, emptyList<Note.Code>(), errors(line))
+    }
+
     /** 24.12.2026: `v` and `V` print the gates of Human Design; swetest takes them from the sidereal longitude after `-sid` */
     @Test
     fun theGatesAreColumns() {

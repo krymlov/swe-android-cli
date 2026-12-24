@@ -165,6 +165,8 @@ object Catalog {
     private fun placeIf(b: Boolean) = if (b) setOf(Part.Place) else emptySet()
 
     /** the events: one target, `-n` counts events (days for `-rise`), `-s` means nothing */
+    val ANNULAR_KINDS = setOf(EclipseType.Annular, EclipseType.AnnularTotal)
+
     enum class CentralityEffect {
         /** it selects */
         Acts,
