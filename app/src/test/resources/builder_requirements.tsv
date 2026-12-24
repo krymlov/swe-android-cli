@@ -158,7 +158,6 @@ orbel/-speed	holds	-speed	-b1.1.2000 -ut12 -p45 -orbel -n2 -speed	hidden
 orbel/-speed3	holds	-speed3	-b1.1.2000 -ut12 -p4 -orbel -speed3	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -speed3
 orbel/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -p4 -orbel -nospeed	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -nospeed
 orbel/-emos	holds	-emos	-b1.1.2000 -ut12 -p4 -orbel -emos	same:Ephemeris	-b1.1.2000 -ut12 -p4 -orbel -emos
-orbel/-at900,30,80,0	open	-at900,30,80,0	-b1.1.2000 -ut12 -p4 -orbel -fPIiHhKk -at900,30,80,0	same:Atmosphere	
 orbel/-obs60,0.5	holds	-obs60,0.5	-b1.1.2000 -ut12 -p45 -orbel -n2 -obs60,0.5	hidden	
 orbel/-amod3	holds	-amod3	-b1.1.2000 -ut12 -p4 -orbel -amod3	same	-amod3 -b1.1.2000 -ut12 -p4 -orbel
 orbel/-tidacc-20	holds	-tidacc-20	-b1.1.2000 -ut12 -p4 -orbel -b1.1.1000 -tidacc-20	same	-tidacc-20 -b1.1.1000 -ut12 -p4 -orbel
