@@ -597,7 +597,7 @@ fun placeSummary(s: CommandState): String {
 /** the place has no effect: no topocentric view, no cusps, no columns of the horizon */
 fun placeUnused(s: CommandState): Boolean {
     val t = s.task as? Task.Positions ?: return false
-    return s.observer != Observer.Topocentric && t.houses == null && s.output.columns.none { it in Catalog.COLUMNS_PLACE }
+    return !s.moment.scale.isLocal && s.observer != Observer.Topocentric && t.houses == null && s.output.columns.none { it in Catalog.COLUMNS_PLACE }
 }
 
 @SuppressLint("MissingPermission")

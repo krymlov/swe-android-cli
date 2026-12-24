@@ -116,8 +116,8 @@ orbel/-j2455000.5	holds	-j2455000.5	-b1.1.2000 -p4 -orbel -j2455000.5	same:Momen
 orbel/-t6	holds	-t6	-b1.1.2000 -p4 -orbel -t6	same:Moment	-b1.1.2000 -t6 -p4 -orbel
 orbel/-ut6	holds	-ut6	-b1.1.2000 -p4 -orbel -ut6	same:Moment	-b1.1.2000 -ut6 -p4 -orbel
 orbel/-utc12	holds	-utc12	-b1.1.2000 -p4 -orbel -utc12	same:Moment	-b1.1.2000 -utc12 -p4 -orbel
-orbel/-lmt12	open	-lmt12	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lmt12	same:Moment	
-orbel/-lat	open	-lat	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lat	same:Moment	
+orbel/-lmt12	holds	-lmt12	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lmt12	same:Moment	-b1.1.2000 -lmt12 -p4 -orbel -geopos30.5,50.45,180
+orbel/-lat	holds	-lat	-b1.1.2000 -p4 -orbel -geopos30.5,50.45,180 -lat	same:Moment	-b1.1.2000 -lat -p4 -orbel -geopos30.5,50.45,180
 orbel/-n4	holds	-n4	-b1.1.2000 -ut12 -p4 -orbel -n4	same:Steps	-b1.1.2000 -ut12 -p4 -orbel -n4
 orbel/-s5	holds	-s5	-b1.1.2000 -ut12 -p45 -orbel -n2 -s5	same:Steps	-b1.1.2000 -ut12 -p45 -orbel -n2 -s5
 orbel/-topo10,20,0	open	-topo10,20,0	-b1.1.2000 -ut12 -p4 -orbel -topo10,20,0	same:Observer	
@@ -172,8 +172,8 @@ ay/-j2455000.5	holds	-j2455000.5	-b1.1.2000 -ay1 -j2455000.5	same:Moment	-bj2455
 ay/-t6	holds	-t6	-b1.1.2000 -ay1 -t6	same:Moment	-b1.1.2000 -t6 -ay1
 ay/-ut6	holds	-ut6	-b1.1.2000 -ay1 -ut6	same:Moment	-b1.1.2000 -ut6 -ay1
 ay/-utc12	holds	-utc12	-b1.1.2000 -ay1 -utc12	same:Moment	-b1.1.2000 -utc12 -ay1
-ay/-lmt12	open	-lmt12	-b1.1.2000 -ay1 -geopos30.5,50.45,180 -lmt12	same:Moment	
-ay/-lat	open	-lat	-b1.1.2000 -ay1 -geopos30.5,50.45,180 -lat	same:Moment	
+ay/-lmt12	holds	-lmt12	-b1.1.2000 -ay1 -geopos30.5,50.45,180 -lmt12	same:Moment	-b1.1.2000 -lmt12 -geopos30.5,50.45,180 -ay1
+ay/-lat	holds	-lat	-b1.1.2000 -ay1 -geopos30.5,50.45,180 -lat	same:Moment	-b1.1.2000 -lat -geopos30.5,50.45,180 -ay1
 ay/-n4	holds	-n4	-b1.1.2000 -ut12 -ay1 -n4	same:Steps	-b1.1.2000 -ut12 -n4 -ay1
 ay/-s5	holds	-s5	-b1.1.2000 -ut12 -ay27 -n3 -s5	same:Steps	-b1.1.2000 -ut12 -n3 -s5 -ay27
 ay/-topo10,20,0	holds	-topo10,20,0	-b1.1.2000 -ut12 -ay1 -topo10,20,0	hidden	
@@ -726,8 +726,8 @@ astpos/-j2455000.5	holds	-j2455000.5	-b1.1.2000 -astpos100 -j2455000.5	same:Mome
 astpos/-t6	holds	-t6	-b1.1.2000 -astpos100 -t6	same:Moment	-b1.1.2000 -t6 -astpos100,0.5
 astpos/-ut6	holds	-ut6	-b1.1.2000 -astpos100 -ut6	same:Moment	-b1.1.2000 -ut6 -astpos100,0.5
 astpos/-utc12	holds	-utc12	-b1.1.2000 -astpos100 -utc12	same:Moment	-b1.1.2000 -utc12 -astpos100,0.5
-astpos/-lmt12	open	-lmt12	-b1.1.2000 -astpos100 -geopos30.5,50.45,180 -lmt12	same:Moment	
-astpos/-lat	open	-lat	-b1.1.2000 -astpos100 -geopos30.5,50.45,180 -lat	same:Moment	
+astpos/-lmt12	holds	-lmt12	-b1.1.2000 -astpos100 -geopos30.5,50.45,180 -lmt12	same:Moment	-b1.1.2000 -lmt12 -astpos100,0.5 -geopos30.5,50.45,180
+astpos/-lat	holds	-lat	-b1.1.2000 -astpos100 -geopos30.5,50.45,180 -lat	same:Moment	-b1.1.2000 -lat -astpos100,0.5 -geopos30.5,50.45,180
 astpos/-n4	holds	-n4	-b1.1.2000 -ut12 -astpos100 -n4	hidden	
 astpos/-s5	holds	-s5	-b1.1.2000 -ut12 -astpos100 -s5	hidden	
 astpos/-topo10,20,0	holds	-topo10,20,0	-b1.1.2000 -ut12 -astpos100 -topo10,20,0	hidden	

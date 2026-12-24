@@ -137,8 +137,8 @@ object Catalog {
     /** what has a meaning for a task: the rest is neither shown nor written */
     enum class Part { Bodies, Moment, Steps, StepSize, Place, Observer, Zodiac, Ephemeris, Corrections, Speed, Columns, Layout, Atmosphere, Eye }
 
-    /** the parts of the task, and the place an event needs for its local time */
-    fun parts(s: CommandState): Set<Part> = parts(s.task) + placeIf(printsLocalTime(s.task) && s.moment.scale.isLocal)
+    /** the parts of the task, and the place its local time is of */
+    fun parts(s: CommandState): Set<Part> = parts(s.task).let { it + placeIf(Part.Moment in it && s.moment.scale.isLocal) }
 
     private fun parts(task: Task): Set<Part> = when (task) {
         is Task.Positions -> setOf(

@@ -289,6 +289,27 @@ class BuilderTest {
         assertTrue(Note.Code.LmtWithoutHeader in notes("-b1.1.2000 -lmt12 -geopos30,50 -head"))
     }
 
+    /** swetest 2.10.04 converts the steps of `-ay` and `-orbel` as those of the positions: only while it prints the header */
+    @Test
+    fun localTimeOutsideThePositions() {
+        for (task in listOf("-ay1", "-p4 -orbel", "-astpos100")) for (time in listOf("-lmt12", "-lat -t12")) {
+            val c = Rules.check(state("-b1.1.2000 $time $task -geopos30,50,0"))
+            assertTrue(task, c.runnable)
+            assertEquals(task, Place(30.0, 50.0, 0.0), c.state.place)
+            assertTrue(task, Card.Place in Cards.of(c.state))
+            assertTrue(task, Note.Code.NeedsPlace in notes("-b1.1.2000 $time $task"))
+            val ut = Rules.check(c.state.copy(moment = c.state.moment.copy(scale = TimeScale.UT))).state
+            assertEquals(task, null, ut.place)
+            assertFalse(task, Card.Place in Cards.of(ut))
+        }
+        for (task in listOf("-ay1", "-p4 -orbel")) {
+            fun header(rest: String) = Rules.check(state("-b1.1.2000 -lmt12 $task -geopos30,50,0 $rest")).state.output.header
+            assertEquals(task, Header.First, header("-n3 +head"))
+            for (step in listOf("-s60m", "-s3600s", "-s1mo", "-s1y")) assertEquals("$task $step", Header.Always, header("-n3 $step"))
+            assertEquals(task, Header.Never, header("-n3 -s60m -head"))
+        }
+    }
+
     @Test
     fun timesThatAreNotConverted() {
         assertTrue(Note.Code.LatNotConverted in notes("-b1.1.2000 -lat -t12 -geopos30,50"))

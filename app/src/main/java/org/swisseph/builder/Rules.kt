@@ -118,7 +118,7 @@ object Rules {
         }
 
         // LMT is converted only while the header is printed: by day it is printed once, else on every line
-        if (s.moment.scale == TimeScale.LMT && s.task is Task.Positions && s.steps.count > 1 && s.output.header != Header.Never) {
+        if (s.moment.scale == TimeScale.LMT && Catalog.Part.StepSize in parts && s.steps.count > 1 && s.output.header != Header.Never) {
             val header = if (s.steps.unit == StepUnit.Days) Header.First else Header.Always
             if (header != s.output.header) {
                 notes += Note(Note.Level.Auto, Note.Code.LmtHeader, header.name)
