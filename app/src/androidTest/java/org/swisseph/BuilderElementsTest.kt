@@ -327,7 +327,7 @@ class BuilderElementsTest(private val option: String) {
             "-occult" to event("occult", "-occult") { press(body('5'), "-p5") },
             "-rise" to event("rise", "-rise") { press(body('1'), "-p1") },
             "-metr" to event("metr", "-metr") { press(body('1'), "-p1") },
-            "-hev" to event("hev", "-hev1") {
+            "-hev" to event("hev", "-hev0") {
                 press(R.string.hev_2, "-hev2")
                 press(R.string.hev_av, "-hev2AV")
             },
