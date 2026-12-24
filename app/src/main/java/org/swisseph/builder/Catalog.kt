@@ -175,8 +175,9 @@ object Catalog {
         is Task.LunarEclipse -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) +
             placeIf(task.scope != LunarScope.Global)
         is Task.Occultation -> setOf(Part.Moment, Part.Steps, Part.Ephemeris, Part.Layout) + placeIf(task.local)
-        is Task.RiseSet, is Task.MeridianTransit ->
-            setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout, Part.Atmosphere)
+        is Task.RiseSet -> setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout, Part.Atmosphere)
+        // the refraction does not move a transit of the meridian
+        is Task.MeridianTransit -> setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout)
         is Task.Heliacal -> setOf(Part.Moment, Part.Steps, Part.Place, Part.Ephemeris, Part.Layout, Part.Atmosphere, Part.Eye)
         is Task.AsteroidsNear -> setOf(Part.Moment, Part.Ephemeris, Part.Layout)
         is Task.AaTest -> setOf(Part.Observer, Part.Corrections, Part.Layout)
@@ -249,6 +250,22 @@ object Catalog {
 
     /** `-hor`, `-round…` and `-ep` act */
     fun hasNumbers(task: Task) = task is Task.OrbitalElements || Part.Columns in parts(task)
+
+    /** `+head` acts: the header is printed again only where the positions are; an event has one at most */
+    fun repeatsHeader(task: Task) = hasNumbers(task) || task is Task.AaTest
+
+    /** `-dms` acts: `-ay` prints its degrees one way */
+    fun hasDms(task: Task) = repeatsHeader(task) && task !is Task.Ayanamsa
+
+    /** `-lim` acts: the file of a body that is computed */
+    fun hasFileLimits(task: Task) = task is Task.Positions || task is Task.OrbitalElements || task is Task.AaTest
+
+    /** `-short` acts: the eclipses of the whole earth, and those of the Moon as a place sees them */
+    fun hasShort(task: Task) = task is Task.SolarEclipse && !task.local || task is Task.LunarEclipse && task.scope != LunarScope.How
+
+    /** the corrections that act; the frame and the center of a body mean nothing to `-ay`: it takes only the place of a star */
+    fun corrections(task: Task): List<Correction> =
+        if (task is Task.Ayanamsa) Correction.entries - setOf(Correction.J2000, Correction.Icrs, Correction.CenterOfBody) else Correction.entries
 
     /** the bodies an event can be about, as the card offers them; `s` and `f` ask for a number or a name */
     fun targets(task: Task): String = when (task) {

@@ -92,7 +92,7 @@ object Rules {
             output = s.output.copy(
                 columns = keep(Catalog.Part.Columns, s.output.columns, if (task is Task.AaTest) Catalog.AA_COLUMNS else Catalog.DEFAULT_COLUMNS),
             ),
-        )
+        ).withoutIdle(notes)
         if (task is Task.AaTest) s = s.copy(ephemeris = null)
         if (s.zodiac != Zodiac.Tropical) s = s.withZodiac(s.zodiac)
         // the topocentric observer needs no place of its own in the model: a place without it is `-geopos`
@@ -134,6 +134,19 @@ object Rules {
             }
         }
         return s
+    }
+
+    /** the options of a card that do nothing for the task, while others of the same card act */
+    private fun CommandState.withoutIdle(notes: MutableList<Note>): CommandState {
+        fun dropped(option: String) { notes += Note(Note.Level.Auto, Note.Code.DroppedPart, option) }
+        var o = output
+        if (o.header == Header.Always && !Catalog.repeatsHeader(task)) { dropped("+head"); o = o.copy(header = Header.First) }
+        if (o.dms && !Catalog.hasDms(task)) { dropped("-dms"); o = o.copy(dms = false) }
+        if (o.fileLimits && !Catalog.hasFileLimits(task)) { dropped("-lim"); o = o.copy(fileLimits = false) }
+        if (o.short && !Catalog.hasShort(task)) { dropped("-short"); o = o.copy(short = false) }
+        val acting = Catalog.corrections(task)
+        corrections.filter { it !in acting }.forEach { dropped(it.option) }
+        return copy(output = o, corrections = corrections.filter { it in acting }.toSet())
     }
 
     private fun keepSteps(st: Steps, parts: Set<Catalog.Part>, notes: MutableList<Note>): Steps {

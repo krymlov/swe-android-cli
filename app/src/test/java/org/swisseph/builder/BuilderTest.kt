@@ -404,6 +404,22 @@ class BuilderTest {
         for (line in listOf("-lunecl -how", "-hev1 -p3", "-astpos30,1")) assertEquals(line, false to false, acts(line))
     }
 
+    /** what does nothing for the task leaves the line; what acts stays, for the test of the Almanac too, which the requirements leave out */
+    @Test
+    fun idleOptionsOfACardLeaveTheLine() {
+        fun written(line: String) = Writer.write(Rules.check(state(line)).state).joinToString(" ")
+        val all = "+head -dms -lim -short"
+        val place = "-geopos30,50,0"
+        for ((task, left) in listOf(
+            "-testaa95" to "+head -dms -lim", "-b1.1.2027 -p4 -orbel" to "+head -dms -lim", "-b1.1.2027 -p4" to "+head -dms -lim", "-b1.1.2027 -ay27" to "+head",
+            "-b1.1.2027 -solecl" to "-short", "-b1.1.2027 -solecl -local $place" to "", "-b1.1.2027 -lunecl" to "-short", "-b1.1.2027 -lunecl -local $place" to "-short",
+            "-b1.1.2027 -lunecl -how $place" to "", "-b1.1.2027 -rise -p0 $place" to "", "-b1.1.2027 -astpos30,1" to "",
+        )) assertEquals(task, left, written("$task $all").split(" ").filter { it in all.split(" ") }.joinToString(" "))
+        assertEquals("-b1.1.2027 -ay27 -true", written("-b1.1.2027 -ay27 -true -j2000 -icrs -cob"))
+        assertTrue(written("-testaa95 -j2000 -icrs").endsWith("-j2000 -icrs"))
+        assertEquals("-b1.1.2027 -metr -p1 $place", written("-b1.1.2027 -metr -p1 $place -at900,30,80,0"))
+    }
+
     /** 23.12.2026: `-sid` acts on the position beside the elements of the orbit, not on them; a card must not take it away */
     @Test
     fun theOrbitalElementsKeepTheirZodiac() {

@@ -853,7 +853,7 @@ fun LayoutCard(s: CommandState, vm: CliViewModel) {
     val o = s.output
     fun set(how: (Output) -> Output) = vm.change { it.copy(output = how(it.output)) }
     Label(stringResource(R.string.layout_header))
-    Choice(Header.entries.map { it to stringResource(headerName(it)) }, o.header) { h -> set { it.copy(header = h) } }
+    Choice(Header.entries.filter { it != Header.Always || Catalog.repeatsHeader(s.task) }.map { it to stringResource(headerName(it)) }, o.header) { h -> set { it.copy(header = h) } }
     if (Catalog.hasSeparator(s.task)) {
         Label(stringResource(R.string.layout_separator))
         Choice(
@@ -875,10 +875,10 @@ fun LayoutCard(s: CommandState, vm: CliViewModel) {
             o.rounding,
         ) { r -> set { it.copy(rounding = r) } }
         Toggle(stringResource(R.string.layout_ep), o.extraPrecision) { v -> set { it.copy(extraPrecision = v) } }
-        if (Catalog.Part.Columns in Catalog.parts(s)) Toggle(stringResource(R.string.layout_dms), o.dms) { v -> set { it.copy(dms = v) } }
+        if (Catalog.hasDms(s.task)) Toggle(stringResource(R.string.layout_dms), o.dms) { v -> set { it.copy(dms = v) } }
     }
-    Toggle(stringResource(R.string.layout_lim), o.fileLimits) { v -> set { it.copy(fileLimits = v) } }
-    Toggle(stringResource(R.string.layout_short), o.short) { v -> set { it.copy(short = v) } }
+    if (Catalog.hasFileLimits(s.task)) Toggle(stringResource(R.string.layout_lim), o.fileLimits) { v -> set { it.copy(fileLimits = v) } }
+    if (Catalog.hasShort(s.task)) Toggle(stringResource(R.string.layout_short), o.short) { v -> set { it.copy(short = v) } }
 }
 
 // ---------------------------------------------------------------- Ephemeris

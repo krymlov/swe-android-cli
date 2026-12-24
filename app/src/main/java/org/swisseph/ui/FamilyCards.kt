@@ -462,7 +462,7 @@ fun precisionSummary(s: CommandState): String {
 fun PrecisionCard(s: CommandState, vm: CliViewModel) {
     val parts = Catalog.parts(s)
     if (Catalog.Part.Corrections in parts) {
-        Correction.entries.forEach { c ->
+        Catalog.corrections(s.task).forEach { c ->
             Toggle(stringResource(correctionName(c)), c in s.corrections) { on ->
                 vm.change { it.copy(corrections = if (on) it.corrections + c else it.corrections - c) }
             }

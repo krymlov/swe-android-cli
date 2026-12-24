@@ -34,7 +34,7 @@ pos/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5
 pos/-ep	holds	-ep	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -ep	same:Layout	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -ep
 pos/-dms	holds	-dms	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -fPN -dms	same:Layout	-b1.1.2000 -ut12 -p0145 -fPN -geopos30.5,50.45,180 -dms
 pos/-lim	holds	-lim	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -lim	same:Layout	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -lim
-pos/-short	open	-short	-b1.1.2000 -ut12 -pf -xfSpica -fPLBRS -short	hidden	
+pos/-short	holds	-short	-b1.1.2000 -ut12 -pf -xfSpica -fPLBRS -short	hidden	
 pos/-true	holds	-true	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -true	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -true
 pos/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -noaberr	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -noaberr
 pos/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -nodefl	same:Precision	-b1.1.2000 -ut12 -p0145 -fPLBRSADgGhIm -geopos30.5,50.45,180 -nodefl
@@ -90,7 +90,7 @@ cusps/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -roundm
 cusps/-ep	holds	-ep	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -ep	same:Layout	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -ep
 cusps/-dms	holds	-dms	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -fPN -dms	same:Layout	-b1.1.2000 -ut12 -p05 -fPN -house30.5,50.45,P -dms
 cusps/-lim	holds	-lim	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -lim	same:Layout	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -lim
-cusps/-short	open	-short	-b1.1.2000 -ut12 -p0 -house30.5,50.45,G -fPLg -n3 -short	hidden	
+cusps/-short	holds	-short	-b1.1.2000 -ut12 -p0 -house30.5,50.45,G -fPLg -n3 -short	hidden	
 cusps/-true	holds	-true	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -true	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -true
 cusps/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -noaberr	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -noaberr
 cusps/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -nodefl	same:Precision	-b1.1.2000 -ut12 -p05 -house30.5,50.45,P -nodefl
@@ -146,7 +146,7 @@ orbel/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -p4 -orbel -roundmin	same:Layou
 orbel/-ep	holds	-ep	-b1.1.2000 -ut12 -p4 -orbel -ep	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -ep
 orbel/-dms	holds	-dms	-b1.1.2000 -ut12 -p4 -orbel -fPN -dms	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -fPN -dms
 orbel/-lim	holds	-lim	-b1.1.2000 -ut12 -p4 -orbel -lim	same:Layout	-b1.1.2000 -ut12 -p4 -orbel -lim
-orbel/-short	open	-short	-b1.1.2000 -ut12 -p45 -orbel -n2 -short	hidden	
+orbel/-short	holds	-short	-b1.1.2000 -ut12 -p45 -orbel -n2 -short	hidden	
 orbel/-true	holds	-true	-b1.1.2000 -ut12 -p4 -orbel -true	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -true
 orbel/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -p4 -orbel -noaberr	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -noaberr
 orbel/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -p4 -orbel -nodefl	same:Precision	-b1.1.2000 -ut12 -p4 -orbel -nodefl
@@ -198,16 +198,16 @@ ay/-hor	holds	-hor	-b1.1.2000 -ut12 -ay27 -n3 -hor	same:Layout	-b1.1.2000 -ut12 
 ay/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -ay1 -roundsec	same:Layout	-b1.1.2000 -ut12 -ay1 -roundsec
 ay/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -ay1 -roundmin	same:Layout	-b1.1.2000 -ut12 -ay1 -roundmin
 ay/-ep	holds	-ep	-b1.1.2000 -ut12 -ay1 -ep	same:Layout	-b1.1.2000 -ut12 -ay1 -ep
-ay/-dms	open	-dms	-b1.1.2000 -ut12 -ay27 -n3 -fPN -dms	hidden	
-ay/-lim	open	-lim	-b1.1.2000 -ut12 -ay27 -n3 -lim	hidden	
-ay/-short	open	-short	-b1.1.2000 -ut12 -ay27 -n3 -short	hidden	
+ay/-dms	holds	-dms	-b1.1.2000 -ut12 -ay27 -n3 -fPN -dms	hidden	
+ay/-lim	holds	-lim	-b1.1.2000 -ut12 -ay27 -n3 -lim	hidden	
+ay/-short	holds	-short	-b1.1.2000 -ut12 -ay27 -n3 -short	hidden	
 ay/-true	holds	-true	-b1.1.2000 -ut12 -ay27 -n3 -true	same:Precision	-b1.1.2000 -ut12 -n3 -ay27 -true
 ay/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -ay27 -n3 -noaberr	same:Precision	-b1.1.2000 -ut12 -n3 -ay27 -noaberr
 ay/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -ay27 -n3 -nodefl	same:Precision	-b1.1.2000 -ut12 -n3 -ay27 -nodefl
 ay/-nonut	holds	-nonut	-b1.1.2000 -ut12 -ay1 -nonut	same:Precision	-b1.1.2000 -ut12 -ay1 -nonut
-ay/-j2000	open	-j2000	-b1.1.2000 -ay1 -j2000	hidden	
-ay/-icrs	open	-icrs	-b1.1.2000 -ut12 -ay27 -n3 -icrs	hidden	
-ay/-cob	open	-cob	-b1.1.2000 -ut12 -ay27 -n3 -cob	hidden	
+ay/-j2000	holds	-j2000	-b1.1.2000 -ay1 -j2000	hidden	
+ay/-icrs	holds	-icrs	-b1.1.2000 -ut12 -ay27 -n3 -icrs	hidden	
+ay/-cob	holds	-cob	-b1.1.2000 -ut12 -ay27 -n3 -cob	hidden	
 ay/-speed	holds	-speed	-b1.1.2000 -ut12 -ay27 -n3 -speed	hidden	
 ay/-speed3	holds	-speed3	-b1.1.2000 -ut12 -ay1 -speed3	hidden	
 ay/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -ay27 -n3 -nospeed	hidden	
@@ -241,13 +241,13 @@ sol/-fPl	holds	-fPl	-b1.1.2000 -ut12 -solecl -n3 -fPl	hidden
 sol/-g	holds	-g	-b1.1.2000 -ut12 -solecl -g	same:Layout	-b1.1.2000 -ut12 -solecl -g
 sol/-g;	holds	-g;	-b1.1.2000 -ut12 -solecl -g;	same:Layout	-b1.1.2000 -ut12 -solecl -g;
 sol/-head	holds	-head	-b1.1.2000 -ut12 -solecl -head	same:Layout	-b1.1.2000 -ut12 -solecl -head
-sol/+head	open	+head	-b1.1.2000 -ut12 -solecl -n3 -n2 +head	hidden	
+sol/+head	holds	+head	-b1.1.2000 -ut12 -solecl -n3 -n2 +head	hidden	
 sol/-hor	holds	-hor	-b1.1.2000 -ut12 -solecl -n3 -hor	hidden	
 sol/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -solecl -n3 -roundsec	hidden	
 sol/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -solecl -n3 -roundmin	hidden	
 sol/-ep	holds	-ep	-b1.1.2000 -ut12 -solecl -n3 -ep	hidden	
 sol/-dms	holds	-dms	-b1.1.2000 -ut12 -solecl -n3 -fPN -dms	hidden	
-sol/-lim	open	-lim	-b1.1.2000 -ut12 -solecl -n3 -lim	hidden	
+sol/-lim	holds	-lim	-b1.1.2000 -ut12 -solecl -n3 -lim	hidden	
 sol/-short	holds	-short	-b1.1.2000 -ut12 -solecl -short	same:Layout	-b1.1.2000 -ut12 -solecl -short
 sol/-true	holds	-true	-b1.1.2000 -ut12 -solecl -n3 -true	hidden	
 sol/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -solecl -n3 -noaberr	hidden	
@@ -295,14 +295,14 @@ sol.local/-fPl	holds	-fPl	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 
 sol.local/-g	holds	-g	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -g	same:Layout	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -g
 sol.local/-g;	holds	-g;	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -g;	same:Layout	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -g;
 sol.local/-head	holds	-head	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -head
-sol.local/+head	open	+head	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
+sol.local/+head	holds	+head	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
 sol.local/-hor	holds	-hor	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -hor	hidden	
 sol.local/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -roundsec	hidden	
 sol.local/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -roundmin	hidden	
 sol.local/-ep	holds	-ep	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -ep	hidden	
 sol.local/-dms	holds	-dms	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -fPN -dms	hidden	
-sol.local/-lim	open	-lim	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -lim	hidden	
-sol.local/-short	open	-short	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -short	hidden	
+sol.local/-lim	holds	-lim	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -lim	hidden	
+sol.local/-short	holds	-short	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -short	hidden	
 sol.local/-true	holds	-true	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -true	hidden	
 sol.local/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -noaberr	hidden	
 sol.local/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -solecl -local -geopos30.5,50.45,180 -n3 -nodefl	hidden	
@@ -347,13 +347,13 @@ lun/-fPl	holds	-fPl	-b1.1.2000 -ut12 -lunecl -n3 -fPl	hidden
 lun/-g	holds	-g	-b1.1.2000 -ut12 -lunecl -g	same:Layout	-b1.1.2000 -ut12 -lunecl -g
 lun/-g;	holds	-g;	-b1.1.2000 -ut12 -lunecl -g;	same:Layout	-b1.1.2000 -ut12 -lunecl -g;
 lun/-head	holds	-head	-b1.1.2000 -ut12 -lunecl -head	same:Layout	-b1.1.2000 -ut12 -lunecl -head
-lun/+head	open	+head	-b1.1.2000 -ut12 -lunecl -n3 -n2 +head	hidden	
+lun/+head	holds	+head	-b1.1.2000 -ut12 -lunecl -n3 -n2 +head	hidden	
 lun/-hor	holds	-hor	-b1.1.2000 -ut12 -lunecl -n3 -hor	hidden	
 lun/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -lunecl -n3 -roundsec	hidden	
 lun/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -lunecl -n3 -roundmin	hidden	
 lun/-ep	holds	-ep	-b1.1.2000 -ut12 -lunecl -n3 -ep	hidden	
 lun/-dms	holds	-dms	-b1.1.2000 -ut12 -lunecl -n3 -fPN -dms	hidden	
-lun/-lim	open	-lim	-b1.1.2000 -ut12 -lunecl -n3 -lim	hidden	
+lun/-lim	holds	-lim	-b1.1.2000 -ut12 -lunecl -n3 -lim	hidden	
 lun/-short	holds	-short	-b1.1.2000 -ut12 -lunecl -short	same:Layout	-b1.1.2000 -ut12 -lunecl -short
 lun/-true	holds	-true	-b1.1.2000 -ut12 -lunecl -n3 -true	hidden	
 lun/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -lunecl -n3 -noaberr	hidden	
@@ -399,13 +399,13 @@ lun.local/-fPl	holds	-fPl	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 
 lun.local/-g	holds	-g	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -g	same:Layout	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -g
 lun.local/-g;	holds	-g;	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -g;	same:Layout	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -g;
 lun.local/-head	holds	-head	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -head
-lun.local/+head	open	+head	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
+lun.local/+head	holds	+head	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
 lun.local/-hor	holds	-hor	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -hor	hidden	
 lun.local/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -roundsec	hidden	
 lun.local/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -roundmin	hidden	
 lun.local/-ep	holds	-ep	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -ep	hidden	
 lun.local/-dms	holds	-dms	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -fPN -dms	hidden	
-lun.local/-lim	open	-lim	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -lim	hidden	
+lun.local/-lim	holds	-lim	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -lim	hidden	
 lun.local/-short	holds	-short	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -short	same:Layout	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -short
 lun.local/-true	holds	-true	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -true	hidden	
 lun.local/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -lunecl -local -geopos30.5,50.45,180 -n3 -noaberr	hidden	
@@ -444,14 +444,14 @@ lun.how/-fPl	holds	-fPl	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -
 lun.how/-g	holds	-g	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -g	hidden	
 lun.how/-g;	holds	-g;	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -g;	hidden	
 lun.how/-head	holds	-head	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -head	same:Layout	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -head
-lun.how/+head	open	+head	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -n2 +head	hidden	
+lun.how/+head	holds	+head	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -n2 +head	hidden	
 lun.how/-hor	holds	-hor	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -hor	hidden	
 lun.how/-roundsec	holds	-roundsec	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -roundsec	hidden	
 lun.how/-roundmin	holds	-roundmin	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -roundmin	hidden	
 lun.how/-ep	holds	-ep	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -ep	hidden	
 lun.how/-dms	holds	-dms	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -fPN -dms	hidden	
-lun.how/-lim	open	-lim	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -lim	hidden	
-lun.how/-short	open	-short	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -short	hidden	
+lun.how/-lim	holds	-lim	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -lim	hidden	
+lun.how/-short	holds	-short	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -short	hidden	
 lun.how/-true	holds	-true	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -true	hidden	
 lun.how/-noaberr	holds	-noaberr	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -noaberr	hidden	
 lun.how/-nodefl	holds	-nodefl	-b21.1.2000 -ut4:30 -lunecl -how -geopos30.5,50.45,180 -nodefl	hidden	
@@ -490,14 +490,14 @@ occ/-fPl	holds	-fPl	-b1.1.2000 -ut12 -occult -p3 -n2 -fPl	hidden
 occ/-g	holds	-g	-b1.1.2000 -ut12 -occult -p3 -g	same:Layout	-b1.1.2000 -ut12 -occult -p3 -g
 occ/-g;	holds	-g;	-b1.1.2000 -ut12 -occult -p3 -g;	same:Layout	-b1.1.2000 -ut12 -occult -p3 -g;
 occ/-head	holds	-head	-b1.1.2000 -ut12 -occult -p3 -head	same:Layout	-b1.1.2000 -ut12 -occult -p3 -head
-occ/+head	open	+head	-b1.1.2000 -ut12 -occult -p3 -n2 +head	hidden	
+occ/+head	holds	+head	-b1.1.2000 -ut12 -occult -p3 -n2 +head	hidden	
 occ/-hor	holds	-hor	-b1.1.2000 -ut12 -occult -p3 -n2 -hor	hidden	
 occ/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -occult -p3 -n2 -roundsec	hidden	
 occ/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -occult -p3 -n2 -roundmin	hidden	
 occ/-ep	holds	-ep	-b1.1.2000 -ut12 -occult -p3 -n2 -ep	hidden	
 occ/-dms	holds	-dms	-b1.1.2000 -ut12 -occult -p3 -n2 -fPN -dms	hidden	
-occ/-lim	open	-lim	-b1.1.2000 -ut12 -occult -p3 -n2 -lim	hidden	
-occ/-short	open	-short	-b1.1.2000 -ut12 -occult -p3 -n2 -short	hidden	
+occ/-lim	holds	-lim	-b1.1.2000 -ut12 -occult -p3 -n2 -lim	hidden	
+occ/-short	holds	-short	-b1.1.2000 -ut12 -occult -p3 -n2 -short	hidden	
 occ/-true	holds	-true	-b1.1.2000 -ut12 -occult -p3 -n2 -true	hidden	
 occ/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -occult -p3 -n2 -noaberr	hidden	
 occ/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -occult -p3 -n2 -nodefl	hidden	
@@ -543,14 +543,14 @@ occ.local/-fPl	holds	-fPl	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,
 occ.local/-g	holds	-g	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -g	same:Layout	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -g
 occ.local/-g;	holds	-g;	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -g;	same:Layout	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -g;
 occ.local/-head	holds	-head	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -head
-occ.local/+head	open	+head	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -n2 +head	hidden	
+occ.local/+head	holds	+head	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -n2 +head	hidden	
 occ.local/-hor	holds	-hor	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -hor	hidden	
 occ.local/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -roundsec	hidden	
 occ.local/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -roundmin	hidden	
 occ.local/-ep	holds	-ep	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -ep	hidden	
 occ.local/-dms	holds	-dms	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -fPN -dms	hidden	
-occ.local/-lim	open	-lim	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -lim	hidden	
-occ.local/-short	open	-short	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -short	hidden	
+occ.local/-lim	holds	-lim	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -lim	hidden	
+occ.local/-short	holds	-short	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -short	hidden	
 occ.local/-true	holds	-true	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -true	hidden	
 occ.local/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -noaberr	hidden	
 occ.local/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -occult -p3 -local -geopos30.5,50.45,180 -nodefl	hidden	
@@ -595,14 +595,14 @@ rise/-fPl	holds	-fPl	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -fPl	h
 rise/-g	holds	-g	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -g	same:Layout	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -g
 rise/-g;	holds	-g;	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -g;	same:Layout	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -g;
 rise/-head	holds	-head	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -rise -p4 -geopos30.5,50.45,180 -head
-rise/+head	open	+head	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
+rise/+head	holds	+head	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
 rise/-hor	holds	-hor	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -hor	hidden	
 rise/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -roundsec	hidden	
 rise/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -roundmin	hidden	
 rise/-ep	holds	-ep	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -ep	hidden	
 rise/-dms	holds	-dms	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -fPN -dms	hidden	
-rise/-lim	open	-lim	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -lim	hidden	
-rise/-short	open	-short	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -short	hidden	
+rise/-lim	holds	-lim	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -lim	hidden	
+rise/-short	holds	-short	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -short	hidden	
 rise/-true	holds	-true	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -true	hidden	
 rise/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -noaberr	hidden	
 rise/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180 -n3 -nodefl	hidden	
@@ -647,14 +647,14 @@ metr/-fPl	holds	-fPl	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -fPl	h
 metr/-g	holds	-g	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -g	same:Layout	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -g
 metr/-g;	holds	-g;	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -g;	same:Layout	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -g;
 metr/-head	holds	-head	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -head
-metr/+head	open	+head	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
+metr/+head	holds	+head	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -n2 +head	hidden	
 metr/-hor	holds	-hor	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -hor	hidden	
 metr/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -roundsec	hidden	
 metr/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -roundmin	hidden	
 metr/-ep	holds	-ep	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -ep	hidden	
 metr/-dms	holds	-dms	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -fPN -dms	hidden	
-metr/-lim	open	-lim	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -lim	hidden	
-metr/-short	open	-short	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -short	hidden	
+metr/-lim	holds	-lim	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -lim	hidden	
+metr/-short	holds	-short	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -short	hidden	
 metr/-true	holds	-true	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -true	hidden	
 metr/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -noaberr	hidden	
 metr/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -nodefl	hidden	
@@ -665,7 +665,7 @@ metr/-cob	holds	-cob	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -cob	h
 metr/-speed	holds	-speed	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -speed	hidden	
 metr/-speed3	holds	-speed3	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -speed3	hidden	
 metr/-nospeed	holds	-nospeed	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -nospeed	hidden	
-metr/-at900,30,80,0	open	-at900,30,80,0	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -fPIiHhKk -at900,30,80,0	hidden	
+metr/-at900,30,80,0	holds	-at900,30,80,0	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -fPIiHhKk -at900,30,80,0	hidden	
 metr/-obs60,0.5	holds	-obs60,0.5	-b1.1.2000 -ut12 -metr -p1 -geopos30.5,50.45,180 -n3 -obs60,0.5	hidden	
 metr/-tidacc-20	holds	-tidacc-20	-b1.1.2000 -ut12 -metr -p4 -geopos30.5,50.45,180 -b1.1.1000 -tidacc-20	same	-tidacc-20 -b1.1.1000 -ut12 -metr -p4 -geopos30.5,50.45,180
 hev/-b5.6.2010	holds	-b5.6.2010	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -b5.6.2010	same:Moment	-b5.6.2010 -ut12 -hev1 -p3 -geopos30.5,50.45,180
@@ -691,14 +691,14 @@ hev/-fPl	holds	-fPl	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -fPl	hidden
 hev/-g	holds	-g	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -g	hidden	
 hev/-g;	holds	-g;	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -g;	hidden	
 hev/-head	holds	-head	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -head	same:Layout	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -head
-hev/+head	open	+head	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -n2 +head	hidden	
+hev/+head	holds	+head	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -n2 +head	hidden	
 hev/-hor	holds	-hor	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -hor	hidden	
 hev/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -roundsec	hidden	
 hev/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -roundmin	hidden	
 hev/-ep	holds	-ep	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -ep	hidden	
 hev/-dms	holds	-dms	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -fPN -dms	hidden	
-hev/-lim	open	-lim	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -lim	hidden	
-hev/-short	open	-short	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -short	hidden	
+hev/-lim	holds	-lim	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -lim	hidden	
+hev/-short	holds	-short	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -short	hidden	
 hev/-true	holds	-true	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -true	hidden	
 hev/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -noaberr	hidden	
 hev/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -nodefl	hidden	
@@ -746,14 +746,14 @@ astpos/-fPl	holds	-fPl	-b1.1.2000 -ut12 -astpos100 -fPl	hidden
 astpos/-g	holds	-g	-b1.1.2000 -ut12 -astpos100 -g	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -g
 astpos/-g;	holds	-g;	-b1.1.2000 -ut12 -astpos100 -g;	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -g;
 astpos/-head	holds	-head	-b1.1.2000 -ut12 -astpos100 -head	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -head
-astpos/+head	open	+head	-b1.1.2000 -ut12 -astpos100 -n2 +head	hidden	
+astpos/+head	holds	+head	-b1.1.2000 -ut12 -astpos100 -n2 +head	hidden	
 astpos/-hor	holds	-hor	-b1.1.2000 -ut12 -astpos100 -hor	hidden	
 astpos/-roundsec	holds	-roundsec	-b1.1.2000 -ut12 -astpos100 -roundsec	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -roundsec
 astpos/-roundmin	holds	-roundmin	-b1.1.2000 -ut12 -astpos100 -roundmin	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -roundmin
 astpos/-ep	holds	-ep	-b1.1.2000 -ut12 -astpos100 -ep	same:Layout	-b1.1.2000 -ut12 -astpos100,0.5 -ep
 astpos/-dms	holds	-dms	-b1.1.2000 -ut12 -astpos100 -fPN -dms	hidden	
-astpos/-lim	open	-lim	-b1.1.2000 -ut12 -astpos100 -lim	hidden	
-astpos/-short	open	-short	-b1.1.2000 -ut12 -astpos100 -short	hidden	
+astpos/-lim	holds	-lim	-b1.1.2000 -ut12 -astpos100 -lim	hidden	
+astpos/-short	holds	-short	-b1.1.2000 -ut12 -astpos100 -short	hidden	
 astpos/-true	holds	-true	-b1.1.2000 -ut12 -astpos100 -true	hidden	
 astpos/-noaberr	holds	-noaberr	-b1.1.2000 -ut12 -astpos100 -noaberr	hidden	
 astpos/-nodefl	holds	-nodefl	-b1.1.2000 -ut12 -astpos100 -nodefl	hidden	
