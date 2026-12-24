@@ -6,23 +6,31 @@ plugins {
     id 'com.google.devtools.ksp' version '2.3.16' apply false
 }
 
-def setupRamDiskJunction(String name) {
-    def temp = System.getenv('TEMP')
-    if (temp == null) return
-    def targetDir = new File(new File(temp, "apps"), rootProject.name + "/" + name)
-    if (!targetDir.exists()) {
-        targetDir.mkdirs()
+// `build` may be a link to %TEMP%/apps/<project>/build on a disk that is empty after a restart (made by hand, never needed):
+// then it leads nowhere, and its target is made again. An ordinary folder, or none, is left alone. A ValueSource, because
+// Gradle runs it for each build, also for one it takes from the configuration cache.
+abstract class LinkTarget implements ValueSource<Boolean, Parameters> {
+    interface Parameters extends ValueSourceParameters {
+        Property<File> getLink()
+        Property<String> getTarget()
     }
-    def localDir = new File(rootDir, name)
-    if (!java.nio.file.Files.exists(localDir.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-        providers.exec {
-            commandLine "cmd", "/c", "mklink", "/J", localDir.absolutePath, targetDir.absolutePath
-            ignoreExitValue = true
-        }.result.get()
+
+    Boolean obtain() {
+        def temp = System.getenv('TEMP')
+        def link = parameters.link.get()
+        if (temp != null && !link.exists() && java.nio.file.Files.exists(link.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            new File(temp, parameters.target.get()).mkdirs()
+        }
+        return true
     }
 }
 
-['build', 'build-test'].each { setupRamDiskJunction(it) }
+['build', 'build-test'].each { name ->
+    providers.of(LinkTarget) {
+        parameters.link = new File(rootDir, name)
+        parameters.target = "apps/${rootProject.name}/${name}".toString()
+    }.get()
+}
 
 allprojects {
     layout.buildDirectory = file("${rootDir}/build/${project.name}")
