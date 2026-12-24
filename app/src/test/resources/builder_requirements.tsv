@@ -717,7 +717,7 @@ hev/-annular	holds	-annular	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -an
 hev/-anntot	holds	-anntot	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -anntot	error:BadHeliacalEvent	
 hev/-partial	holds	-partial	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -partial	error:BadHeliacalEvent	
 hev/-penumbral	holds	-penumbral	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -penumbral	error:BadHeliacalEvent	
-hev/-noncentral	open	-noncentral	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -noncentral	said	
+hev/-noncentral	holds	-noncentral	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -noncentral	said	
 hev/-tidacc-20	holds	-tidacc-20	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -b1.1.1000 -tidacc-20	same	-tidacc-20 -b1.1.1000 -ut12 -hev1 -p3 -geopos30.5,50.45,180
 hev/-helflag256	holds	-helflag256	-b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180 -helflag256	same	-helflag256 -b1.1.2000 -ut12 -hev1 -p3 -geopos30.5,50.45,180
 astpos/-b5.6.2010	holds	-b5.6.2010	-b1.1.2000 -ut12 -astpos100 -b5.6.2010	same:Moment	-b5.6.2010 -ut12 -astpos100,0.5
@@ -1058,7 +1058,7 @@ line/-swefixstar2	holds	-swefixstar2	-b1.1.2000 -ut12 -p0 -swefixstar2	kept:Text
 line/-helflag256	holds	-helflag	-b1.1.2000 -ut12 -p0 -helflag256	kept:Text	-helflag256 -b1.1.2000 -ut12 -p0
 line/-clink	holds	-clink	-b1.1.2000 -ut12 -p0 -clink	kept:Text	-clink -b1.1.2000 -ut12 -p0
 line/-hocal	holds	-hocal	-b1.1.2000 -ut12 -p0 -hocal	kept:Text	-hocal -b1.1.2000 -ut12 -p0
-line/-glp	open	-glp	-b1.1.2000 -ut12 -p0 -glp	kept:Text	
+line/-glp	holds	-glp	-b1.1.2000 -ut12 -p0 -glp	kept:Text	-glp -b1.1.2000 -ut12 -p0
 line/-edirE:/ephe	holds	-edir	-b1.1.2000 -ut12 -p0 -edirE:/ephe	kept:Text	-edirE:/ephe -b1.1.2000 -ut12 -p0
 target/-rise/-p0	holds	-rise	-b1.1.2000 -ut12 -rise -geopos30.5,50.45,180 -p0	kept:Event	-b1.1.2000 -ut12 -rise -p0 -geopos30.5,50.45,180
 target/-rise/-p1	holds	-rise	-b1.1.2000 -ut12 -rise -geopos30.5,50.45,180 -p1	kept:Event	-b1.1.2000 -ut12 -rise -p1 -geopos30.5,50.45,180
@@ -1153,8 +1153,8 @@ combo/-solecl -partial -central	holds	-central	-b1.1.2027 -solecl -partial -cent
 combo/-solecl -anntot -noncentral	holds	-noncentral	-b1.1.2027 -solecl -anntot -noncentral	error:CentralityFindsNothing	
 combo/-solecl -total -partial -local -geopos30.5,50.45	holds	-partial	-b1.1.2027 -solecl -total -partial -local -geopos30.5,50.45	kept:Event	-b1.1.2027 -solecl -total -partial -local -geopos30.5,50.45,0
 combo/-solecl -anntot -local -geopos30.5,50.45	holds	-anntot	-b1.1.2027 -solecl -anntot -local -geopos30.5,50.45	error:HybridOfPlace	
-combo/-solecl -total -central -local -geopos30.5,50.45	open	-central	-b1.1.2027 -solecl -total -central -local -geopos30.5,50.45	said	
-combo/-solecl -partial -noncentral -local -geopos30.5,50.45	open	-noncentral	-b1.1.2027 -solecl -partial -noncentral -local -geopos30.5,50.45	said	
+combo/-solecl -total -central -local -geopos30.5,50.45	holds	-central	-b1.1.2027 -solecl -total -central -local -geopos30.5,50.45	said	
+combo/-solecl -partial -noncentral -local -geopos30.5,50.45	holds	-noncentral	-b1.1.2027 -solecl -partial -noncentral -local -geopos30.5,50.45	said	
 combo/-lunecl -total	holds	-total	-b1.1.2027 -lunecl -total	kept:Event	-b1.1.2027 -lunecl -total
 combo/-lunecl -partial	holds	-partial	-b1.1.2027 -lunecl -partial	kept:Event	-b1.1.2027 -lunecl -partial
 combo/-lunecl -penumbral	holds	-penumbral	-b1.1.2027 -lunecl -penumbral	kept:Event	-b1.1.2027 -lunecl -penumbral
@@ -1165,9 +1165,9 @@ combo/-occult -p3 -annular	holds	-annular	-b1.1.2027 -occult -p3 -annular	error:
 combo/-occult -p3 -anntot	holds	-anntot	-b1.1.2027 -occult -p3 -anntot	error:AnnularOccultation	
 combo/-occult -pf -xfRegulus -annular	holds	-annular	-b1.1.2027 -occult -pf -xfRegulus -annular	error:AnnularOccultation	
 combo/-occult -pf -xfRegulus -total	holds	-total	-b1.1.2027 -occult -pf -xfRegulus -total	kept:Event	-b1.1.2027 -occult -pf -total -xfRegulus
-combo/-occult -pf -xfRegulus -partial	open	-partial	-b1.1.2027 -occult -pf -xfRegulus -partial	error	
-combo/-occult -p3 -annular -local -geopos30.5,50.45	open	-annular	-b1.1.2027 -occult -p3 -annular -local -geopos30.5,50.45	said	
-combo/-occult -pf -xfRegulus -annular -local -geopos30.5,50.45	open	-annular	-b1.1.2027 -occult -pf -xfRegulus -annular -local -geopos30.5,50.45	said	
+combo/-occult -pf -xfRegulus -partial	holds	-partial	-b1.1.2027 -occult -pf -xfRegulus -partial	error	
+combo/-occult -p3 -annular -local -geopos30.5,50.45	holds	-annular	-b1.1.2027 -occult -p3 -annular -local -geopos30.5,50.45	said	
+combo/-occult -pf -xfRegulus -annular -local -geopos30.5,50.45	holds	-annular	-b1.1.2027 -occult -pf -xfRegulus -annular -local -geopos30.5,50.45	said	
 combo/-occult -p3 -central	holds	-central	-b1.1.2027 -occult -p3 -central	error:CentralityFindsNothing	
 combo/-occult -p3 -noncentral	holds	-noncentral	-b1.1.2027 -occult -p3 -noncentral	error:CentralityFindsNothing	
 combo/-occult -p3 -total -central	holds	-central	-b1.1.2027 -occult -p3 -total -central	issue:NoEffect	

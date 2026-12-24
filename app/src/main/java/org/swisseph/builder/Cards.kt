@@ -48,7 +48,7 @@ object Cards {
     private val OBSERVER = Regex("""-hel|-bary|-pc\d+""")
     private val ZODIAC = Regex("""-sid.*""")
     private val COLUMNS = Regex("""-f.*""")
-    private val LAYOUT = Regex("""-g.*|[-+]head|-hor|-round(sec|min)|-ep|-dms|-lim|-short""")
+    private val LAYOUT = Regex("""-g(?!lp).*|[-+]head|-hor|-round(sec|min)|-ep|-dms|-lim|-short""")
     private val PRECISION = Regex("""-true|-noaberr|-nodefl|-nonut|-j2000|-icrs|-cob|-speed3?|-nospeed""")
     private val ATMOSPHERE = Regex("""-at.*""")
     private val EYE = Regex("""-obs.*|-opt.*""")
@@ -110,7 +110,7 @@ object Cards {
         Code.BadAyanamsa, Code.SiderealElements, Code.SiderealGates -> Card.Zodiac
         Code.FrameWithSidereal -> Card.Precision
         Code.HinduDisc, Code.BadTarget, Code.BadHeliacalEvent, Code.CentralityFindsNothing,
-        Code.SeveralKinds, Code.HybridOfPlace, Code.AnnularOccultation -> Card.Event
+        Code.SeveralKinds, Code.HybridOfPlace, Code.AnnularOccultation, Code.PartialOfStar -> Card.Event
         Code.DroppedPart, Code.ConflictKept, Code.IllegalOption -> Card.Text
     }
 }

@@ -85,6 +85,8 @@ object Parser {
         var local = false
         var how = false
         var searchFlag = 0
+        /** the option after `-hevN` that made another event of it: they share a variable of `swetest` */
+        var hevChangedBy: String? = null
         var backward = false
         var norefrac = false
         var disccenter = false
@@ -265,8 +267,11 @@ object Parser {
                 a == "-anntot" -> searchFlag = searchFlag or ECL_ANNULAR_TOTAL
                 a == "-partial" -> searchFlag = searchFlag or ECL_PARTIAL
                 a == "-penumbral" -> searchFlag = searchFlag or ECL_PENUMBRAL
-                a == "-noncentral" -> searchFlag = (searchFlag and ECL_CENTRAL.inv()) or ECL_NONCENTRAL
-                a == "-central" -> searchFlag = (searchFlag and ECL_NONCENTRAL.inv()) or ECL_CENTRAL
+                a == "-noncentral" || a == "-central" -> {
+                    val before = searchFlag
+                    searchFlag = if (a == "-central") (searchFlag and ECL_NONCENTRAL.inv()) or ECL_CENTRAL else (searchFlag and ECL_CENTRAL.inv()) or ECL_NONCENTRAL
+                    if (event == Event.Heliacal && searchFlag != before) hevChangedBy = a
+                }
                 a == "-local" -> local = true
                 a == "-rise" -> setEvent(a, Event.Rise)
                 a == "-norefrac" -> norefrac = true
@@ -279,6 +284,7 @@ object Parser {
                     setEvent(a, Event.Heliacal)
                     val s = a.drop(4).removePrefix("[")
                     searchFlag = C.atoi(s)
+                    hevChangedBy = null
                     if ("AV" in a) av = true
                     misreadUnless(Regex("""\d*(AV)?""").matches(s), a, "-hev$searchFlag")
                 }
@@ -519,8 +525,13 @@ object Parser {
                         if (e != Event.Heliacal && searchFlag != 0) issue("-total / -partial / …", Issue.Kind.NoEffect)
                     }
                     if (e == Event.Heliacal && searchFlag !in 0..4) issue("-hev", Issue.Kind.Misread, "event type $searchFlag")
+                    else if (e == Event.Heliacal) hevChangedBy?.let { issue(it, Issue.Kind.Misread, "-hev$searchFlag") }
                     when (e) {
-                        Event.Solar -> Task.SolarEclipse(types, centrality, local, backward)
+                        Event.Solar -> {
+                            val t = Task.SolarEclipse(types, centrality, local, backward)
+                            if (Catalog.centrality(t) != Catalog.CentralityEffect.Idle) t
+                            else t.copy(centrality = null).also { issue(centrality!!.option, Issue.Kind.NoEffect) }
+                        }
                         Event.Lunar -> {
                             if (how && local) conflicts += "-local"
                             Task.LunarEclipse(types, if (how) LunarScope.How else if (local) LunarScope.Local else LunarScope.Global, backward)

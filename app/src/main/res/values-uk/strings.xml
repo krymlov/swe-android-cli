@@ -232,6 +232,7 @@
     <string name="note_SeveralKinds">Кілька видів разом swetest знаходить лише з обраною центральною лінією: оберіть її або один вид</string>
     <string name="note_HybridOfPlace">Гібридних затемнень для місця swetest не дає: оберіть «Повні» або «Кільцеподібні»</string>
     <string name="note_AnnularOccultation">Кільцеподібним буває лише покриття Сонця: оберіть «Повні»</string>
+    <string name="note_PartialOfStar">Зоря — точка, частковим її покриття не буває: оберіть «Повні»</string>
     <string name="note_MonthOverflow">День після 28-го переходить у наступний місяць</string>
     <string name="note_FrameWithSidereal">J2000 чи ICRS із сидеричним зодіаком</string>
     <string name="note_SiderealElements">Сидеричне лише положення: елементи орбіти не змінюються</string>

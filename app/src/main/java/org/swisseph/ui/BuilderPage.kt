@@ -472,6 +472,7 @@ private fun noteText(n: Note): String? {
         Note.Code.SeveralKinds -> R.string.note_SeveralKinds
         Note.Code.HybridOfPlace -> R.string.note_HybridOfPlace
         Note.Code.AnnularOccultation -> R.string.note_AnnularOccultation
+        Note.Code.PartialOfStar -> R.string.note_PartialOfStar
         Note.Code.MonthOverflow -> R.string.note_MonthOverflow
         Note.Code.FrameWithSidereal -> R.string.note_FrameWithSidereal
         Note.Code.SiderealElements -> R.string.note_SiderealElements

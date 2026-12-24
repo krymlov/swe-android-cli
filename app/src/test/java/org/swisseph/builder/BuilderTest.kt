@@ -460,6 +460,15 @@ class BuilderTest {
             assertEquals(line, null, (p.state.task as Task.Occultation).centrality)
             assertTrue(line, Rules.check(p.state).runnable)
         }
+        // a solar eclipse of a place comes with every centrality
+        for (line in listOf("-total -central", "-partial -noncentral", "-total -annular -central")) {
+            val p = Parser.parse("-b1.1.2027 -solecl -local -geopos30,50 $line")
+            assertEquals(line, listOf(Issue.Kind.NoEffect), p.issues.map { it.kind })
+            assertEquals(line, null, (p.state.task as Task.SolarEclipse).centrality)
+        }
+        val global = state("-b1.1.2027 -solecl -total -central")
+        val ofPlace = Rules.check(global.copy(task = (global.task as Task.SolarEclipse).copy(local = true), place = Place(30.0, 50.0)))
+        assertEquals("-b1.1.2027 -solecl -total -local -geopos30,50,0", Writer.write(ofPlace.state).joinToString(" "))
         // the chip "Total" settles it: the key goes with the next line
         val fixed = Rules.check(state("-b1.1.2027 -occult -p3 -central").let { it.copy(task = (it.task as Task.Occultation).copy(types = setOf(EclipseType.Total))) })
         assertTrue(fixed.runnable)
@@ -477,6 +486,7 @@ class BuilderTest {
             Note.Code.SeveralKinds to listOf("-solecl -total -annular", "-solecl -total -partial", "-solecl -total -annular -anntot -partial", "-solecl -total -penumbral"),
             Note.Code.HybridOfPlace to listOf("-solecl -anntot $place", "-solecl -anntot -central $place"),
             Note.Code.AnnularOccultation to listOf("-occult -p3 -annular", "-occult -pf -xfRegulus -annular", "-occult -pf -xfRegulus -annular -anntot", "-occult -p3 -anntot", "-occult -p3 -annular -central"),
+            Note.Code.PartialOfStar to listOf("-occult -pf -xfRegulus -partial", "-occult -pf -xfRegulus -partial -annular", "-occult -pf -xfRegulus -partial -noncentral", "-occult -pf -xfRegulus -partial $place"),
         )) for (line in lines) {
             assertEquals(line, listOf(code), errors(line))
             assertEquals(Card.Event, Cards.of(code))
@@ -484,8 +494,22 @@ class BuilderTest {
         for (line in listOf(
             "-solecl", "-solecl -total", "-solecl -annular", "-solecl -anntot", "-solecl -partial", "-solecl -penumbral",
             "-solecl -total -annular -central", "-solecl -total -partial -noncentral", "-solecl -total -annular $place", "-solecl -total -anntot $place",
-            "-lunecl -total -partial", "-occult -p3 -total -annular", "-occult -p3 -annular $place", "-occult -p3 -annular -anntot", "-occult -p0 -annular",
+            "-lunecl -total -partial", "-occult -p3 -total -annular", "-occult -p3 -annular $place", "-occult -p3 -annular -anntot", "-occult -p0 -annular", "-occult -pf -xfRegulus -total -partial", "-occult -pf -xfRegulus -annular $place",
         )) assertEquals(line, emptyList<Note.Code>(), errors(line))
+        // it runs, and gives every kind
+        fun warned(line: String) = Rules.check(state("-b1.1.2027 $line")).notes.any { it.level == Note.Level.Warning && it.code == Note.Code.AnnularOccultation }
+        for (line in listOf("-occult -p3 -annular $place", "-occult -pf -xfRegulus -annular -anntot $place")) assertTrue(line, warned(line))
+        for (line in listOf("-occult -p3 -total -annular $place", "-occult -p0 -annular $place", "-occult -p3 $place")) assertFalse(line, warned(line))
+    }
+
+    /** they share a variable of `swetest`: the key of the eclipses makes another heliacal event */
+    @Test
+    fun theCentralityChangesTheHeliacalEvent() {
+        for ((line, read) in listOf("-hev1 -noncentral" to 2, "-hev3 -central" to 1, "-hev2 -central" to 1, "-hev1 -central" to null, "-noncentral -hev1" to null)) {
+            val p = Parser.parse("-b1.1.2000 -p3 -geopos30,50 $line")
+            assertEquals(line, listOfNotNull(read?.let { "-hev$it" }), p.issues.filter { it.kind == Issue.Kind.Misread }.map { it.note })
+            assertEquals(line, read ?: 1, (p.state.task as Task.Heliacal).event)
+        }
     }
 
     /** 24.12.2026: `v` and `V` print the gates of Human Design; swetest takes them from the sidereal longitude after `-sid` */

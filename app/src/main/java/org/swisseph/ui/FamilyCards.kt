@@ -217,11 +217,14 @@ fun EventCard(s: CommandState, vm: CliViewModel) {
     when (val t = s.task) {
         is Task.SolarEclipse -> {
             types(listOf(EclipseType.Total, EclipseType.Annular, EclipseType.AnnularTotal, EclipseType.Partial), t.types) { x, n -> (x as Task.SolarEclipse).copy(types = n) }
-            Label(stringResource(R.string.ev_centrality))
-            Choice(
-                listOf(null to stringResource(R.string.ev_any), Centrality.Central to stringResource(R.string.central), Centrality.NonCentral to stringResource(R.string.noncentral)),
-                t.centrality,
-            ) { c -> set { (it as Task.SolarEclipse).copy(centrality = c) } }
+            // for a place it selects nothing; one that is left there without a kind is an error, and can be taken back
+            if (!t.local || t.centrality != null) {
+                Label(stringResource(R.string.ev_centrality))
+                Choice(
+                    listOf(null to stringResource(R.string.ev_any), Centrality.Central to stringResource(R.string.central), Centrality.NonCentral to stringResource(R.string.noncentral)),
+                    t.centrality,
+                ) { c -> set { (it as Task.SolarEclipse).copy(centrality = c) } }
+            }
             Toggle(stringResource(R.string.ev_local), t.local) { b -> set { (it as Task.SolarEclipse).copy(local = b) } }
             Toggle(stringResource(R.string.ev_backward), t.backward) { b -> set { (it as Task.SolarEclipse).copy(backward = b) } }
         }

@@ -20,7 +20,7 @@ data class Note(val level: Level, val code: Code, val detail: String = "") {
         // Error
         NoDate, BadDate, NeedsPlace, BadHouseSystem, BadHouseMethod, BadAyanamsa, BadBody, NoBodies, NeedsNumber, BadTarget,
         FractionalStep, BadCount, IllegalOption, NeedsFile, BadHeliacalEvent, LatOfLocalEclipse, CenterWithoutMoshier, CentralityFindsNothing,
-        SeveralKinds, HybridOfPlace, AnnularOccultation,
+        SeveralKinds, HybridOfPlace, AnnularOccultation, PartialOfStar,
     }
 }
 
@@ -106,9 +106,14 @@ object Rules {
         }
 
         // left over after a kind was chosen
-        if (task is Task.Occultation && Catalog.centrality(task) == Catalog.CentralityEffect.Idle) {
-            notes += Note(Note.Level.Auto, Note.Code.DroppedPart, task.centrality!!.option)
-            s = s.copy(task = task.copy(centrality = null))
+        if (Catalog.centrality(task) == Catalog.CentralityEffect.Idle) {
+            val (option, without) = when (task) {
+                is Task.Occultation -> task.centrality to task.copy(centrality = null)
+                is Task.SolarEclipse -> task.centrality to task.copy(centrality = null)
+                else -> null to task
+            }
+            notes += Note(Note.Level.Auto, Note.Code.DroppedPart, option!!.option)
+            s = s.copy(task = without)
         }
 
         // the numbers behind s v f z matter only when their letter is asked for
@@ -273,6 +278,8 @@ object Rules {
             val c = (task as? Task.SolarEclipse)?.centrality ?: (task as? Task.Occultation)?.centrality
             error(Note.Code.CentralityFindsNothing, c!!.option)
         } else kindsFindNothing(task)?.let { error(it) }
+        // `-local` takes the annular kinds away, and no kind is every kind
+        if (task is Task.Occultation && task.local && task.target != Catalog.SUN && onlyAnnular(task.types)) warn(Note.Code.AnnularOccultation)
         Catalog.target(task)?.let { t ->
             val ok = Catalog.hasNumber(t) || t == 'f' || t == 's'
             // the Earth rises and sets at the start of the search, and `-pc` is no target but a center
@@ -314,12 +321,18 @@ object Rules {
             else -> Note.Code.SeveralKinds.takeIf { task.types.size > 1 && task.centrality == null }
         }
         // "annular occulation do not exist"; for a planet both annular kinds together count as none, that is any
-        is Task.Occultation -> Note.Code.AnnularOccultation.takeIf {
-            !task.local && task.target != Catalog.SUN && (task.types != Catalog.ANNULAR_KINDS || task.target == 'f') &&
-                (task.types - EclipseType.Penumbral).let { it.isNotEmpty() && Catalog.ANNULAR_KINDS.containsAll(it) }
+        is Task.Occultation -> when {
+            onlyAnnular(task.types) -> Note.Code.AnnularOccultation.takeIf {
+                !task.local && task.target != Catalog.SUN && (task.types != Catalog.ANNULAR_KINDS || task.target == 'f')
+            }
+            // a point is hidden or not, for a place too
+            else -> Note.Code.PartialOfStar.takeIf { task.target == 'f' && EclipseType.Partial in task.types && EclipseType.Total !in task.types }
         }
         else -> null
     }
+
+    private fun onlyAnnular(types: Set<EclipseType>) =
+        (types - EclipseType.Penumbral).let { it.isNotEmpty() && Catalog.ANNULAR_KINDS.containsAll(it) }
 
     private fun bodies(bodies: String, s: CommandState, notes: MutableList<Note>) {
         val bad = bodies.filter { !Catalog.isLetter(it) }

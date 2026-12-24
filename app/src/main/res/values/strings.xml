@@ -240,6 +240,7 @@
     <string name="note_SeveralKinds">swetest finds several kinds together only with the central line chosen: choose it, or one kind</string>
     <string name="note_HybridOfPlace">swetest gives no hybrid eclipses of a place: choose “Total” or “Annular”</string>
     <string name="note_AnnularOccultation">Only the Sun has annular occultations: choose “Total”</string>
+    <string name="note_PartialOfStar">A star is a point and has no partial occultations: choose “Total”</string>
     <string name="note_MonthOverflow">A day past the 28th runs over into the next month</string>
     <string name="note_FrameWithSidereal">J2000 or ICRS with a sidereal zodiac</string>
     <string name="note_SiderealElements">Only the position is sidereal: the elements of the orbit stay as they are</string>
