@@ -381,6 +381,21 @@ class CliUiTest {
         shows("annular solar| 6.02.2027|  18: 1:38.4|")
     }
 
+    /** 24.12.2026: the local time of -ay brings its place, and the card to change it; with UT both go */
+    @Test
+    fun anAyanamsaIsGivenInLocalTime() {
+        type("-b1.1.2000 -ut12 -ay1")
+        openCard(R.string.card_moment)
+        pressForLine(hasText("LMT"))
+        effectiveShows("-b1.1.2000 -lmt12 -geopos")
+        openCard(R.string.card_place)
+        type("-b1.1.2000 -lmt12 -geopos30,50,0 -ay1")
+        run()
+        shows("UT:  2451544.916666667")
+        type("-b1.1.2000 -ut12 -geopos30,50,0 -ay1")
+        rule.onNodeWithText(text(R.string.card_place)).assertDoesNotExist()
+    }
+
     /** 23.12.2026: Chiron as the second body, Hades from the list of all; for -dh a body that has a heliocentric place */
     @Test
     fun theSecondBodyIsAnyBody() {
