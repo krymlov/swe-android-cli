@@ -53,7 +53,7 @@ class StorageTest {
         assertEquals(Engine.byName(null), Settings(Store(flow { emit(emptyPreferences()) })) { told += it }.engine.first())
     }
 
-    /** 23.12.2026 (author): the three switches of the presets are kept; all are on until one is turned off */
+    /** 23.12.2026 (author): the switches of the presets are kept; 26.12.2026: at first only the system ones are shown, none is put away */
     @Test
     fun theSwitchesOfThePresetsAreKept() = runBlocking {
         class Store(override val data: MutableStateFlow<Preferences>) : DataStore<Preferences> {
@@ -61,9 +61,9 @@ class StorageTest {
         }
         val store = Store(MutableStateFlow(emptyPreferences()))
         fun settings() = Settings(store) { throw it }
-        assertEquals(ShownPresets(true, true, true), settings().shownPresets.first())
+        assertEquals(ShownPresets(tropical = false, sidereal = false, system = true, hidden = false, away = emptySet()), settings().shownPresets.first())
         settings().setEngine(Engine.Moshier)
-        for (shown in listOf(ShownPresets(tropical = false), ShownPresets(sidereal = false), ShownPresets(system = false), ShownPresets())) {
+        for (shown in listOf(ShownPresets(tropical = true), ShownPresets(sidereal = true), ShownPresets(system = false), ShownPresets(hidden = true, away = setOf("chart_now", "spica")), ShownPresets())) {
             settings().setShownPresets(shown)
             assertEquals(shown, settings().shownPresets.first())
         }

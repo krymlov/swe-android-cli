@@ -1,6 +1,8 @@
 package org.swisseph
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Resources
 import android.util.Log
 import java.io.File
 import java.io.IOException
@@ -35,6 +37,20 @@ sealed interface EpheState {
 
 /** What lives as long as the process: the `swetest` thread, the ephemeris files, the settings. */
 class CliApplication : Application() {
+    /** the texts the app itself takes, in the language chosen for it; before Android 13 only, later the system does it */
+    private var inLanguage: Context? = null
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        languageChanged()
+    }
+
+    internal fun languageChanged() {
+        inLanguage = AppLanguage.override(baseContext)?.let(baseContext::createConfigurationContext)
+    }
+
+    override fun getResources(): Resources = inLanguage?.resources ?: super.getResources()
+
     val runner: SwetestRunner by lazy { InProcessSwetestRunner() }
     val settings by lazy { Settings(this) }
     val db by lazy { MemoryDb.open(this) }

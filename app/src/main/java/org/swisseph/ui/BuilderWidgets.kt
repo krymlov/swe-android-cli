@@ -208,12 +208,13 @@ fun BuilderCard(
                 .focusRequester(header)
                 .clickable(interaction, null, role = Role.Button, onClick = onToggle)
                 .semantics { stateDescription = unfolded }
+                .heightIn(min = 48.dp)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                Text(
+                if (summary.isNotEmpty()) Text(
                     summary,
                     color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,

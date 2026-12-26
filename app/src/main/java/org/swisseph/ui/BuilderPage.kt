@@ -240,7 +240,8 @@ private fun OneCard(
         Card.Atmosphere -> atmosphereSummary(s)
         Card.Eye -> eyeSummary(s)
         Card.Ephemeris -> stringResource(used(s, engine).label())
-        Card.Text -> if (s.task == Task.Raw) stringResource(R.string.task_raw) else taskSummary(s.task)
+        // 26.12.2026 (author): the task is in its own card; here only that the line cannot be taken apart
+        Card.Text -> if (s.task == Task.Raw) stringResource(R.string.task_raw) else ""
     }
     val default = CommandState()
     val reset: (() -> Unit)? = when (card) {
@@ -351,6 +352,13 @@ private fun TextCard(s: CommandState, vm: CliViewModel, issues: List<Issue>, onR
             }
             OutlinedButton(onClick = { saving = true }, Modifier.testTag("save_preset")) {
                 Text(stringResource(R.string.save_preset_as))
+            }
+            // 26.12.2026 (author): one that comes with the app can be put away; the menu shows those too
+            activePreset.key?.let { key ->
+                val away = key in vm.hiddenPresets
+                OutlinedButton(onClick = { vm.hide(key, !away) }, Modifier.testTag("hide_preset")) {
+                    Text(stringResource(if (away) R.string.act_unhide else R.string.act_hide))
+                }
             }
             // a built-in preset is made anew each day: only the user's own can be deleted
             if (activePreset.id != null) OutlinedButton(
@@ -564,14 +572,13 @@ private fun CommandPanel(
     val more = if (all.size > 1) " · " + stringResource(R.string.panel_more, all.size - 1) else ""
     val said = first?.let { it.spoken() + more }
     val status: @Composable (Modifier) -> Unit = { modifier ->
+        val ready = stringResource(R.string.panel_ready)
         Text(
-            when {
-                first == null -> stringResource(R.string.panel_ready)
-                else -> first.text + more
-            },
+            // 26.12.2026 (author): nothing to see while all is well; a screen reader still says when a remark has gone
+            if (first == null) "" else first.text + more,
             modifier.testTag("status").semantics {
                 liveRegion = LiveRegionMode.Polite
-                if (said != null) contentDescription = said
+                contentDescription = said ?: ready
             },
             color = when {
                 first == null -> colors.onSurfaceVariant
@@ -611,6 +618,9 @@ private fun CommandPanel(
 @Composable
 private fun PresetBanner(vm: CliViewModel, modifier: Modifier = Modifier) {
     val preset = vm.activePreset ?: return
+    val mine by vm.commands.collectAsStateWithLifecycle()
+    val own = preset.id?.let { id -> mine.find { it.id == id } }
+    var renaming by remember { mutableStateOf(false) }
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -623,9 +633,17 @@ private fun PresetBanner(vm: CliViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
+            // 26.12.2026: what "⋮" of its tile had
+            if (own != null) MoreMenu(preset.name, ownPresetActions(vm, own, mine) { renaming = true })
             IconButton(onClick = vm::clearActivePreset) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.act_leave_preset), Modifier.size(20.dp))
             }
         }
     }
+    if (renaming && own != null) ValueDialog(
+        stringResource(R.string.act_rename), own.name, null,
+        read = { it.trim().takeIf { t -> t.isNotEmpty() } },
+        onDone = { name -> vm.rename(own, name); renaming = false },
+        onDismiss = { renaming = false },
+    )
 }

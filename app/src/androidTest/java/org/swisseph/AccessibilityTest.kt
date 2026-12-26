@@ -36,6 +36,7 @@ import org.junit.Test
 import org.swisseph.builder.Card
 import org.swisseph.builder.Cards
 import org.swisseph.builder.Parser
+import org.swisseph.ui.ActivePreset
 import org.swisseph.ui.CliViewModel
 import swisseph.R
 
@@ -44,7 +45,10 @@ import swisseph.R
  * the engine of Google's Accessibility Scanner. All findings are collected and reported at once.
  */
 class AccessibilityTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val shown = ShownPresetsRule(ShownPresetsRule.ALL.copy(hidden = true, away = setOf("chart_now")))
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val found = sortedSetOf<String>()
@@ -117,7 +121,10 @@ class AccessibilityTest {
 
     @Test
     fun everyCardOfTheBuilder() {
+        // with the banner of a preset and its buttons; the line is changed: "Reset" is not grey then, and a grey one needs no contrast
+        rule.runOnUiThread { vm.presetsForNow().first().let { vm.open(it.line, ActivePreset(null, "Preset", it.line, null, it.preset.key)); vm.edit(it.line + " -head") } }
         section(R.string.section_builder)
+        check("a preset in the builder")
         listOf(
             "-b1.1.2000 -ut12 -p0 -geopos30.52,50.45,180 -sid1 -n5 -s1",
             "-b1.1.2027 -rise -p0 -n7 -geopos30.52,50.45,180",
@@ -142,6 +149,10 @@ class AccessibilityTest {
         fun menu() = rule.onNodeWithContentDescription(text(R.string.action_menu)).performClick()
         menu()
         check("menu")
+        rule.onNodeWithText(text(R.string.language)).performClick()
+        check("language dialog")
+        rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
+        menu()
         rule.onNodeWithText(text(R.string.screen_files)).performClick()
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("files").fetchSemanticsNodes().isNotEmpty() }
         check("files")

@@ -36,6 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.runBlocking
 import java.time.ZoneId
 import java.time.ZoneOffset
+import org.swisseph.AppLanguage
 import org.swisseph.CliApplication
 import org.swisseph.builder.Card
 import org.swisseph.builder.Catalog
@@ -141,7 +142,7 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         private set
 
     /**
-     * The three switches of the menu, kept after the app is closed (23.12.2026, author). Read before the first drawing: hidden
+     * The switches of the menu and the presets put away, kept after the app is closed (23.12.2026, author). Read before the first drawing: hidden
      * tiles would flash, and the focus of a remote would land on one. It is a small file; a slow storage does not hold the app.
      */
     private var shownPresets by mutableStateOf(
@@ -157,6 +158,14 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     fun toggleShowTropicalPresets() = show(shownPresets.copy(tropical = !shownPresets.tropical))
     fun toggleShowSiderealPresets() = show(shownPresets.copy(sidereal = !shownPresets.sidereal))
     fun toggleShowSystemPresets() = show(shownPresets.copy(system = !shownPresets.system))
+
+    /** 26.12.2026 (author): not everyone wants to see all that comes with the app */
+    val showHiddenPresets get() = shownPresets.hidden
+    fun toggleShowHiddenPresets() = show(shownPresets.copy(hidden = !shownPresets.hidden))
+
+    /** the keys of the built-in presets put away */
+    val hiddenPresets: Set<String> get() = shownPresets.away
+    fun hide(key: String, away: Boolean) = show(shownPresets.copy(away = if (away) shownPresets.away + key else shownPresets.away - key))
 
     private fun show(shown: ShownPresets) {
         shownPresets = shown
@@ -229,9 +238,9 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
         saved[ACTIVE_PRESET_KEY] = preset?.key
     }
 
-    /** the place of the built-in presets: by the language and the country of the device (holidates-regions) */
+    /** the place of the built-in presets: by the language and the country of the device (holidates-regions), not by the language chosen for the app */
     val region: RegionPlace
-        get() = java.util.Locale.getDefault().let { regionOf(it.language, it.country) }
+        get() = AppLanguage.ofDevice(app).let { regionOf(it.language, it.country) }
 
     /** the clock of the built-in presets; a test sets its own */
     internal var now: () -> java.time.ZonedDateTime = java.time.ZonedDateTime::now
@@ -327,7 +336,12 @@ class CliViewModel(application: Application, private val saved: SavedStateHandle
     }
 
     fun pin(command: CommandRow) = remembering { update(command.copy(pinned = !command.pinned)) }
-    fun rename(command: CommandRow, name: String) = remembering { update(command.copy(name = name.trim().ifEmpty { command.name })) }
+    fun rename(command: CommandRow, name: String) {
+        val new = name.trim().ifEmpty { command.name }
+        // it may be the one in the builder, whose banner has the name
+        activePreset?.takeIf { it.id == command.id }?.let { updateActivePreset(it.copy(name = new)) }
+        remembering { update(command.copy(name = new)) }
+    }
     fun resize(command: CommandRow) = remembering { update(command.copy(size = if (command.size == 1) 2 else 1)) }
     fun forget(command: CommandRow) = remembering { deleteCommand(command.id) }
 

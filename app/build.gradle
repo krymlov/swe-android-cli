@@ -45,6 +45,13 @@ android {
         compose = true
     }
 
+    bundle {
+        // the language is chosen in the app: a phone needs all of them, not only its own
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         // an error stops the build, that of a release too; warnings are shown and stop nothing
         abortOnError true

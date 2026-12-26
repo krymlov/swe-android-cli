@@ -2,7 +2,7 @@
 <resources>
     <!-- under the icon of the launcher; app_title is the heading inside the app -->
     <string name="app_name" translatable="false">SwissEph CLI</string>
-    <string name="app_title" translatable="false">Swiss Ephemeris CLI</string>
+    <string name="app_title" translatable="false">SwE CLI</string>
     <string name="section_presets">Presets</string>
     <string name="section_builder">Builder</string>
     <string name="section_output">Output</string>
@@ -660,6 +660,13 @@
     <string name="preset_toggle_tropical">Show tropical presets</string>
     <string name="preset_toggle_sidereal">Show sidereal presets</string>
     <string name="preset_toggle_system">Show system presets</string>
+    <string name="act_hide">Hide</string>
+    <string name="act_unhide">Show again</string>
+    <string name="preset_hidden">hidden</string>
+    <string name="preset_toggle_hidden">Show hidden presets</string>
+    <string name="presets_none">No presets are shown. The menu ⋮ says which ones to show.</string>
+    <string name="language">Language</string>
+    <string name="language_system">As on the device</string>
     <string name="aspect_sextile">sextile (60°)</string>
     <string name="aspect_square">square (90°)</string>
     <string name="aspect_trine">trine (120°)</string>

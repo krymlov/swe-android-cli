@@ -649,6 +649,13 @@
     <string name="preset_toggle_tropical">Показати тропічні пресети</string>
     <string name="preset_toggle_sidereal">Показати сидеричні пресети</string>
     <string name="preset_toggle_system">Показати системні пресети</string>
+    <string name="act_hide">Приховати</string>
+    <string name="act_unhide">Показувати знову</string>
+    <string name="preset_hidden">приховано</string>
+    <string name="preset_toggle_hidden">Показати приховані пресети</string>
+    <string name="presets_none">Жодного пресета не показано. Які показувати — у меню ⋮.</string>
+    <string name="language">Мова (Language)</string>
+    <string name="language_system">Як на пристрої</string>
     <string name="aspect_sextile">секстиль (60°)</string>
     <string name="aspect_square">квадратура (90°)</string>
     <string name="aspect_trine">тригон (120°)</string>

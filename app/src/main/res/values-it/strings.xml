@@ -651,6 +651,13 @@
     <string name="preset_toggle_tropical">Mostra i preset tropicali</string>
     <string name="preset_toggle_sidereal">Mostra i preset siderali</string>
     <string name="preset_toggle_system">Mostra i preset di sistema</string>
+    <string name="act_hide">Nascondi</string>
+    <string name="act_unhide">Mostra di nuovo</string>
+    <string name="preset_hidden">nascosto</string>
+    <string name="preset_toggle_hidden">Mostra i preset nascosti</string>
+    <string name="presets_none">Nessun preset visualizzato. Scegli quali nel menu ⋮.</string>
+    <string name="language">Lingua (Language)</string>
+    <string name="language_system">Come sul dispositivo</string>
     <string name="aspect_sextile">sestile (60°)</string>
     <string name="aspect_square">quadrato (90°)</string>
     <string name="aspect_trine">trigono (120°)</string>

@@ -651,6 +651,13 @@
     <string name="preset_toggle_tropical">Tropische Presets anzeigen</string>
     <string name="preset_toggle_sidereal">Siderische Presets anzeigen</string>
     <string name="preset_toggle_system">System-Presets anzeigen</string>
+    <string name="act_hide">Ausblenden</string>
+    <string name="act_unhide">Wieder anzeigen</string>
+    <string name="preset_hidden">ausgeblendet</string>
+    <string name="preset_toggle_hidden">Ausgeblendete Presets anzeigen</string>
+    <string name="presets_none">Es werden keine Presets angezeigt. Im Menü ⋮ wählen Sie, welche.</string>
+    <string name="language">Sprache (Language)</string>
+    <string name="language_system">Wie auf dem Gerät</string>
     <string name="aspect_sextile">Sextil (60°)</string>
     <string name="aspect_square">Quadrat (90°)</string>
     <string name="aspect_trine">Trigon (120°)</string>

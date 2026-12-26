@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -87,7 +89,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import org.swisseph.builder.Parser
 import org.swisseph.builder.TimeScale
@@ -123,7 +127,7 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
     // first tile it saw there and hide the tiles of the user's own above it
     // once for each change of the tiles, and without reading the position for the composition: asked at every drawing of the page,
     // the scroll drew the page again, without end (23.12.2026)
-    remember(mine, vm.showTropicalPresets, vm.showSiderealPresets, vm.showSystemPresets) {
+    remember(mine, vm.showTropicalPresets, vm.showSiderealPresets, vm.showSystemPresets, vm.showHiddenPresets, vm.hiddenPresets) {
         Snapshot.withoutReadObservation {
             if (grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset == 0) grid.requestScrollToItem(0)
         }
@@ -200,18 +204,8 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     focus = if (index == 0) firstFocus else null,
                     showLine = false,
                     showEditIcon = false,
-                    menu = listOfNotNull(
-                        stringResource(R.string.action_edit) to { onEdit(c.line, preset) },
-                        stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
-                        // stage 7: the order by menu, so that a remote can change it too
-                        (stringResource(R.string.act_earlier) to { vm.move(c, -1) })
-                            .takeIf { index > 0 && mine[index - 1].pinned == c.pinned },
-                        (stringResource(R.string.act_later) to { vm.move(c, 1) })
-                            .takeIf { index < mine.size - 1 && mine[index + 1].pinned == c.pinned },
-                        stringResource(R.string.act_rename) to { renaming = c },
-                        stringResource(if (c.size == 1) R.string.act_wider else R.string.act_narrower) to { vm.resize(c) },
-                        stringResource(R.string.act_delete) to { vm.forget(c) },
-                    ),
+                    // 26.12.2026 (author): no "⋮" on a tile; the same is in the banner of the builder, and here for a screen reader
+                    spoken = ownPresetActions(vm, c, mine) { renaming = c } + (stringResource(R.string.act_delete) to { vm.forget(c) }),
                     handle = handle,
                 )
                 }
@@ -220,7 +214,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             val left = mineRowRest(mine.map { it.size }, columns)
             if (left > 0) item(span = { GridItemSpan(left) }, key = "mine_rest") { Spacer(Modifier) }
             // 21.12.2026 (author): on the left only the tropical presets, on the right only the sidereal ones
-            val allMade = vm.presetsForNow()
+            // 26.12.2026 (author): without those put away, unless the menu asks for them too
+            val away = vm.hiddenPresets
+            val allMade = vm.presetsForNow().filter { vm.showHiddenPresets || it.preset.key !in away }
             // 23.12.2026 (author): the checks have a switch, and so a section, of their own below the two zodiacs
             val (allChecks, ofZodiacs) = allMade.partition { it.preset.set == PresetSet.Checks }
             val checks = if (vm.showSystemPresets) allChecks else emptyList()
@@ -237,17 +233,22 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     what(line, ActivePreset(null, title, line, m.preset.change, m.preset.key))
                 }
                 val open = { press(onEdit) }
+                val hidden = m.preset.key in away
                 CommandCard(
                     title = title,
                     line = m.line,
                     // a check has a place of its own
-                    note = place.takeIf { m.preset.source == null && ("-geopos" in m.line || "-house" in m.line) },
+                    note = listOfNotNull(
+                        stringResource(R.string.preset_hidden).takeIf { hidden },
+                        place.takeIf { m.preset.source == null && ("-geopos" in m.line || "-house" in m.line) },
+                    ).joinToString(" · "),
                     onRun = { press(onRun) },
                     onEdit = open,
                     focus = if (mine.isEmpty() && m === first) firstFocus else null,
-                    menu = listOf(stringResource(R.string.action_edit) to open),
                     showLine = false,
                     showEditIcon = false,
+                    faded = hidden,
+                    spoken = listOf(stringResource(if (hidden) R.string.act_unhide else R.string.act_hide) to { vm.hide(m.preset.key, !hidden) }),
                 )
             }
             val showBoth = vm.showTropicalPresets && vm.showSiderealPresets
@@ -285,6 +286,9 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     }
                 }
             }
+            if (mine.isEmpty() && made.isEmpty() && checks.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "none") { Empty(stringResource(R.string.presets_none)) }
+            }
             if (checks.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "label_system") { Label(stringResource(R.string.presets_system), heading = true) }
                 items(checks, key = { "system_${it.preset.key}" }) { tile(it) }
@@ -299,6 +303,25 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
             onDismiss = { renaming = null },
         )
     }
+}
+
+/**
+ * What can be done with a preset of the user's own besides running, editing and deleting it: "⋮" of the banner in the builder,
+ * and the actions of its tile for a screen reader. Stage 7: the order too, so that a remote can change it.
+ *
+ * @param mine all of them in the order of the page
+ */
+@Composable
+fun ownPresetActions(vm: CliViewModel, c: CommandRow, mine: List<CommandRow>, onRename: () -> Unit): List<Pair<String, () -> Unit>> {
+    val index = mine.indexOfFirst { it.id == c.id }
+    fun beside(by: Int) = index >= 0 && mine.getOrNull(index + by)?.pinned == c.pinned
+    return listOfNotNull(
+        stringResource(if (c.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(c) },
+        (stringResource(R.string.act_earlier) to { vm.move(c, -1) }).takeIf { beside(-1) },
+        (stringResource(R.string.act_later) to { vm.move(c, 1) }).takeIf { beside(1) },
+        stringResource(R.string.act_rename) to onRename,
+        stringResource(if (c.size == 1) R.string.act_wider else R.string.act_narrower) to { vm.resize(c) },
+    )
 }
 
 /** the cells left free in the last line of tiles of [sizes] columns each in a grid of [columns]; 0 if it is full */
@@ -480,7 +503,12 @@ fun MoreMenu(title: String, menu: List<Pair<String, () -> Unit>>) {
     }
 }
 
-/** A tap runs the line; a long press, the pencil or the menu opens it in the builder. */
+/**
+ * A tap runs the line; a long press or the pencil opens it in the builder.
+ *
+ * @param faded a preset put away, shown because the menu asks for them
+ * @param spoken actions a screen reader offers, with nothing to see
+ */
 @Composable
 private fun CommandCard(
     title: String,
@@ -493,13 +521,15 @@ private fun CommandCard(
     showLine: Boolean = true,
     showEditIcon: Boolean = true,
     handle: (@Composable () -> Unit)? = null,
+    faded: Boolean = false,
+    spoken: List<Pair<String, () -> Unit>> = emptyList(),
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MaterialTheme.colorScheme
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = if (faded) colors.background else colors.surfaceContainerHigh),
         // a shadow alone cannot be seen from three metres
         border = if (focused) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant),
     ) {
@@ -519,10 +549,13 @@ private fun CommandCard(
                             onLongClick = onEdit,
                             onClick = onRun,
                         )
-                        .padding(start = if (handle != null) 2.dp else 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                        .semantics { customActions = spoken.map { (label, action) -> CustomAccessibilityAction(label) { action(); true } } }
+                        // as high as with the buttons it had beside it: the whole tile is what a finger presses
+                        .heightIn(min = 48.dp)
+                        .padding(start = if (handle != null) 2.dp else 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Text(title, color = if (faded) colors.onSurfaceVariant else Color.Unspecified, style = MaterialTheme.typography.titleSmall)
                     if (!note.isNullOrEmpty()) {
                         Text(
                             note,
@@ -539,7 +572,6 @@ private fun CommandCard(
                     }
                 }
                 MoreMenu(title, menu)
-                Spacer(Modifier.width(4.dp))
             }
         } else {
             Column(

@@ -1,12 +1,16 @@
 package org.swisseph
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.onLast
 import org.swisseph.ui.BODY_LETTERS
 import org.swisseph.ui.CliViewModel
 import org.swisseph.data.CommandRow
 import org.swisseph.data.RunRow
-import org.swisseph.data.ShownPresets
 import androidx.lifecycle.SavedStateHandle
 import org.swisseph.ui.ActivePreset
 import androidx.lifecycle.ViewModelProvider
@@ -61,7 +65,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -69,7 +72,10 @@ import swisseph.R
 
 /** The sections on a phone or a tablet: needs a window narrower than 840 dp or wider, both work. */
 class CliUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val shown = ShownPresetsRule()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     private fun text(id: Int) = rule.activity.getString(id)
@@ -79,10 +85,6 @@ class CliUiTest {
     /** stage 6: the database lives longer than a test; each test starts with nothing remembered */
     @Before
     fun forget() = runBlocking(Dispatchers.IO) { app.db.clearAllTables() }
-
-    /** the switches of the presets are kept too: a failed test must not hide tiles from the next one */
-    @After
-    fun showAllPresets() = runBlocking(Dispatchers.IO) { app.settings.setShownPresets(ShownPresets()) }
 
     private fun isShown(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
@@ -228,8 +230,7 @@ class CliUiTest {
         rule.onNodeWithText(text(R.string.section_presets)).performClick()
         rule.waitUntil(5_000) { isShown(title) }
         rule.runOnUiThread { vm.now = { ZonedDateTime.of(2031, 5, 8, 21, 40, 0, 0, ZoneOffset.UTC) } }
-        rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.act_more, title)).onFirst().performClick()
-        rule.onNodeWithText(text(R.string.action_edit)).performClick()
+        rule.onNodeWithText(title).performTouchInput { longClick() }
         rule.waitUntil(5_000) { "-b8.5.2031 -ut21:40 " in vm.draft }
         assertEquals(vm.draft, vm.activePreset?.originalLine)
     }
@@ -249,13 +250,14 @@ class CliUiTest {
         rule.waitUntil(10_000) { summary() == 0 }
     }
 
-    /** 21.12.2026 (author): a tile has no pencil; its menu opens the preset in the builder, under its name */
+    /** 21.12.2026 (author): a tile has no pencil; 26.12.2026: no "⋮" either: a long press opens the preset in the builder, under its name */
     @Test
-    fun aPresetMenuEditsIt() {
+    fun aLongPressEditsAPreset() {
         val title = text(R.string.preset_chart_now)
         rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
-        rule.onAllNodesWithContentDescription(rule.activity.getString(R.string.act_more, title)).onFirst().performClick()
-        rule.onNodeWithText(text(R.string.action_edit)).performClick()
+        val dots = rule.activity.getString(R.string.act_more, "")
+        rule.onAllNodesWithContentDescription(dots, substring = true).assertCountEquals(0)
+        rule.onNodeWithText(title).performTouchInput { longClick() }
         val banner = rule.activity.getString(R.string.editing_preset_title, title)
         shows(banner)
         // a built-in preset is not deleted, and a line from elsewhere (history, output) is not saved over it
@@ -263,6 +265,97 @@ class CliUiTest {
         val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
         rule.runOnUiThread { vm.open("-b1.1.2027 -p0") }
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(banner)).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** 26.12.2026 (author): a preset that comes with the app is put away in the builder; the menu shows it again, and there it can come back */
+    @Test
+    fun aBuiltInPresetIsPutAwayAndComesBack() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        val title = text(R.string.preset_chart_now)
+        fun open() {
+            rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+            rule.onNodeWithText(title).performTouchInput { longClick() }
+            rule.waitUntil(5_000) { rule.onAllNodesWithTag("hide_preset").fetchSemanticsNodes().isNotEmpty() }
+        }
+        fun hideOrShow(after: Set<String>, says: Int) {
+            pressUntil(hasTestTag("hide_preset")) { vm.hiddenPresets == after }
+            rule.onNodeWithTag("hide_preset").assertTextContains(text(says))
+            rule.onNodeWithText(text(R.string.section_presets)).performClick()
+            rule.waitForIdle()
+        }
+        fun tiles() = rule.onAllNodes(hasText(title) and hasClickAction() and hasAnyAncestor(hasTestTag("presets"))).fetchSemanticsNodes().size
+        open()
+        hideOrShow(setOf("chart_now"), R.string.act_unhide)
+        rule.onNodeWithTag("presets").performScrollToIndex(0)
+        // its neighbours have stayed
+        shows(text(R.string.preset_chart_now_sidereal))
+        assertEquals(0, tiles())
+        // kept: a new start does not bring it back
+        rule.waitUntil(5_000) { runBlocking { app.settings.shownPresets.first().away == setOf("chart_now") } }
+
+        rule.onNodeWithContentDescription(text(R.string.action_menu)).performClick()
+        rule.onNodeWithText(text(R.string.preset_toggle_hidden)).performClick()
+        Espresso.pressBack()
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+        rule.onNodeWithText(title).assertTextContains(text(R.string.preset_hidden), substring = true)
+        open()
+        hideOrShow(emptySet(), R.string.act_hide)
+        rule.onNodeWithTag("presets").performScrollToNode(hasText(title))
+        rule.onAllNodesWithText(text(R.string.preset_hidden), substring = true).assertCountEquals(0)
+    }
+
+    /** 26.12.2026: what the "⋮" of a tile of the user's own had is in the banner of the builder */
+    @Test
+    fun theBannerHasTheActionsOfATile() {
+        val vm = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        runBlocking(Dispatchers.IO) { listOf("Tile A", "Tile B").forEachIndexed { i, name -> app.memory.insert(CommandRow(name = name, line = "-b1.1.2027 -p$i", position = i)) } }
+        shows("Tile B")
+        rule.onNodeWithText("Tile B").performTouchInput { longClick() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("preset_banner").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("hide_preset").assertCountEquals(0)
+        fun act(name: String, what: Int) {
+            rule.onNodeWithContentDescription(rule.activity.getString(R.string.act_more, name)).performClick()
+            rule.onNodeWithText(text(what)).performClick()
+        }
+        act("Tile B", R.string.act_earlier)
+        rule.waitUntil(5_000) { vm.commands.value.map { it.name } == listOf("Tile B", "Tile A") }
+        act("Tile B", R.string.act_rename)
+        write("value", "Tile C")
+        rule.onNodeWithText(text(R.string.dialog_ok)).performClick()
+        rule.waitUntil(5_000) { vm.commands.value.map { it.name } == listOf("Tile C", "Tile A") }
+        rule.onNodeWithText(rule.activity.getString(R.string.editing_preset_title, "Tile C")).assertExists()
+        act("Tile C", R.string.act_pin)
+        rule.waitUntil(5_000) { vm.commands.value.first().pinned }
+    }
+
+    /** 26.12.2026 (author): the language is chosen in the menu; the place of the presets stays that of the device */
+    @Test
+    fun theLanguageIsChosenInTheMenu() {
+        fun vm() = ViewModelProvider(rule.activity)[CliViewModel::class.java]
+        val before = AppLanguage.chosen(rule.activity)
+        val place = AppLanguage.ofDevice(app)
+        fun choose(tag: String) {
+            rule.onNodeWithContentDescription(text(R.string.action_menu)).performClick()
+            rule.onNodeWithText(text(R.string.language)).performClick()
+            rule.onNodeWithTag("language_$tag").performScrollTo().performClick()
+        }
+        try {
+            for ((tag, presets, now) in listOf(Triple("de", "Tropisch", "de"), Triple("uk", "Тропічні", "uk"))) {
+                choose(tag)
+                shows(presets)
+                assertEquals(now, AppLanguage.chosen(rule.activity))
+                // the texts the app takes itself, for the history and the messages
+                rule.waitUntil(5_000) { app.getString(R.string.presets_tropical) == presets }
+                assertEquals(now, java.util.Locale.getDefault().language)
+                if (before == null) assertEquals(place, AppLanguage.ofDevice(app))
+            }
+            choose("system")
+            rule.waitUntil(20_000) { AppLanguage.chosen(rule.activity) == null }
+            shows(vm().let { text(R.string.presets_tropical) })
+            assertEquals(place.language, java.util.Locale.getDefault().language)
+        } finally {
+            rule.runOnUiThread { if (AppLanguage.chosen(rule.activity) != before) AppLanguage.choose(rule.activity, before) }
+        }
     }
 
     private fun effectiveShows(text: String) = try {
@@ -320,7 +413,9 @@ class CliUiTest {
         effectiveShows("-fTPlbrs")
         effectiveShows("-g,")
         effectiveShows("-head")
-        rule.onNodeWithTag("status").assertTextContains(text(R.string.panel_ready), substring = true)
+        // 26.12.2026 (author): nothing is written while all is well, a screen reader still says it
+        rule.onNodeWithTag("status").assertTextEquals("")
+        rule.onNodeWithTag("status").assertContentDescriptionEquals(text(R.string.panel_ready))
     }
 
     /** 24.12.2026: the cursor stays in the command after typing; a chip far below must not send the page back up to it */

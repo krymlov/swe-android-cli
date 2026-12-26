@@ -200,6 +200,8 @@ private fun Modifier.checked(on: Boolean) = semantics { role = Role.Checkbox; to
 @Composable
 private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen) -> Unit) {
     var menu by remember { mutableStateOf(false) }
+    var language by remember { mutableStateOf(false) }
+    if (language) LanguageDialog { language = false }
     Box {
         IconButton(onClick = { menu = true }, Modifier.focusRequester(focus)) {
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.action_menu))
@@ -223,7 +225,14 @@ private fun MenuButton(focus: FocusRequester, vm: CliViewModel, onOpen: (Screen)
                 modifier = Modifier.checked(vm.showSystemPresets),
                 leadingIcon = { Text(if (vm.showSystemPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.preset_toggle_hidden), style = MaterialTheme.typography.bodyMedium) },
+                onClick = { vm.toggleShowHiddenPresets() },
+                modifier = Modifier.checked(vm.showHiddenPresets),
+                leadingIcon = { Text(if (vm.showHiddenPresets) "✓" else "", Modifier.clearAndSetSemantics { }) },
+            )
             HorizontalDivider()
+            DropdownMenuItem(text = { Text(stringResource(R.string.language)) }, onClick = { menu = false; language = true })
             Screen.entries.forEach {
                 DropdownMenuItem(text = { Text(stringResource(it.title)) }, onClick = { menu = false; onOpen(it) })
             }
