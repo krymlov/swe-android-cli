@@ -14,7 +14,6 @@
     <string name="action_menu">Menu</string>
     <string name="action_run">Run</string>
     <string name="action_edit">Edit</string>
-    <string name="action_edit_named">Edit: %1$s</string>
     <string name="action_repeat">Run again</string>
     <string name="action_copy">Copy</string>
     <string name="action_save">Save to a file</string>
@@ -37,7 +36,6 @@
     <string name="output_summary">%1$d ms · exit code %2$d · lines: %3$d</string>
     <string name="output_events">events shown: %1$d</string>
     <string name="history_empty">The commands you run appear here.</string>
-    <string name="history_title">%1$s · %2$d ms · code %3$d</string>
     <string name="copied">Copied</string>
     <string name="copy_too_large">The output is too large for the clipboard: save it to a file</string>
     <string name="saved">Saved</string>

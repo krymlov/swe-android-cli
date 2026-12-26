@@ -358,6 +358,20 @@ class CliUiTest {
         }
     }
 
+    /** 26.12.2026 (author): a run of the history is its name and its line; "Edit" is in its "⋮", there is no pencil and no time or status */
+    @Test
+    fun aRunOfTheHistoryIsEditedFromItsMenu() {
+        val line = "-b1.1.2027 -p0"
+        runBlocking(Dispatchers.IO) { app.memory.insert(RunRow(line = line, at = 1, millis = 17, exitCode = 0)) }
+        rule.onNodeWithText(text(R.string.section_history)).performClick()
+        shows(line)
+        rule.onAllNodesWithText("17 ms", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithContentDescription(text(R.string.action_edit), substring = true).assertCountEquals(0)
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.act_more, line)).performClick()
+        rule.onNodeWithText(text(R.string.action_edit)).performClick()
+        effectiveShows(line)
+    }
+
     private fun effectiveShows(text: String) = try {
         rule.waitUntil(5_000) {
             rule.onAllNodes(hasTestTag("effective") and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()

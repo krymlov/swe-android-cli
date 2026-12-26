@@ -11,7 +11,6 @@
     <string name="action_menu">Menü</string>
     <string name="action_run">Ausführen</string>
     <string name="action_edit">Bearbeiten</string>
-    <string name="action_edit_named">Bearbeiten: %1$s</string>
     <string name="action_repeat">Erneut ausführen</string>
     <string name="action_copy">Kopieren</string>
     <string name="action_save">In Datei speichern</string>
@@ -31,7 +30,6 @@
     <string name="output_summary">%1$d ms · Exit-Code %2$d · Zeilen: %3$d</string>
     <string name="output_events">angezeigte Ereignisse: %1$d</string>
     <string name="history_empty">Ihre ausgeführten Befehle erscheinen hier.</string>
-    <string name="history_title">%1$s · %2$d ms · Code %3$d</string>
     <string name="copied">Kopiert</string>
     <string name="copy_too_large">Die Ausgabe ist zu groß für die Zwischenablage: Speichern Sie sie in einer Datei</string>
     <string name="saved">Gespeichert</string>

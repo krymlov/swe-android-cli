@@ -1,6 +1,5 @@
 package org.swisseph.ui
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
@@ -36,19 +35,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,26 +52,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,8 +81,6 @@ import org.swisseph.data.CommandRow
 import org.swisseph.data.MomentRow
 import org.swisseph.data.PlaceRow
 import swisseph.R
-import org.swisseph.runner.CommandLine
-import org.swisseph.runner.Engine
 
 private val GAP = 10.dp
 private val MIN_TILE_WIDTH = 150.dp
@@ -196,14 +175,11 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 ) {
                 CommandCard(
                     title = c.name,
-                    line = c.line,
                     note = if (c.pinned) stringResource(R.string.pinned) else null,
                     // 21.12.2026 (author): a tap runs and shows the output; the editing is a long press or the menu, no pencil
                     onRun = { onRun(c.line, preset) },
                     onEdit = { onEdit(c.line, preset) },
                     focus = if (index == 0) firstFocus else null,
-                    showLine = false,
-                    showEditIcon = false,
                     // 26.12.2026 (author): no "⋮" on a tile; the same is in the banner of the builder, and here for a screen reader
                     spoken = ownPresetActions(vm, c, mine) { renaming = c } + (stringResource(R.string.act_delete) to { vm.forget(c) }),
                     handle = handle,
@@ -236,7 +212,6 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                 val hidden = m.preset.key in away
                 CommandCard(
                     title = title,
-                    line = m.line,
                     // a check has a place of its own
                     note = listOfNotNull(
                         stringResource(R.string.preset_hidden).takeIf { hidden },
@@ -245,8 +220,6 @@ fun PresetsPage(vm: CliViewModel, isTv: Boolean, firstFocus: FocusRequester, onR
                     onRun = { press(onRun) },
                     onEdit = open,
                     focus = if (mine.isEmpty() && m === first) firstFocus else null,
-                    showLine = false,
-                    showEditIcon = false,
                     faded = hidden,
                     spoken = listOf(stringResource(if (hidden) R.string.act_unhide else R.string.act_hide) to { vm.hide(m.preset.key, !hidden) }),
                 )
@@ -344,7 +317,6 @@ fun HistoryPage(vm: CliViewModel, onRun: (String, ActivePreset?) -> Unit, onEdit
     val history by vm.history.collectAsStateWithLifecycle()
     val places by vm.places.collectAsStateWithLifecycle()
     val moments by vm.moments.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val shown = vm.kept
     var clearing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Any?>(null) }
@@ -376,21 +348,17 @@ fun HistoryPage(vm: CliViewModel, onRun: (String, ActivePreset?) -> Unit, onEdit
             Kept.Runs -> {
                 if (history.isEmpty()) item { Empty(stringResource(R.string.history_empty)) }
                 items(history, key = { "run_${it.id}" }) {
-                    val ran = stringResource(
-                        R.string.history_title,
-                        DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE),
-                        it.millis,
-                        it.exitCode,
-                    ) + if (it.pinned) " · " + stringResource(R.string.pinned) else ""
-                    // 21.12.2026 (author): the name of the preset and the command, no piece of the output
-                    val title = vm.titleOf(it)
+                    // 21.12.2026 (author): the name of the preset and the command, no piece of the output;
+                    // 26.12.2026: no pencil and no line of when it ran and how it ended
+                    val edit = { onEdit(it.line, vm.presetOf(it)) }
                     CommandCard(
-                        title = title ?: ran,
+                        title = vm.titleOf(it),
                         line = it.line,
-                        note = if (title != null) ran else null,
+                        note = if (it.pinned) stringResource(R.string.pinned) else null,
                         onRun = { onRun(it.line, vm.presetOf(it)) },
-                        onEdit = { onEdit(it.line, vm.presetOf(it)) },
+                        onEdit = edit,
                         menu = listOf(
+                            stringResource(R.string.action_edit) to edit,
                             stringResource(if (it.pinned) R.string.act_unpin else R.string.act_pin) to { vm.pin(it) },
                             stringResource(R.string.act_delete) to { refocus = true; vm.forget(it) },
                         ),
@@ -504,22 +472,22 @@ fun MoreMenu(title: String, menu: List<Pair<String, () -> Unit>>) {
 }
 
 /**
- * A tap runs the line; a long press or the pencil opens it in the builder.
+ * A tap runs the line; a long press opens it in the builder.
  *
+ * @param title none for a line that came from no preset: then the line stands alone
+ * @param line shown under the title; a tile of a preset does not show it
  * @param faded a preset put away, shown because the menu asks for them
  * @param spoken actions a screen reader offers, with nothing to see
  */
 @Composable
 private fun CommandCard(
-    title: String,
-    line: String,
+    title: String?,
     note: String?,
     onRun: () -> Unit,
     onEdit: () -> Unit,
     focus: FocusRequester? = null,
     menu: List<Pair<String, () -> Unit>> = emptyList(),
-    showLine: Boolean = true,
-    showEditIcon: Boolean = true,
+    line: String? = null,
     handle: (@Composable () -> Unit)? = null,
     faded: Boolean = false,
     spoken: List<Pair<String, () -> Unit>> = emptyList(),
@@ -533,50 +501,13 @@ private fun CommandCard(
         // a shadow alone cannot be seen from three metres
         border = if (focused) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant),
     ) {
-        if (!showLine) {
-            // 21.12.2026: "⋮" stands beside the clickable part, not in it: from inside, right on a remote passes it by
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                handle?.invoke()
-                Column(
-                    (if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .combinedClickable(
-                            interactionSource = interaction,
-                            indication = LocalIndication.current,
-                            onClickLabel = stringResource(R.string.action_run),
-                            onLongClickLabel = stringResource(R.string.action_edit),
-                            onLongClick = onEdit,
-                            onClick = onRun,
-                        )
-                        .semantics { customActions = spoken.map { (label, action) -> CustomAccessibilityAction(label) { action(); true } } }
-                        // as high as with the buttons it had beside it: the whole tile is what a finger presses
-                        .heightIn(min = 48.dp)
-                        .padding(start = if (handle != null) 2.dp else 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(title, color = if (faded) colors.onSurfaceVariant else Color.Unspecified, style = MaterialTheme.typography.titleSmall)
-                    if (!note.isNullOrEmpty()) {
-                        Text(
-                            note,
-                            color = colors.tertiary,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (showEditIcon) {
-                    IconButton(onClick = onEdit) {
-                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
-                    }
-                }
-                MoreMenu(title, menu)
-            }
-        } else {
+        // 21.12.2026: "⋮" stands beside the clickable part, not in it: from inside, right on a remote passes it by
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+            handle?.invoke()
             Column(
                 (if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                    .fillMaxWidth()
+                    .weight(1f)
+                    .fillMaxHeight()
                     .combinedClickable(
                         interactionSource = interaction,
                         indication = LocalIndication.current,
@@ -585,36 +516,35 @@ private fun CommandCard(
                         onLongClick = onEdit,
                         onClick = onRun,
                     )
-                    .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .semantics { customActions = spoken.map { (label, action) -> CustomAccessibilityAction(label) { action(); true } } }
+                    // as high as with the buttons it had beside it: the whole tile is what a finger presses
+                    .heightIn(min = 48.dp)
+                    .padding(start = if (handle != null) 2.dp else 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    line,
-                    fontFamily = FontFamily.Monospace,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 5,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                // an empty text would be a stop of a screen reader with nothing to say
-                if (note.isNullOrEmpty()) Spacer(Modifier.weight(1f)) else Text(
-                    note,
-                    Modifier.weight(1f),
-                    color = colors.tertiary,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (showEditIcon) {
-                    IconButton(onClick = onEdit) {
-                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit_named, title))
-                    }
+                if (title != null) Text(title, color = if (faded) colors.onSurfaceVariant else Color.Unspecified, style = MaterialTheme.typography.titleSmall)
+                if (line != null) {
+                    Text(
+                        line,
+                        Modifier.padding(top = if (title != null) 4.dp else 0.dp),
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 5,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                MoreMenu(title, menu)
+                if (!note.isNullOrEmpty()) {
+                    Text(
+                        note,
+                        color = colors.tertiary,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
+            MoreMenu((title ?: line).orEmpty(), menu)
         }
     }
 }
