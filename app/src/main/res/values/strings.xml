@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- under the icon of the launcher; app_title is the heading inside the app -->
-    <string name="app_name" translatable="false">SwissEph CLI</string>
+    <string name="app_name" translatable="false">SwE CLI</string>
     <string name="app_title" translatable="false">SwE CLI</string>
     <string name="section_presets">Presets</string>
     <string name="section_builder">Builder</string>
@@ -55,7 +55,7 @@
     <string name="import_done">Imported: %1$s</string>
     <string name="import_failed">Not imported: %1$s (%2$s)</string>
     <string name="about_se_title">About the Swiss Ephemeris</string>
-    <string name="about_app_title">SwissEph CLI on GitHub</string>
+    <string name="about_app_title">SwE CLI on GitHub</string>
     <string name="about_app_text">The source code of this app (GNU AGPL 3.0), its releases; your issues and suggestions are welcome.</string>
     <string name="about_se_text">A library for astronomical and astrological calculations by Dieter Koch and Alois Treindl, Astrodienst AG, Zurich: planets, the Moon, asteroids, houses, eclipses, risings and settings, fixed stars. Free under the GNU AGPL or with the Swiss Ephemeris Professional License. The source code is on GitHub.</string>
     <string name="about_astro_title" translatable="false">www.astro.com</string>

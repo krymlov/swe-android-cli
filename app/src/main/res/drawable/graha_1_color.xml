@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by ai-jhora-panchang/tools/symbols.py; do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="192dp" android:height="192dp" android:viewportWidth="192" android:viewportHeight="192">
+    <path android:pathData="M2,96A94,94 0 1,1 190,96A94,94 0 1,1 2,96z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="96" android:centerY="66" android:gradientRadius="130"><item android:offset="0" android:color="#FF8416"/><item android:offset="0.5" android:color="#FF8416"/><item android:offset="1" android:color="#B84A00"/></gradient></aapt:attr></path>
+    <path android:pathData="M96,6C146,6 180,38 180,72C180,92 142,100 96,100C50,100 12,92 12,72C12,38 46,6 96,6z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="4" android:endX="0" android:endY="100"><item android:offset="0" android:color="#A0FFFFFF"/><item android:offset="1" android:color="#0CFFFFFF"/></gradient></aapt:attr></path>
+    <path android:pathData="M36,96A60,60 0 1,1 156,96A60,60 0 1,1 36,96z" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFF"/>
+    <path android:pathData="M80,96A16,16 0 1,1 112,96A16,16 0 1,1 80,96z" android:fillColor="#FFFFFF"/>
+</vector>
