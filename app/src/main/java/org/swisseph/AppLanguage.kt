@@ -16,7 +16,7 @@ import java.util.Locale
  */
 object AppLanguage {
     /** those of res/values-* and res/xml/locales_config.xml */
-    val TAGS = listOf("en", "uk", "de", "fr", "it")
+    val TAGS = listOf("uk", "en", "de", "fr", "it")
 
     private const val FILE = "language"
     private const val TAG = "tag"

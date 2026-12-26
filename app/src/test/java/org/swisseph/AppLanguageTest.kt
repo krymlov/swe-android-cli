@@ -17,5 +17,5 @@ class AppLanguageTest {
 
     @Test
     fun eachIsCalledAsItCallsItself() =
-        assertEquals(listOf("English", "Українська", "Deutsch", "Français", "Italiano"), AppLanguage.TAGS.map(AppLanguage::nameOf))
+        assertEquals(listOf("Українська", "English", "Deutsch", "Français", "Italiano"), AppLanguage.TAGS.map(AppLanguage::nameOf))
 }
